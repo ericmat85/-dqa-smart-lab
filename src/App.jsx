@@ -21,7 +21,19 @@ import "./UnifiedLoginForm.css";
 import "./MobileDensity.css";
 
 function getPath() {
-  return window.location.pathname.replace(/\/+$/, "") || "/";
+  const path = window.location.pathname.replace(/\/+$/, "") || "/";
+  // Auth falls back to Site URL for invalid links and links without redirect_to.
+  // Keep the fragment until the account page consumes and removes it.
+  if (path === '/' && originalBusinessEnabled()) {
+    const params = new URLSearchParams(window.location.hash.slice(1));
+    if (params.has('error') || params.has('error_code') || params.has('access_token')) {
+      const callback = params.get('type') === 'recovery' || params.has('error') || params.has('error_code')
+        ? '/account/reset-password' : '/account/activate';
+      window.history.replaceState(window.history.state, '', callback + window.location.hash);
+      return callback;
+    }
+  }
+  return path;
 }
 
 export default function App() {

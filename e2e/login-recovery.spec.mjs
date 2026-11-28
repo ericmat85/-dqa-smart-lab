@@ -19,6 +19,48 @@ test('forgot password sends one email request and provides inbox instructions',a
 test('unknown reset-mail acknowledgement locks submit and never automatically resends',async({page})=>{const s=await setup(page,{unknown:true});await page.goto('/account/forgot-password');await page.getByLabel('登入帳號（電子郵件）').fill('synthetic@example.invalid');await page.getByRole('button',{name:'寄送重設密碼郵件',exact:true}).click();await expect(page.getByRole('alert')).toContainText('勿重複送出');await expect(page.getByRole('button',{name:'寄送重設密碼郵件',exact:true})).toBeDisabled();expect(s.recoveries).toHaveLength(1);});
 test('recovery email callback removes tokens, sets password and signs out',async({page},info)=>{const s=await setup(page);await page.goto('/account/reset-password#type=recovery&access_token=SYNTHETIC_ACCESS&refresh_token=SYNTHETIC_REFRESH');await expect(page.getByRole('heading',{name:'重設登入密碼'})).toBeVisible();await expect(page.getByLabel('設定密碼',{exact:true})).toBeVisible();expect(s.claims).toBe(1);expect(await page.evaluate(()=>location.hash)).toBe('');await page.getByLabel('設定密碼',{exact:true}).fill('Synthetic-new-password12');await page.getByLabel('確認密碼',{exact:true}).fill('Synthetic-new-password12');await captureBrowserEvidence(page,{path:info.outputPath('reset-password.png'),fullPage:true});await page.getByRole('button',{name:'重設密碼',exact:true}).click();await expect(page.getByRole('status')).toContainText('密碼已重設，請重新登入');expect(s.passwords).toEqual([{password:'Synthetic-new-password12',reset_sessions:true}]);expect(await page.evaluate(()=>JSON.stringify(localStorage)+JSON.stringify(sessionStorage))).not.toMatch(/SYNTHETIC_ACCESS|Synthetic-new-password12/);await page.getByRole('button',{name:'返回登入'}).click();await expect(page).toHaveURL(/\/lms\/login$/);expect(s.errors).toEqual([]);});
 test('expired recovery email clears error fragment and prevents password form',async({page})=>{const s=await setup(page);await page.goto('/account/reset-password#error=access_denied&error_code=otp_expired');await expect(page.getByRole('alert')).toContainText('連結已失效或到期');await expect(page.getByLabel('設定密碼',{exact:true})).toHaveCount(0);expect(await page.evaluate(()=>location.hash)).toBe('');expect(s.passwords).toHaveLength(0);});
+test('expired email falling back to Site URL offers a fresh request without sending mail',async({page},info)=>{
+ const s=await setup(page);
+ await page.goto('/#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired');
+ await expect(page).toHaveURL(/\/account\/reset-password$/);
+ await expect(page.getByRole('heading',{name:'重設登入密碼'})).toBeVisible();
+ await expect(page.getByRole('alert')).toContainText('連結已失效或到期');
+ await expect(page.getByLabel('設定密碼',{exact:true})).toHaveCount(0);
+ expect(s.claims).toBe(0);expect(s.passwords).toHaveLength(0);expect(s.recoveries).toHaveLength(0);
+ await captureBrowserEvidence(page,{path:info.outputPath('expired-link-recovery.png'),fullPage:true});
+ await page.getByRole('button',{name:'重新申請重設密碼',exact:true}).click();
+ await expect(page).toHaveURL(/\/account\/forgot-password$/);
+ await expect(page.getByLabel('登入帳號（電子郵件）')).toBeVisible();
+ expect(s.recoveries).toHaveLength(0);expect(s.errors).toEqual([]);
+});
+test('Site URL fallback accepts a recovery callback only after claim succeeds',async({page})=>{
+ const s=await setup(page);
+ await page.goto('/#type=recovery&access_token=SYNTHETIC_ACCESS&refresh_token=SYNTHETIC_REFRESH');
+ await expect(page).toHaveURL(/\/account\/reset-password$/);
+ await expect(page.getByLabel('設定密碼',{exact:true})).toBeVisible();
+ expect(s.claims).toBe(1);expect(s.passwords).toHaveLength(0);expect(s.recoveries).toHaveLength(0);expect(s.errors).toEqual([]);
+});
+test('rejected Site URL fallback cannot display the password form',async({page})=>{
+ const s=await setup(page,{invalidClaim:true});
+ await page.goto('/#type=recovery&access_token=SYNTHETIC_INVALID&refresh_token=SYNTHETIC_INVALID');
+ await expect(page.getByRole('alert')).toBeVisible();
+ await expect(page.getByLabel('設定密碼',{exact:true})).toHaveCount(0);
+ await expect(page).toHaveURL(/\/account\/reset-password$/);
+ expect(s.claims).toBe(1);expect(s.passwords).toHaveLength(0);expect(s.recoveries).toHaveLength(0);expect(s.errors).toEqual([]);
+});
+test('error code alone on Site URL is handled without checking a session',async({page})=>{
+ const s=await setup(page);await page.goto('/#error_code=otp_expired');
+ await expect(page).toHaveURL(/\/account\/reset-password$/);
+ await expect(page.getByRole('alert')).toContainText('連結已失效或到期');
+ await expect(page.getByLabel('設定密碼',{exact:true})).toHaveCount(0);
+ expect(s.claims).toBe(0);expect(s.passwords).toHaveLength(0);expect(s.errors).toEqual([]);
+});
+test('ordinary home fragments do not enter account recovery',async({page})=>{
+ const s=await setup(page);await page.goto('/#workspaces');
+ await expect(page.getByRole('heading',{name:'選擇工作入口'})).toBeVisible();
+ await expect(page).toHaveURL(/\/#workspaces$/);
+ expect(s.claims).toBe(0);expect(s.passwords).toHaveLength(0);expect(s.recoveries).toHaveLength(0);expect(s.errors).toEqual([]);
+});
 test('invite callback remains available while self activation is closed',async({page})=>{const s=await setup(page);await page.goto('/account/activate#type=invite&access_token=SYNTHETIC_ACCESS&refresh_token=SYNTHETIC_REFRESH');await expect(page.getByLabel('設定密碼',{exact:true})).toBeVisible();await page.getByLabel('設定密碼',{exact:true}).fill('Synthetic-invite-password12');await page.getByLabel('確認密碼',{exact:true}).fill('Synthetic-invite-password12');await page.getByRole('button',{name:'設定密碼並完成啟用'}).click();await expect(page.getByRole('status')).toContainText('帳號啟用完成');expect(s.passwords[0]).not.toHaveProperty('reset_sessions');expect(s.claims).toBe(1);});
 
 test('other connected login entries share the password recovery action',async({page})=>{const s=await setup(page);for(const path of ['/lab/login','/request/login']){await page.goto(path);await page.getByRole('button',{name:'忘記密碼？'}).click();await expect(page.getByRole('heading',{name:'忘記密碼',exact:true})).toBeVisible();await expect(page).toHaveURL(/\/account\/forgot-password$/);}expect(s.recoveries).toHaveLength(0);expect(s.errors).toEqual([]);});
