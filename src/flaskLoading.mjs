@@ -1,4 +1,4 @@
-// Shared by the pre-JavaScript shell, React indicator and pending-work favicon.
+// Shared by the pre-JavaScript shell and React data indicator.
 // Only internal IDs are accepted; no request data is inserted into the SVG.
 const body='M37 14v26L17 79c-5 9 1 19 11 19h40c10 0 16-10 11-19L59 40V14Z';
 export function loadingFlaskSvg(id,{phase=0}={}){
@@ -13,6 +13,6 @@ export function loadingFlaskSvg(id,{phase=0}={}){
  <path d="M27 77l13-26" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".65"/></g>
  <path class="flask-outline" d="M32 14h32M37 14v26L17 79c-5 9 1 19 11 19h40c10 0 16-10 11-19L59 40V14" stroke="#2563eb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
  <path d="M40 20h16" stroke="#93c5fd" stroke-width="2" stroke-linecap="round"/>
- <circle class="flask-vapor flask-vapor-one" cx="43" cy="6" r="2" fill="#38bdf8"/><circle class="flask-vapor flask-vapor-two" cx="55" cy="3" r="1.5" fill="#60a5fa"/>
+ <circle class="flask-vapor flask-vapor-one" cx="43" cy="6" r="4" fill="#38bdf8"/><circle class="flask-vapor flask-vapor-two" cx="55" cy="3" r="3" fill="#60a5fa"/>
  </svg>`;
 }
