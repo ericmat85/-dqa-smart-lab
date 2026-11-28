@@ -10,9 +10,11 @@ export function createBusinessClient(fetchImpl=globalThis.fetch,{readTimeoutMs=6
   try{return await withRequestDeadline(inner=>perform(path,{method,body,signal:inner,retry,onDispatch:()=>{dispatched=true;}}),{signal,timeoutMs:path==='/ai/generate'?aiTimeoutMs:method==='GET'?readTimeoutMs:writeTimeoutMs});}
   catch(error){
    if(error?.requestTimedOut||signal?.aborted){
-    if(method!=='GET'&&dispatched)throw new BusinessError({error:{code:'WRITE_OUTCOME_UNKNOWN'},outcome_unknown:true},0);
-    if(error?.requestTimedOut)throw new BusinessError({error:{code:'REQUEST_TIMEOUT'}},0);
+    if(method!=='GET'&&dispatched)error=new BusinessError({error:{code:'WRITE_OUTCOME_UNKNOWN'},outcome_unknown:true},0);
+    else if(error?.requestTimedOut)error=new BusinessError({error:{code:'REQUEST_TIMEOUT'}},0);
    }
+   // Preserve the inner refresh method so startup never retries an uncertain POST.
+   if(error instanceof BusinessError&&!error.requestMethod)Object.assign(error,method==='GET'&&refresh?{requestMethod:'POST',requestPath:'/refresh'}:{requestMethod:method,requestPath:path});
    throw error;
   }finally{done();}
  }
