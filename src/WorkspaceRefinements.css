@@ -39,3 +39,9 @@ html body #root .dashboard-shell.lms-enterprise .sidebar .colong-sidebar-brand .
 /* Emphasize the archived PDF action while retaining its existing authorization. */
 html body #root .report-case-panel .report-actions>.report-pdf-download{background:#d92d48!important;border:1px solid #d92d48!important;color:#fff!important;font-weight:600}
 html body #root .report-case-panel .report-actions>.report-pdf-download:hover{background:#bd2039!important;border-color:#bd2039!important}
+/* Admin tabs and the overview frame meet the main canvas edges. */
+html body #root .lms-enterprise .dashboard-content:has(.admin-module-nav){padding-inline:0!important}
+html body #root .lms-enterprise .dashboard-content>.settings-management .admin-home-content{padding-inline:24px!important}
+@media(max-width:900px){
+ html body #root .lms-enterprise .dashboard-content>.settings-management .admin-home-content{padding-inline:12px!important}
+}
