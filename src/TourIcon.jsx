@@ -1,0 +1,4 @@
+export default function TourIcon({name,...props}){
+ const paths={arrow:'M5 12h14m-6-6 6 6-6 6',back:'M19 12H5m6-6-6 6 6 6',check:'m5 12 4 4L19 6',close:'m6 6 12 12M6 18 18 6',focus:'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M9 12h6m-3-3v6',map:'m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2V5Zm6-2v16m6-14v16',expand:'M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5',restart:'M3 10a9 9 0 1 1 2 8m-2-8V4m0 6h6',copy:'M9 9h11v12H9V9ZM5 16H3V3h12v2',request:'M7 3h7l4 4v14H6V3h1m7 0v5h4M9 12h6m-6 4h6',calendar:'M4 5h16v16H4V5Zm4-3v6m8-6v6M4 10h16m-12 4h3m2 0h3',flask:'M9 3h6m-5 0v7L4 19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2l-6-9V3M8 14h8',archive:'M4 3h16v5H4V3Zm1 5v13h14V8M9 12h6m-3 0v5m-3-3 3 3 3-3',clock:'M12 8v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0'};
+ return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" {...props}><path d={paths[name]||paths.arrow}/></svg>;
+}

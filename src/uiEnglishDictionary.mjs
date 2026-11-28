@@ -1,3 +1,4 @@
+import {TOUR_ENGLISH} from './tourEnglish.mjs';
 import {ENGLISH_UI_ADDITIONS} from './i18n.en.mjs';
 const entries=`
 電子委託 · 虛擬測試填入|Electronic Requests · Virtual test data
@@ -1262,7 +1263,7 @@ entries.push(
  ['僅操作目前隔離 Demo 的案件，不連接正式資料庫。','Only isolated browser Demo cases are changed; the production database is not used.']
 );
 entries.push(...Object.entries({"官方文件已標示 Deprecated，暫不開放新增選用": "Officially deprecated; unavailable for new selections.", "已核對 Responses／JSON Schema、價格與請求參數；未執行付費推論": "Responses, JSON Schema, pricing and request parameters verified; no paid inference performed.", "推理 Token 與目前輸出上限的相容性尚待驗證": "Compatibility between reasoning tokens and the output limit has not yet been verified.", "推理 Token、輸出上限及費用相容性尚待驗證": "Reasoning tokens, output limits and cost compatibility have not yet been verified.", "推理參數、短輸出及費用相容性尚待驗證": "Reasoning parameters, short outputs and cost compatibility have not yet been verified.", "推理參數與短輸出合約尚待驗證": "Reasoning parameters and the short-output contract have not yet been verified.", "模型價格、Responses 與 JSON Schema 合約尚未核對": "Model pricing, Responses and JSON Schema contracts have not yet been verified.", "用途不符合 E1–E4 的文字 JSON 回應合約": "This model does not meet the E1–E4 text JSON response contract."}));
-export const ENGLISH_UI=Object.freeze({...Object.fromEntries(entries),...ENGLISH_UI_ADDITIONS,
+export const ENGLISH_UI=Object.freeze({...Object.fromEntries(entries),...ENGLISH_UI_ADDITIONS,...TOUR_ENGLISH,
  '社內 In-house production':'In-house production','品牌版面預覽':'Brand layout preview',
  '實驗室任務問題':'Laboratory task question','儲存樣品編號':'Save sample IDs','組編號':'sample IDs',
  '環境試驗箱':'Environmental test chamber','恆溫恆濕':'Constant temperature and humidity','高溫爐':'High-temperature oven','防水':'Water ingress protection','鹽霧':'Salt spray','耐候':'Weathering','顯微鏡':'Microscope','插拔':'Insertion and withdrawal','電源':'Power supply','電壓':'Voltage',
