@@ -1,3 +1,4 @@
+import {includesLocalized} from './localizedSearch.mjs';
 import {IconAction} from './ActionIcon.jsx';
 import ResourceDeleteDialog from './ResourceDeleteDialog.jsx';
 import useResourceMutation from './useResourceMutation.js';
@@ -34,7 +35,7 @@ export default function MaterialsPage({currentUser,system='lms',statusContent=nu
   const [notice,setNotice]=useState('');
   const selected=rows.find(row=>row.id===selectedId);
   const statusMaterial=rows.find(row=>row.id===statusForm?.id);
-  const visible=rows.filter(row=>(status==='全部'||row.status===status)&&[row.id,row.name,row.category,row.model,row.serial,row.location,row.owner,row.status].join(' ').toLowerCase().includes(search.trim().toLowerCase()));
+  const visible=rows.filter(row=>(status==='全部'||row.status===status)&&includesLocalized([row.id,row.name,row.category,row.model,row.serial,row.location,row.owner,row.status].join(' '),search.trim()));
   useEffect(()=>{if(!form&&!statusForm)return;const close=event=>{if(event.key==='Escape'&&!operation.busy){setForm(null);setStatusForm(null);}};document.addEventListener('keydown',close);return()=>document.removeEventListener('keydown',close);},[form,statusForm,operation.busy]);
   const latest=()=>{
     const data=appStorage().getItem(MATERIAL_KEY);

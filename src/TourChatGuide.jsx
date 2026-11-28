@@ -1,6 +1,7 @@
+import {translateText} from './i18n.mjs';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import EnterpriseBotIcon from './EnterpriseBotIcon.jsx';
-function splitTourSpeech(text){return String(text||'').match(/[^。！？；]+[。！？；]?/gu)?.map(line=>line.trim()).filter(Boolean)||[];}
+function splitTourSpeech(text){return String(text||'').match(/[^。！？；]+[。！？；]?/gu)?.flatMap(line=>line.split(/(?<=[.!?;])\s+/u)).map(line=>line.trim()).filter(Boolean)||[];}
 function TypedSpeech({text,onComplete,hasNext,startDelay=1500,repeatDelay,onSpoken}){
  const characters=Array.from(text),timer=useRef(null),delay=useRef(null),complete=useRef(onComplete),[count,setCount]=useState(0),[waiting,setWaiting]=useState(false);
  useEffect(()=>{complete.current=onComplete;},[onComplete]);
@@ -10,7 +11,7 @@ function TypedSpeech({text,onComplete,hasNext,startDelay=1500,repeatDelay,onSpok
  return <><p className="tour-context-instruction"><span className="tour-speech-accessible" role="status" aria-live="polite">{text}</span><span data-typed-text aria-hidden="true">{characters.slice(0,count).join('')}</span>{waiting&&<span className="tour-chat-waiting">您可以先繼續操作，我稍後再提醒您。</span>}{typing&&!waiting&&<span className="tour-chat-cursor" aria-hidden="true">▍</span>}</p><div className="tour-chat-reading-actions">{typing?<button type="button" onClick={reveal}>立即顯示</button>:<span>{hasNext?'稍後接著為您說明…':'等您繼續操作'}</span>}</div></>;
 }
 function SpeechTurn({text,reminder,repeatDelay,onSpoken}){
- const lines=[...splitTourSpeech(text),reminder],[line,setLine]=useState(0),[finished,setFinished]=useState(false),[reduced,setReduced]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+ const lines=[...splitTourSpeech(translateText(text)),translateText(reminder)],[line,setLine]=useState(0),[finished,setFinished]=useState(false),[reduced,setReduced]=useState(()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches);
  useEffect(()=>{const preference=window.matchMedia('(prefers-reduced-motion: reduce)'),change=()=>setReduced(preference.matches);preference.addEventListener('change',change);return()=>preference.removeEventListener('change',change);},[]);
  useEffect(()=>{if(!finished||reduced||line>=lines.length-1)return;const pause=setTimeout(()=>{setFinished(false);setLine(value=>Math.min(value+1,lines.length-1));},1500);return()=>clearTimeout(pause);},[finished,line,lines.length,reduced]);
  if(reduced)return <p className="tour-context-instruction" aria-live="polite"><span data-typed-text>{lines.join('')}</span></p>;

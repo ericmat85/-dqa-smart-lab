@@ -1,3 +1,5 @@
+import {includesLocalized} from './localizedSearch.mjs';
+import {uiLocale} from './uiPreferences.mjs';
 import {useCallback,useEffect,useRef,useState} from 'react';
 import CompactDialog from './CompactDialog.jsx';
 import CatalogSearchToolbar from './CatalogSearchToolbar.jsx';
@@ -42,7 +44,7 @@ export default function EquipmentPortSettings({account,equipment}){
   }catch(e){if(epoch.current===turn){setError(e.name==='AbortError'?'讀取已取消或逾時；沒有取得成功證據，不自動重送。':e.message);if(row)setResults(r=>({...r,[row.id]:{revision:row.revision,failed:true}}));else setGateway(null);}}
   finally{clearTimeout(timer);if(epoch.current===turn)setBusy('');}
  }
- const needle=search.trim().toLowerCase(),rows=ports.filter(p=>[p.equipmentId,equipment.find(e=>e.id===p.equipmentId)?.name,label(p.protocol),endpoint(p)].join(' ').toLowerCase().includes(needle));
+ const needle=search.trim().toLowerCase(),rows=ports.filter(p=>includesLocalized([p.equipmentId,equipment.find(e=>e.id===p.equipmentId)?.name,label(p.protocol),endpoint(p)].join(' '),needle));
  return <section className="equipment-port-settings" aria-label="設備端口設定"><header className="trial-catalog-heading"><div><h3>設備端口設定</h3><p>預先配置實驗室內網設備；草稿保存在目前瀏覽器，可匯出交由現場人員核對。</p></div><div className="admin-actions"><button type="button" className="template-btn secondary" disabled={!ports.length||!!sourceError} onClick={exportDrafts}><LmsHeaderActionLabel icon="download">匯出端口草稿</LmsHeaderActionLabel></button><button type="button" className="management-primary" disabled={!editable||!!sourceError} onClick={()=>setEditing(newPort())}><LmsHeaderActionLabel icon="add">新增設備端口</LmsHeaderActionLabel></button></div></header>
   <p className="admin-note">預設唯讀、不自動連線。尚無手冊的資料點保持待填；設定儲存成功不代表設備已連線。Modbus 寫入、啟停及設定值修改均未開放。</p>
   {!editable&&<p className="admin-note">目前帳號僅能查閱及匯出草稿；編輯沿用系統管理權限。實際讀取另須現場閘道憑證。</p>}
@@ -51,7 +53,7 @@ export default function EquipmentPortSettings({account,equipment}){
   <CatalogSearchToolbar kind="設備端口" placeholder="搜尋設備、通訊協定或端口…" value={search} onChange={setSearch} onClear={()=>setSearch('')}/>
   <div className="equipment-port-list">{rows.map(p=>{const issues=portIssues(p),record=results[p.id]?.revision===p.revision?results[p.id]:null,result=record&&!record.failed?record:null,driver=gateway?.protocols.find(v=>v.id===p.protocol);return <article key={p.id}><div className="equipment-port-row"><div><h4>{p.equipmentId} · {equipment.find(e=>e.id===p.equipmentId)?.name||'設備已移除'}</h4><p>{label(p.protocol)} · {endpoint(p)}</p><span className="equipment-port-status">{issues.length?'待補通訊資料':record?.failed?'本次讀取失敗':result?'本次讀取成功':'尚未測試設備'}</span></div><div className="equipment-port-actions"><button type="button" className="template-btn secondary" disabled={!editable||!!busy} aria-label={'編輯端口 '+p.equipmentId} onClick={()=>setEditing(p)}>編輯</button><button type="button" className="template-btn" disabled={!gateway||!driver?.available||issues.length>0||!!busy||!equipment.some(e=>e.id===p.equipmentId)} onClick={()=>request(p)}>{busy===p.id?'讀取中…':'讀取測試'}</button></div></div>
    {issues.length>0&&<details><summary>待填資料 · {issues.length} 項</summary><ul>{issues.map(s=><li key={s}>{s}</li>)}</ul></details>}{gateway&&driver&&!driver.available&&<p>此閘道尚未安裝 {label(p.protocol)} 所需驅動。</p>}
-   {result&&<div className="equipment-port-values"><strong>本次讀值</strong><dl>{result.values.map((v,i)=><div key={i}><dt>{v.name}</dt><dd>{v.value} {p.channels[i].unit}</dd></div>)}</dl><p>{new Date(result.at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})} · Trace {result.traceId}；此為單次讀取，不代表持續監控。</p></div>}
+   {result&&<div className="equipment-port-values"><strong>本次讀值</strong><dl>{result.values.map((v,i)=><div key={i}><dt>{v.name}</dt><dd>{v.value} {p.channels[i].unit}</dd></div>)}</dl><p>{new Date(result.at).toLocaleString(uiLocale(),{timeZone:'Asia/Taipei'})} · Trace {result.traceId}；此為單次讀取，不代表持續監控。</p></div>}
   </article>;})}</div>{!rows.length&&!sourceError&&<div className="equipment-port-empty">{ports.length?'沒有符合條件的設備端口。':'尚未建立設備端口。可先選擇設備及協定，待取得手冊後補上通訊位址。'}</div>}
   {editing&&editable&&<PortEditor value={editing} account={account} equipment={equipment} onClose={()=>setEditing(null)}/>}
  </section>;

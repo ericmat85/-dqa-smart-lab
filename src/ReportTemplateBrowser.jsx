@@ -1,3 +1,4 @@
+import {includesLocalized} from './localizedSearch.mjs';
 import './ResourceActions.css';
 import {assetBytes} from './assetBytes.mjs';
 import {useCallback,useEffect,useId,useRef,useState} from 'react';
@@ -33,7 +34,7 @@ export default function ReportTemplateBrowser({actorId,system,catalog,uploads,se
   ...uploads.map(row=>({...row,kind:'upload',trialName:trialName(row),previewLabel:`預覽${row.name}`,downloadLabel:`下載${row.name}Excel範本`}))
  ];
  const needle=search.trim().toLowerCase();
- const matching=items.filter(row=>[row.name,row.sourceName,row.version,row.equipment,row.specification,row.trialName,...row.aliases||[],row.kind==='trial'?'試驗範本':'',row.id==='BLANK'?'空白委託單 電子委託':'','xlsx'].join(' ').toLowerCase().includes(needle));
+ const matching=items.filter(row=>includesLocalized([row.name,row.sourceName,row.version,row.equipment,row.specification,row.trialName,...row.aliases||[],row.kind==='trial'?'試驗範本':'',row.id==='BLANK'?'空白委託單 電子委託':'','xlsx'].join(' '),needle));
  const rows=matching.filter(row=>category==='all'||row.kind===category);
  const activeLabel=categories.find(([key])=>key===category)?.[1]||'全部範本';
  const readFile=useCallback(async row=>{

@@ -1,3 +1,4 @@
+import {translateText} from './i18n.mjs';
 import {fillLV1Demo} from './lv1DemoCommand.mjs';
 import DemoReportDialog from './DemoReportDialog.jsx';
 import './DemoReportDialog.css';
@@ -155,7 +156,7 @@ export default function IntelligentAssistant({snapshot,metrics,system='lms',onDe
   }
   catch(error){failed=true;reply=error.name==='AbortError'?'請求已取消；Provider 結果可能未知，不會自動重送。':error.message;}
   if(epoch.current===ownerEpoch&&inFlight.current?.id===id&&!controller.signal.aborted&&businessSessionVersion()===ownerBusinessEpoch){
-   inFlight.current.reply=reply;
+   reply=translateText(reply,language);inFlight.current.reply=reply;
    if(failed||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)setTurns(rows=>rows.map(row=>row.id===id?{...row,reply,typing:false,failed}:row));
    else await animateReply(reply,id,ownerEpoch,controller.signal);
   }

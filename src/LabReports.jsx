@@ -1,3 +1,4 @@
+import {includesLocalized} from './localizedSearch.mjs';
 import RequestInfoModal from './RequestInfoModal.jsx';
 import WorkspaceFilterToggle from './WorkspaceFilterToggle.jsx';
 import MobileSearchInput from './MobileSearchInput.jsx';
@@ -38,7 +39,7 @@ export default function LabReports({account}){
  const dated=['schedules','requests','anomalies','results'].includes(tab);const columns=fields[tab].map(([key,label])=>({key,label}));
  const source=sources[tab];
  const window=period==='custom'?{from,to}:calendarWindow(now,period);
- const rows=source.filter(row=>{const date=String(tab==='requests'?row.submitted||'':row.time||'').slice(0,10);return (!query||Object.values(row).some(value=>String(value).toLocaleLowerCase().includes(query.toLocaleLowerCase())))&&(!status||row.status===status)&&(!dated||period==='all'||(date&&(!window.from||date>=window.from)&&(!window.to||date<=window.to)));});
+ const rows=source.filter(row=>{const date=String(tab==='requests'?row.submitted||'':row.time||'').slice(0,10);return (!query||Object.values(row).some(value=>includesLocalized(String(value),query)))&&(!status||row.status===status)&&(!dated||period==='all'||(date&&(!window.from||date>=window.from)&&(!window.to||date<=window.to)));});
 
  const activeFilters=Number(Boolean(query))+Number(Boolean(status))+Number(dated&&period!=='all');
  const selectedColumns=columns.filter(column=>!hiddenColumns[`${tab}:${column.key}`]);

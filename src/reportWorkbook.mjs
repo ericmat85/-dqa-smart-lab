@@ -1,3 +1,4 @@
+import {uiLocale} from './uiPreferences.mjs';
 import {mappedReportProfile,mappedReportChecks} from './mappedReportProfile.mjs';
 import {assetBytes} from './assetBytes.mjs';
 import {assertReportFileSize} from './reportFilePolicy.mjs';
@@ -87,7 +88,7 @@ export async function stampReport(bytes,{sheetName,cells=DEFAULT_SIGNATURE_CELLS
  const image=book.addImage({base64:signature,extension:/^data:image\/jpeg/i.test(signature)?'jpeg':'png'});if(!profile&&!labProfile)sheet.getRow(cell.row).height=Math.max(sheet.getRow(cell.row).height||20,60);sheet.addImage(image,{tl:{col:cell.col-1,row:cell.row-1},ext:labProfile?{width:150,height:42}:profile?{width:180,height:40}:{width:210,height:65},editAs:'oneCell'});
  const actorCell=labProfile?sheet.getCell(''+String.fromCharCode(64+cell.col)+'59'):profile?cell:sheet.getCell(cell.row+1,cell.col);
  if(profile||labProfile){actorCell.font={size:7};actorCell.alignment={vertical:'bottom',wrapText:true};}
- actorCell.value=`${actor}｜${new Date(at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})}`;
+ actorCell.value=`${actor}｜${new Date(at).toLocaleString(uiLocale(),{timeZone:'Asia/Taipei',hour12:false})}`;
  if(!mappedReportProfile(book))applyReportPresentation(book);
  return new Uint8Array(await book.xlsx.writeBuffer());
 }

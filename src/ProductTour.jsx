@@ -1,3 +1,4 @@
+import {readUiPreferences} from './uiPreferences.mjs';
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {tourReturnPath} from './tourReturn.mjs';
 import TourChatGuide from './TourChatGuide.jsx';
@@ -22,7 +23,7 @@ export default function ProductTour({navigate}){
  useEffect(()=>{
   function receive(event){
    const message=event.data;if(event.origin!==location.origin||event.source!==frame.current?.contentWindow||message?.source!=='dqa-guided-workspace'||message.token!==token)return;
-   if(message.type==='ready'){frame.current.contentWindow.postMessage({token,type:'init',data:cache.current,index:indexRef.current,theme:themeRef.current},location.origin);setError('');}
+   if(message.type==='ready'){frame.current.contentWindow.postMessage({token,type:'init',data:cache.current,index:indexRef.current,theme:themeRef.current,language:readUiPreferences().language},location.origin);setError('');}
    if(message.type==='snapshot'){cache.current=message.data;if(message.state.index===indexRef.current){setState(message.state);setReady(true);}}
    if(message.type==='target'&&message.index===indexRef.current){setTarget(message.target);if(message.target?.key&&targetKey.current!==message.target.key){targetKey.current=message.target.key;setCoachOpen(true);}}
    if(message.type==='hint')setHint(message.message);

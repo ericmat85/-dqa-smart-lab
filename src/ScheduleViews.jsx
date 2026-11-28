@@ -1,3 +1,5 @@
+import {includesLocalized} from './localizedSearch.mjs';
+import {uiLocale} from './uiPreferences.mjs';
 import {RequestText} from './RequestIdentifier.jsx';
 import {ActionTable} from './tableActionIcons.jsx';
 import ActionIcon from './ActionIcon.jsx';
@@ -34,7 +36,7 @@ export default function ScheduleViews({rows,accounts,equipment=[],now,status,sea
     <CatalogSearchToolbar kind="排程" value={search} onChange={onSearch} onClear={onClear||(()=>onSearch(''))}/></div>
     <div role="tabpanel" id={`schedule-view-panel-${view}`} aria-labelledby={`schedule-view-tab-${view}`} tabIndex={0}>
       {view==='all'?<ScheduleTable selection={selection} canEdit={canEdit} resetKey={`${status}:${search}`} rows={visible} onRequest={onRequest} onEdit={onEdit}/>:view==='equipment'?<EquipmentScheduleBoard selection={selection} canEdit={canEdit} groups={deviceGroups} now={now} status={status} search={search} onRequest={onRequest} onEdit={onEdit}/>:<div className="schedule-people-board"><PaginatedList items={groups} resetKey={`${status}:${search}`}>{(pageGroups,offset)=>pageGroups.map((group,pageIndex)=>{const index=offset+pageIndex;
-        const matchingName=search.trim()&&group.name.toLowerCase().includes(search.trim().toLowerCase());
+        const matchingName=search.trim()&&includesLocalized(group.name,search.trim());
         const items=filterScheduleRows(group.rows,status,matchingName?'':search);
         const closed=collapsed[group.key] ?? true;
         const panelId=`schedule-person-${index}`;
@@ -47,8 +49,8 @@ export default function ScheduleViews({rows,accounts,equipment=[],now,status,sea
 function EquipmentScheduleBoard({groups,now,status,search,onRequest,onEdit,canEdit=true,selection}){
  const [collapsed,setCollapsed]=useState({});
  const query=search.trim().toLowerCase();
- const visible=groups.map(group=>({...group,items:filterScheduleRows(group.rows,status,`${group.name} ${group.key}`.toLowerCase().includes(query)?'':search,{preserveOrder:true})})).filter(group=>group.items.length||!query&&status==='全部');
- const format=value=>new Date(value).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false,month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
+ const visible=groups.map(group=>({...group,items:filterScheduleRows(group.rows,status,includesLocalized(`${group.name} ${group.key}`,query)?'':search,{preserveOrder:true})})).filter(group=>group.items.length||!query&&status==='全部');
+ const format=value=>new Date(value).toLocaleString(uiLocale(),{timeZone:'Asia/Taipei',hour12:false,month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});
  return <div className="equipment-schedule-board">
   <div className="equipment-schedule-intro"><div><div className="help-title-row"><h3>依設備掌握試驗安排</h3><HelpTip>進行中的試驗優先，其次為即將開始的安排；尚未設定時間的試驗置於最後。時間均為台灣時間。</HelpTip></div></div></div>
   <PaginatedList items={visible} resetKey={`${status}:${search}`}>{page=>page.map(group=>{

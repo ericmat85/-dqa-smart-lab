@@ -1,3 +1,4 @@
+import {includesLocalized} from './localizedSearch.mjs';
 import EquipmentCapabilityFields from './EquipmentCapabilityFields.jsx';
 import {validateEquipmentCapabilities} from './equipmentCapabilities.mjs';
 import {IconAction} from './ActionIcon.jsx';
@@ -73,7 +74,7 @@ export default function EquipmentPage({ currentUser, readOnly=false, system='lms
   },[]);
 
   const selected=equipment.find(row=>row.id===selectedId);
-  const visible=equipment.filter(row => (status==='全部' || row.status===status) && [row.id,row.name,row.category,row.model,row.serial,row.location,row.owner,row.status].join(' ').toLowerCase().includes(search.trim().toLowerCase()));
+  const visible=equipment.filter(row => (status==='全部' || row.status===status) && includesLocalized([row.id,row.name,row.category,row.model,row.serial,row.location,row.owner,row.status].join(' '),search.trim()));
   useEffect(() => {
     if (!selectedId && !form && !statusForm) return;
     const escape=event=>{if(event.key==='Escape'&&!operation.busy){setSelectedId(null);setForm(null);setStatusForm(null);}};

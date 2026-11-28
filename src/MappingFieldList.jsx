@@ -1,3 +1,4 @@
+import {includesLocalized} from './localizedSearch.mjs';
 import {useState} from 'react';
 import {DOCUMENT_FIELDS,LEGACY_DOCUMENT_FIELDS} from './documentCellMapping.mjs';
 import {STAGE_LABELS,TEMPLATE_STAGE_FIELDS} from './templateStageFields.mjs';
@@ -25,7 +26,7 @@ export default function MappingFieldList({kind,rows,setRows,sheets,values,disabl
   setRows(v=>[...v,...fields.map(field=>({field,sheet,cell:''}))]);
  };
  const change=(index,key,value)=>setRows(v=>v.map((r,i)=>i===index?{...r,[key]:value}:r));
- const matches=(key,label,group)=>`${key} ${label} ${group}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase());
+ const matches=(key,label,group)=>includesLocalized(`${key} ${label} ${group}`,query.trim());
  return <section className="mapping-field-list" aria-label="欄位對應列表">
   <div className="mapping-list-tools">
    <label>搜尋欄位<input type="search" onKeyDown={e=>{if(e.key==='Enter')e.preventDefault();}} placeholder="輸入名稱，例如：樣品、簽名、設備" value={query} onChange={e=>setQuery(e.target.value)}/></label>

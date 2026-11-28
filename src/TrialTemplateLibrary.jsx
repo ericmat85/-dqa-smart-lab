@@ -1,3 +1,4 @@
+import {includesLocalized} from './localizedSearch.mjs';
 import CompactDialog from './CompactDialog.jsx';
 import {resourceReference,originalBusinessEnabled} from './originalBusiness.mjs';
 import {deleteBuiltinTrialTemplate,pendingTrialTemplate,recoverTrialTemplate} from './trialTemplateDeliveryClient.mjs';
@@ -13,7 +14,7 @@ export default function TrialTemplateLibrary({actorId,system,search='',bindings,
  const catalog=useTrialCatalog(),[selected,setSelected]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState(''),[removing,setRemoving]=useState(null),[uncertain,setUncertain]=useState(false),[notice,setNotice]=useState('');
  const hidden=bindings?.hidden_builtin_template_ids||[],canDelete=originalBusinessEnabled()&&system==='lms'&&manage&&bindings?.can_manage===true&&Array.isArray(bindings?.hidden_builtin_template_ids);
  const available=bindings&&(bindings.loading||bindings.error)?[]:catalog.rows.filter(row=>row.profileId!=='COMPOUND_ENVIRONMENT'&&!hidden.includes(row.id));
- const needle=search.trim().toLowerCase(),rows=available.filter(r=>[r.name,...correspondingTrialNames(r,catalog.rows),r.version,r.equipment,r.specification,'xlsx','試驗範本'].join(' ').toLowerCase().includes(needle));
+ const needle=search.trim().toLowerCase(),rows=available.filter(r=>includesLocalized([r.name,...correspondingTrialNames(r,catalog.rows),r.version,r.equipment,r.specification,'xlsx','試驗範本'].join(' '),needle));
  const read=useCallback(()=>readTrialTemplateFile({actorId,system,templateId:selected?.id,expectedRevision:selected?.revision}),[actorId,system,selected?.id,selected?.revision]);
  async function load(row,preview){if(busy)return;if(preview){setSelected({...row,revision:catalog.revision});return;}setBusy(true);setError('');try{const signal=lifetime.current?.signal,file=await readTrialTemplateFile({actorId,system,templateId:row.id,expectedRevision:catalog.revision});if(!signal?.aborted)downloadTemplate(file);}catch(e){setError(e.message);}finally{setBusy(false);}}
  async function remove(){if(busy||!removing)return;const reference=resourceReference('trial',removing.id);if(!reference){setError('試驗資料已更新，請重新讀取。');return;}setBusy(true);setError('');const signal=lifetime.current?.signal;try{await deleteBuiltinTrialTemplate({trialId:reference.id,revision:reference.revision,actorId});if(signal?.aborted)return;await bindings.reload();setSelected(null);setRemoving(null);setUncertain(false);setNotice('內建參考範本已刪除；試驗項目、既有綁定與已送簽文件保留。');}catch(e){if(!signal?.aborted){setError(e.message);setUncertain(!!pendingTrialTemplate());}}finally{if(!signal?.aborted)setBusy(false);}}

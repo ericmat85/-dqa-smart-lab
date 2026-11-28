@@ -1,3 +1,4 @@
+import {includesLocalized} from './localizedSearch.mjs';
 import RequestIdentifier from './RequestIdentifier.jsx';
 import ActionIcon from './ActionIcon.jsx';
 import ArchivedPdfPreview from './ArchivedPdfPreview.jsx';
@@ -35,7 +36,7 @@ export default function ReportArchive({actor,system,showHeading=true}){
  useEffect(()=>()=>{if(preview?.url)URL.revokeObjectURL(preview.url);},[preview]);
  const current=snapshot.accounts.find(row=>row.id===actor?.id);
  const allowed=canOpenReportArchive(current,system);
- const rows=reports.map(report=>({report,request:snapshot.electronic.find(row=>row.id===report.requestId)})).filter(({report,request})=>canReadArchivedReport(current,report,request,system)&&[report.requestId,request.productCode,report.documentKind,report.confirmedBy].join(' ').toLowerCase().includes(search.toLowerCase()));
+ const rows=reports.map(report=>({report,request:snapshot.electronic.find(row=>row.id===report.requestId)})).filter(({report,request})=>canReadArchivedReport(current,report,request,system)&&includesLocalized([report.requestId,request.productCode,report.documentKind,report.confirmedBy].join(' '),search));
  async function open(report,download,trigger){
   const order=++operation.current;setError('');setBusy(true);
   if(!download)setPreview({name:report.pdfName||'結案報告.pdf',loading:true,trigger});

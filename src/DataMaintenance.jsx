@@ -1,3 +1,4 @@
+import {uiLocale} from './uiPreferences.mjs';
 import {useEffect,useRef,useState} from 'react';
 import {businessClient,businessErrorMessage} from './businessClient.mjs';
 import {originalBusinessEnabled,businessIdentity,refreshOriginalBusiness} from './originalBusiness.mjs';
@@ -8,7 +9,7 @@ import LmsHeaderActionLabel from './LmsHeaderActionLabel.jsx';
 import './DataMaintenance.css';
 const labels={requests:'資料庫委託',legacy_requests:'舊站委託',samples:'樣品',schedules:'資料庫排程',legacy_schedules:'舊站排程',allocations:'排程設備配置',operations:'試驗操作',legacy_operations:'舊站操作紀錄',reports:'報告',report_versions:'報告版本',approvals:'簽核紀錄',documents:'案件文件',document_versions:'文件版本',case_quality:'案件改善追蹤'};
 const counts=value=>Object.entries(value||{}).filter(([,n])=>Number(n)>0);
-const date=value=>value?new Date(value).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false}):'—';
+const date=value=>value?new Date(value).toLocaleString(uiLocale(),{timeZone:'Asia/Taipei',hour12:false}):'—';
 export default function DataMaintenance({account}){
  const connected=originalBusinessEnabled(),admin=connected?businessIdentity()?.member.is_admin:canEditAdmin(account);
  const [tab,setTab]=useState('cases'),[data,setData]=useState(null),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[mode,setMode]=useState('all'),[selected,setSelected]=useState(''),[plan,setPlan]=useState(null),[restore,setRestore]=useState(null),[typed,setTyped]=useState(''),[pending,setPending]=useState(null),[browserData,setBrowserData]=useState(null);

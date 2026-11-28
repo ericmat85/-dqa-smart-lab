@@ -1,3 +1,4 @@
+import {uiLocale} from './uiPreferences.mjs';
 import SchedulingCalendarPanel from './SchedulingCalendarPanel.jsx';
 import {ActionTable} from './tableActionIcons.jsx';
 import LmsHeaderActionLabel from './LmsHeaderActionLabel.jsx';
@@ -15,7 +16,7 @@ const ASSESSMENT={PROPOSAL_AVAILABLE:'有候選方案',UNKNOWN:'資料不足',IN
 const EXECUTION={UNKNOWN:'尚未確認',MOCK:'Mock 測試',RULE_BASED_ONLY:'僅規則檢查',LIVE_PROVIDER:'Provider 回應'};
 const DRAFT={NONE:'未帶入表單',APPLIED:'已帶入，尚未儲存',SAVED:'使用者已儲存',REJECTED:'未通過套用檢查'};
 const PHASE={READING:'讀取試驗資料',SESSION:'建立應用程式 Session',UPSTREAM:'等候排程服務',VERIFYING:'驗證候選方案'};
-const time=v=>new Date(v).toLocaleTimeString('zh-TW',{timeZone:'Asia/Taipei',hour12:false});
+const time=v=>new Date(v).toLocaleTimeString(uiLocale(),{timeZone:'Asia/Taipei',hour12:false});
 const seconds=v=>v===null||v===undefined?'—':(v/1000).toFixed(1)+' 秒';
 const display=v=>v===null||v===undefined?'—':v;
 function SettingsEditor({snapshot,account,onClose,onSaved,inline=false}){

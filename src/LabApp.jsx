@@ -1,3 +1,4 @@
+import {uiLocale} from './uiPreferences.mjs';
 import SchedulingCalendarPanel from './SchedulingCalendarPanel.jsx';
 import RequestIdentifier from './RequestIdentifier.jsx';
 import {preapprovalContext} from './preapprovalClient.mjs';
@@ -85,7 +86,7 @@ function readStorage(key, fallback) {
     return fallback;
   }
 }
-const now = () => new Date().toLocaleString("zh-TW", { hour12: false });
+const now = () => new Date().toLocaleString(uiLocale(), { hour12: false });
 
 
 

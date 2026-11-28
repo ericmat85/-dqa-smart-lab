@@ -1,6 +1,7 @@
 import {fileURLToPath} from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+let defaultEnglish=false
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -10,6 +11,8 @@ export default defineConfig({
   resolve:{alias:{'@dqa/i18n':fileURLToPath(new URL('./src/localized-jsx',import.meta.url))}},
   plugins: [react({jsxImportSource:'@dqa/i18n'}),{
     name:'dqa-live-localization',enforce:'post',
+    configResolved(config){defaultEnglish=config.env.VITE_DEFAULT_UI_LANGUAGE==='en';},
+    transformIndexHtml(html){return defaultEnglish?html.replace('lang="zh-Hant"','lang="en"').replace('頁面載入中…','Loading page…'):html;},
     // React adds custom JSX runtimes to include; remove them so source dictionaries stay live.
     config(config){if(config.optimizeDeps?.include)config.optimizeDeps.include=config.optimizeDeps.include.filter(dependency=>!dependency.startsWith('@dqa/i18n/'));},
   }],

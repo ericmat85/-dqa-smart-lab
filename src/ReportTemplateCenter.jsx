@@ -1,3 +1,4 @@
+import {includesLocalized} from './localizedSearch.mjs';
 import BlankReportTemplateLibrary from './BlankReportTemplateLibrary.jsx';
 import {useTrialTemplateBindings} from './TrialTemplateBinding.jsx';
 import './DocumentTemplateWorkspace.css';
@@ -27,7 +28,7 @@ export default function ReportTemplateCenter({actorId,system='lms',manage=false,
  async function recover(){setBusy(true);setError('');try{await resolveBlankTemplateWrite();setUncertain(false);await update();setNotice('操作結果已確認，列表已更新。');return true;}catch(e){setError(e.message);return false;}finally{setBusy(false);}}
  async function upload(e){e.preventDefault();setError('');setNotice('');setBusy(true);try{const picked=file.current?.files?.[0];await saveUploadedTemplate(picked,{actorId,system,syntheticConfirmed:confirmed,trialId,version,signal:uploadAbort.current?.signal});file.current.value='';setConfirmed(false);await update();setNotice('範本已保存，可在文件設定與資料庫「報告範本」預覽及下載；原範本未覆蓋。');}catch(e){setError(e.message);}finally{setBusy(false);}}
  const loaded=library.owner===actorId+':'+system,canManage=manage&&library.canManage!==false;
- const needle=search.trim().toLowerCase(),rows=(loaded?uploads:[]).filter(r=>[r.name,r.version,r.trialId,catalog.rows.find(c=>c.id===r.trialId)?.name||''].join(' ').toLowerCase().includes(needle));
+ const needle=search.trim().toLowerCase(),rows=(loaded?uploads:[]).filter(r=>includesLocalized([r.name,r.version,r.trialId,catalog.rows.find(c=>c.id===r.trialId)?.name||''].join(' '),needle));
  const blanks=[...(loaded&&library.builtinVisible?[{id:'BLANK',name:'空白電子委託單',version:'A4 · 中英欄位'}]:[]),...rows.filter(row=>row.trialId==='BLANK')];
  if(browse)return <ReportTemplateBrowser actorId={actorId} system={system} catalog={catalog} uploads={loaded?uploads:[]} search={search} category={category} onCategoryChange={onCategoryChange} sourceError={error} builtinVisible={loaded&&library.builtinVisible} reportBindings={reportBindings} defaultTemplateId={loaded?library.defaultTemplateId||'BLANK':'BLANK'}/>;
  if(originalBusinessEnabled())return <section className="report-template-center document-template-workspace" aria-label="委託單與報告範本管理"><header className={"document-template-intro"+(embedded?" is-embedded":"")} aria-label="範本狀態工具列">{!embedded&&<div><h3>文件範本自動化編輯器</h3><p>委託單與試驗報告單各自保存、綁定及對應；既有案件沿用送簽時的固定版本。</p></div>}<div className="document-template-header-actions"><button type="button" className="template-btn secondary" disabled={busy||refreshing} aria-busy={refreshing} onClick={()=>void reloadAll()}>重新讀取</button></div></header>

@@ -1,3 +1,4 @@
+import {translateText} from './i18n.mjs';
 import {suggestedReportMapping} from './blankReportWorkbook.mjs';
 import MappingFieldList from './MappingFieldList.jsx';
 import MappingSimulation from './MappingSimulation.jsx';
@@ -13,7 +14,7 @@ export function DocumentMappingPage({path,actorId,onBack}){
   if(parts.length!==7||!['REQUEST','REPORT'].includes(kind)||!/^[-a-f0-9]{36}$/i.test(id||''))return;
   mappingCatalog(actorId).then(data=>{if(!active)return;const found=data.targets.find(t=>t.kind===kind&&t.file_id===id);if(found)setTarget(found);else setError('範本已解除綁定或目前帳號沒有此文件的設定權限。');}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};
  },[path,actorId,retry]);
- useEffect(()=>{const previous=document.title;document.title='儲存格對應｜DQA Smart Lab';return()=>{document.title=previous;};},[]);
+ useEffect(()=>{const previous=document.title;document.title=translateText('儲存格對應｜DQA Smart Lab');return()=>{document.title=previous;};},[]);
  if(!target)return <main className="document-mapping-page document-mapping-dialog" aria-label="儲存格對應"><header><h1>儲存格對應</h1><button type="button" onClick={onBack}>返回文件設定</button></header>{error?<div className="mapping-page-message"><p role="alert">{error}</p><button type="button" onClick={()=>{setError('');setRetry(v=>v+1);}}>重新讀取</button></div>:<p role="status">正在讀取綁定範本與欄位對應…</p>}</main>;
  return <Editor key={target.kind+target.file_id} target={target} actorId={actorId} onClose={onBack} onSaved={async()=>{}}/>;
 }

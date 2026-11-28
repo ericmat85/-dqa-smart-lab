@@ -1,3 +1,4 @@
+import {includesLocalized} from './localizedSearch.mjs';
 import {isWorkspaceReviewer} from './adminReviewRights.mjs';
 import {COMPOUND_NAME} from './compoundSchedule.mjs';
 import CompoundProtocolFields from './CompoundProtocolFields.jsx';
@@ -171,7 +172,7 @@ export default function RequestApp() {
   useEffect(()=>{if(!['requests','review','history','overview'].includes(page))return;const query=new URLSearchParams();for(const [key,value]of Object.entries({q:search,field:searchField==='all'?'':searchField,status:statusFilter==='全部狀態'?'':statusFilter,from:dateFrom,to:dateTo,sort:sortBy==='updated-desc'?'':sortBy,collection:collection==='all'?'':collection,tab:page==='review'?reviewTab:myTab==='borrows'?'borrows':'',p:listPage>1?listPage:''}))if(value)query.set(key,value);const next=window.location.pathname+(query.size?'?'+query:'');window.history.replaceState({...window.history.state},'',next);acceptedUrl.current=next;},[search,searchField,statusFilter,dateFrom,dateTo,sortBy,collection,reviewTab,myTab,listPage,page]);
   const signedAccount = sharedAccounts.find(a => a.id === accountId && accessSystem(a, 'request'));
   const myBorrows=borrowRequests.filter(r=>r.actorId===signedAccount?.id||(!r.actorId&&r.requester===signedAccount?.name&&sharedAccounts.filter(a=>a.name===r.requester).length===1));
-  const visibleBorrows=myBorrows.filter(r=>(!dateFrom||r.borrowDate>=dateFrom)&&(!dateTo||r.borrowDate<=dateTo)).filter(r=>[r.id,r.equipment,r.material,r.purpose,r.requester,r.borrowDate,r.returnDate].join(' ').toLowerCase().includes(search.trim().toLowerCase()));
+  const visibleBorrows=myBorrows.filter(r=>(!dateFrom||r.borrowDate>=dateFrom)&&(!dateTo||r.borrowDate<=dateTo)).filter(r=>includesLocalized([r.id,r.equipment,r.material,r.purpose,r.requester,r.borrowDate,r.returnDate].join(' '),search.trim()));
   const openBorrow=()=>{setBorrowError('');setBorrowForm(current=>({...current,requester:current.requester||signedAccount?.name||'',department:current.department||signedAccount?.department||''}));setBorrowOpen(true);};
   useEffect(() => {
     if (!formOpen || !signedAccount) return;

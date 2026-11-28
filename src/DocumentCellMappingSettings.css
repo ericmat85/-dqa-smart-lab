@@ -40,6 +40,9 @@
  .mapping-field-group td:nth-child(2)::before{content:'工作表';display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
  .mapping-field-group td:nth-child(3)::before{content:'儲存格';display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
  .mapping-field-group td:nth-child(4)::before{content:'模擬值';display:block;font-size:11px;color:var(--muted);margin-bottom:4px}
+ html[lang=en] .mapping-field-group td:nth-child(2)::before{content:'Worksheet'}
+ html[lang=en] .mapping-field-group td:nth-child(3)::before{content:'Cell'}
+ html[lang=en] .mapping-field-group td:nth-child(4)::before{content:'Example value'}
  .mapping-field-unused td:not(:first-child){display:none}
  .mapping-field-toggle{min-height:32px}.mapping-sheet-options button{max-width:100%}
 }

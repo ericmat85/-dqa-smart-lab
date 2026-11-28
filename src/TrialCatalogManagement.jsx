@@ -1,3 +1,4 @@
+import {includesLocalized} from './localizedSearch.mjs';
 import TrialConditionFields from './TrialConditionFields.jsx';
 import TrialEquipmentPicker from './TrialEquipmentPicker.jsx';
 import SpecificationParameterManager from './SpecificationParameterManager.jsx';
@@ -75,7 +76,7 @@ function Editor({value,revision,account,equipment,onClose}){
 }
 function CatalogDescription({row}){const [details,setDetails]=useState(()=>trialDetails(row)),[error,setError]=useState('');useEffect(()=>{if(!originalBusinessEnabled())return;let active=true;loadTrialEditor(row.id).then(d=>{if(active)setDetails(d);}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[row.id]);return <>{error&&<p role="alert">{error}</p>}<TrialDescription blocks={details.description}/></>;}
 export default function TrialCatalogManagement({account,equipment=[],schedules=[],equipmentAction:_equipmentAction}){
- const catalog=useTrialCatalog(),[search,setSearch]=useState(''),[editing,setEditing]=useState(null),[opened,setOpened]=useState({}),[parameters,setParameters]=useState(false),editable=originalBusinessEnabled()?resourceCan('catalog.manage'):canEditAdmin(account),rows=catalog.rows.filter(r=>[r.name,r.version,r.specification].join(' ').toLowerCase().includes(search.toLowerCase()));
+ const catalog=useTrialCatalog(),[search,setSearch]=useState(''),[editing,setEditing]=useState(null),[opened,setOpened]=useState({}),[parameters,setParameters]=useState(false),editable=originalBusinessEnabled()?resourceCan('catalog.manage'):canEditAdmin(account),rows=catalog.rows.filter(r=>includesLocalized([r.name,r.version,r.specification].join(' '),search));
  const [tab,setTab]=useState('trials'),id=useId(),tabs=[['trials','共用試驗項目與方法',catalog.error?'—':catalog.rows.length],['equipment','設備可用空間與規格',equipment.length],['schedules','既有排程空間與保留時間',schedules.length],['ports','設備端口設定',null]];
  function moveTab(event){const keys=['ArrowRight','ArrowLeft','Home','End'];if(!keys.includes(event.key))return;event.preventDefault();const index=tabs.findIndex(([key])=>key===tab),next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(index+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;setTab(tabs[next][0]);event.currentTarget.parentElement.querySelectorAll('[role=tab]')[next].focus();}
  return <section className="trial-catalog-management" aria-label="試驗項目與設備參數管理">

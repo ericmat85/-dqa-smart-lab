@@ -1,3 +1,5 @@
+import {includesLocalized} from './localizedSearch.mjs';
+import {uiLocale,readUiPreferences} from './uiPreferences.mjs';
 import BatchScheduleDialog from './BatchScheduleDialog.jsx';
 import {pendingScheduleBatch} from './useBatchScheduling.js';
 import {batchRowReason,changeBatchSelection,BATCH_SCHEDULE_LIMIT} from './batchScheduling.mjs';
@@ -682,11 +684,11 @@ function AccountManagement({ accounts, setAccounts,currentUser,onBack,backLabel=
 
       !keyword ||
 
-      account.name.toLowerCase().includes(keyword) ||
+      includesLocalized(account.name,keyword) ||
 
-      account.email.toLowerCase().includes(keyword) ||
+      includesLocalized(account.email,keyword) ||
 
-      account.department.toLowerCase().includes(keyword);
+      includesLocalized(account.department,keyword);
 
 
 
@@ -1618,7 +1620,7 @@ function RequestsPage({ onPendingReviewCountChange = () => {}, currentUser,subPa
    return () => document.removeEventListener("keydown", preventEscapeClose, true);
  }, [selected, selectedFromHistory]);
  const update = (id,fn)=>setRequests(old=>old.map(r=>r.id===id?fn(r):r));
- const stamp=()=>new Date().toLocaleString("zh-TW",{hour12:false});
+ const stamp=()=>new Date().toLocaleString(uiLocale(),{hour12:false});
  async function runAIReview(request,fingerprint){
   if(!request||aiReviewOperation.current)return null;const controller=new AbortController();aiReviewOperation.current=controller;setAiReviewing(true);setAiProgress(0);setAiReview(null);setAiAcknowledged('');
   try{
@@ -1676,8 +1678,8 @@ function RequestsPage({ onPendingReviewCountChange = () => {}, currentUser,subPa
      return;
    }
  if(!canReview(currentUser,{...current,participantIds:current.applicant===currentUser?.name?[currentUser.id]:[],approvals:current.approvalRecords||[]})){setNotice("此帳號無權審核本案件，或已參與本案件的審查。");return;} if(!returnIt&&!reviewSignature){setNotice("請先完成電子簽名。");return;} if(returnIt&&!comment.trim()){setNotice("退回原因必填。");return;}  const level=current.approval+1; const action=returnIt?`第${level}階主管退回：${comment||"請補充資料"}`:`第${level}階主管核准`; update(current.id,r=>({...r,status:returnIt?"退回":level>=2?"完成":"待審查",approval:returnIt?0:level,approvalRecords:[...(r.approvalRecords||[]),{stage:level,actorId:currentUser.id,action:returnIt?"退回":"核准",at:new Date().toISOString()}],signatureRecords:[...getSignatureHistory(r),{stage:level,actor:currentUser.name,comment:comment.trim(),actorId:currentUser.id,signature:reviewSignature,at:new Date().toISOString(),decision:returnIt?"退回":"核准"}],history:[...r.history,`${stamp()} ${action}`]})); setNotice(returnIt?"已退回申請人補件；重新送出後將由第一階主管重新審查。":level>=2?"兩階主管皆已核准，委託狀態更新為完成。":"第一階主管已核准，等待第二階主管審查。"); setComment(""); setReviewSignature("");setReviewMode("draw"); if(returnIt||level>=2)setSelected(null); else setSelected(current.id); }
- const visible=approvalRows.filter(r=>(requestStatusFilter==='all'||r.status===requestStatusFilter)&&`${r.id} ${r.productCode||''} ${r.title} ${r.department} ${r.applicant}`.toLowerCase().includes(search.toLowerCase()));
- const historical=requests.filter(r=>(historyFilter==="完成"?["完成","已完成","已結案"].includes(r.status):r.status===historyFilter)&&`${r.id} ${r.productCode||""} ${r.title} ${r.department} ${r.applicant}`.toLowerCase().includes(search.toLowerCase()));
+ const visible=approvalRows.filter(r=>(requestStatusFilter==='all'||r.status===requestStatusFilter)&&includesLocalized(`${r.id} ${r.productCode||''} ${r.title} ${r.department} ${r.applicant}`,search));
+ const historical=requests.filter(r=>(historyFilter==="完成"?["完成","已完成","已結案"].includes(r.status):r.status===historyFilter)&&includesLocalized(`${r.id} ${r.productCode||""} ${r.title} ${r.department} ${r.applicant}`,search));
  function leaveRequestDetail(){setSelected(null);setAiReview(null);if(selectedFromHistory){setSelectedFromHistory(false);setShowHistory(true);}}
  return <section className="panel generic-page lms-compact-requests"><div className={subPage?"template-page has-request-subpage":"template-page"}><div className="template-heading"><div><div className="help-title-row"><h2><LmsSidebarIcon name="requests"/>試驗委託管理</h2><HelpTip>本頁顯示待審查、待核准與報告待審核委託；已完成、取消及退回案件請至歷史委託查詢。</HelpTip></div></div><a className="template-btn secondary request-history-button" href="/lms/requests/history" target="_blank" rel="opener"><LmsHeaderActionLabel icon="history">歷史委託</LmsHeaderActionLabel></a></div>
  <div className="workspace-tab-toolbar request-review-toolbar"><div className="schedule-view-tabs request-review-tabs workspace-primary-tabs" role="tablist" aria-label="委託審查分類">{reviewTabs.map(([key,label,count],index)=><button type="button" role="tab" key={key} id={`request-review-tab-${index}`} aria-selected={requestStatusFilter===key} aria-controls="request-review-panel" tabIndex={requestStatusFilter===key?0:-1} onClick={()=>setRequestStatusFilter(key)} onKeyDown={event=>reviewTabKeyDown(event,index)}><strong>{label}</strong><span>{count}</span></button>)}</div><CatalogSearchToolbar kind="委託" placeholder="搜尋委託編號、產品代碼、試驗項目、部門…" value={search} onChange={setSearch} onClear={()=>setSearch('')}/></div>
@@ -1824,7 +1826,7 @@ function SchedulePage({ currentUser, accounts = [], initialFilter = null, onSche
    if(!Number.isSafeInteger(Number(editForm.sampleSpaceUnits))||Number(editForm.sampleSpaceUnits)<1||Number(editForm.sampleSpaceUnits)>100000){setScheduleMessage('請先填寫每件樣品使用空間 U（1～100000 的整數）。');return;}
    const operation=crypto.randomUUID();e2Operation.current=operation;const before=canonicalE2(editForm);setScheduleMessage('正在核對資料庫來源與可用候選方案…');
    try{const preferences=requireE2Enabled().settings;onStage(0);const tomorrow=new Date(Date.now()+8*3600000+86400000).toISOString().slice(0,10),start=editForm.time&&editForm.time>=tomorrow?editForm.time:tomorrow,latest=new Date(Date.parse(start+'T00:00:00Z')+(preferences.searchDays-1)*86400000).toISOString().slice(0,10);onStage(1);
-    const data=await askBusinessAI('E2',{request_id:editing.requestDatabaseId,expected_revision:editing.requestRevision,options:{earliest:start,latest,equipment_count:Number(editForm.equipmentCount||1),sample_space_units:Number(editForm.sampleSpaceUnits),sample_code:editForm.sampleCode||'',preparation_minutes:Number(editForm.preparationMinutes||0),cleanup_minutes:Number(editForm.cleanupMinutes||0)},language:'zh-TW'},{signal,operationId:operation});
+    const data=await askBusinessAI('E2',{request_id:editing.requestDatabaseId,expected_revision:editing.requestRevision,options:{earliest:start,latest,equipment_count:Number(editForm.equipmentCount||1),sample_space_units:Number(editForm.sampleSpaceUnits),sample_code:editForm.sampleCode||'',preparation_minutes:Number(editForm.preparationMinutes||0),cleanup_minutes:Number(editForm.cleanupMinutes||0)},language:readUiPreferences().language},{signal,operationId:operation});
     if(signal?.aborted||canonicalE2(editFormRef.current)!==before)throw Error('編輯內容已變更，未帶入舊的排程建議。');onStage(2);
     if(!data.candidates?.some(c=>c.id===data.selected_candidate_id))throw Error('未取得通過驗證的候選方案。');
     setBusinessE2Candidates({data,formStamp:before});setScheduleMessage(data.result.summary+' 請選擇候選方案帶入表單。Trace '+data.trace_id);return {status:'candidates'};
