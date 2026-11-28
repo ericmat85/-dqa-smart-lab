@@ -152,7 +152,7 @@ test('delete command rejects forged reauth flags, emails and absent password',as
 test('cross-site delete and GET delete never authenticate a password',async()=>{const f=deletionFixture(),cookie=await login(f.base);assert.equal((await call(f.handler,'/access',{cookie,method:'POST',body:deletionCommand,headers:{origin:'https://foreign.invalid'}})).status,403);assert.equal((await call(f.handler,'/access/delete',{cookie})).status,404);assert.equal(f.events.length,0);});
 
 const recoveryBody={operation_id:'ef000000-0000-4000-8000-000000000030',email:'synthetic@example.invalid'};
-function recoveryFixture({available=false,eligible=true,mailStatus=200,prepareFails=false}={}){
+function recoveryFixture({available=false,eligible=true,mailStatus=200,prepareFails=false,publicDemoEnv={}}={}){
  const base=fixture(),events=[];
  const fetchImpl=async(url,o)=>{const p=new URL(url).pathname,b=o.body?JSON.parse(o.body):{};
   if(p.endsWith('/public_account_entry_status')){events.push('entry');assert.equal(o.headers.apikey,env.BUSINESS_SUPABASE_SERVICE_ROLE_KEY);return Response.json({activation_available:available});}
@@ -160,7 +160,7 @@ function recoveryFixture({available=false,eligible=true,mailStatus=200,prepareFa
   if(p==='/auth/v1/recover'){events.push('mail');assert.equal(new URL(url).searchParams.get('redirect_to'),env.BUSINESS_ORIGIN+'/account/reset-password');assert.deepEqual(b,{email:'synthetic@example.invalid'});assert.equal(o.headers.Authorization,undefined);return Response.json({}, {status:mailStatus});}
   if(p.endsWith('/finish_password_recovery')){events.push(b.p_state);return Response.json(true);}
   return base.fetchImpl(url,o);
- };return {...base,events,handler:createBusinessHandler({env,fetchImpl})};
+ };return {...base,events,handler:createBusinessHandler({env:{...env,...publicDemoEnv},fetchImpl})};
 }
 test('public config exposes only boolean entry state without directory or service key',async()=>{const f=recoveryFixture(),r=await call(f.handler,'/config');assert.equal(r.status,200);assert.equal(r.body.activation_available,false);assert.ok(!JSON.stringify(r.body).includes('email'));assert.ok(!JSON.stringify(r.body).includes(env.BUSINESS_SUPABASE_SERVICE_ROLE_KEY));assert.deepEqual(f.events,['entry']);});
 test('existing active admin blocks direct signup before any Auth signup',async()=>{const f=recoveryFixture(),r=await call(f.handler,'/activate',{method:'POST',body:{email:'synthetic@example.invalid',password:'Synthetic-password12'}});assert.equal(r.status,403);assert.equal(r.body.error.code,'ACCOUNT_ACTIVATION_CLOSED');assert.deepEqual(f.events,['entry']);assert.equal(f.calls.length,0);});
@@ -305,3 +305,8 @@ test('sample groups accept only atomic actions and bind tenant, document and rev
 test('snapshot attaches only valid authorized trial classification metadata',async()=>{const f=fixture(),cookie=await login(f);f.setSnapshot({requests:[],members:[],trials:[{id:A}],trial_types:[{trial_id:A,test_type:'POWERED_PLACEMENT'}]});let r=await call(f.handler,'/snapshot',{cookie});assert.equal(r.status,200);assert.equal(r.body.data.trials[0].test_type,'POWERED_PLACEMENT');for(const types of [null,[{trial_id:A,test_type:'arbitrary'}],[{trial_id:'bad',test_type:'OTHER'}],[{trial_id:A,test_type:'OTHER'},{trial_id:A,test_type:'OPERATION'}]]){f.setSnapshot({requests:[],members:[],trials:[],trial_types:types});r=await call(f.handler,'/snapshot',{cookie});assert.equal(r.status,502);}});
 
 test('trial details endpoint forwards authenticated tenant and trial without issuing a write',async()=>{const f=fixture();assert.equal((await call(f.handler,'/resources/trial-details/'+U)).status,401);const cookie=await login(f),r=await call(f.handler,'/resources/trial-details/'+U,{cookie});assert.equal(r.status,200);const request=f.calls.find(c=>c.url.pathname.endsWith('/trial_editor_detail'));assert.deepEqual(JSON.parse(request.options.body),{p_tenant:A,p_trial:U});assert.equal(request.options.headers.Authorization,'Bearer ACCESS_TOKEN');});
+
+test('public experience credentials are exposed only with explicit server configuration',async()=>{
+ const configured={BUSINESS_PUBLIC_DEMO_EMAIL:'experience@example.invalid',BUSINESS_PUBLIC_DEMO_PASSWORD:'Public-demo-password12'};
+ for(const enabled of [false,true]){const f=recoveryFixture({publicDemoEnv:{...configured,BUSINESS_PUBLIC_DEMO_LOGIN:String(enabled)}}),r=await call(f.handler,'/config');assert.equal(r.status,200);assert.equal(r.headers['cache-control'],'no-store');if(enabled)assert.deepEqual(r.body.public_demo_login,{email:configured.BUSINESS_PUBLIC_DEMO_EMAIL,password:configured.BUSINESS_PUBLIC_DEMO_PASSWORD});else assert.ok(!Object.hasOwn(r.body,'public_demo_login'));assert.ok(!JSON.stringify(r.body).includes(env.BUSINESS_SUPABASE_SERVICE_ROLE_KEY));assert.deepEqual(f.events,['entry']);}
+});

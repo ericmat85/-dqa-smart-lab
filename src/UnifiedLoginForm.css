@@ -47,3 +47,6 @@
 /* Edge supplies a second password reveal control unless explicitly hidden. */
 .login-password-field input::-ms-reveal{display:none}
 .login-password-field input::-ms-clear{display:none}
+.public-demo-login{margin-top:10px;font-size:12px;line-height:1.6;color:var(--muted,#64748b)}
+.public-demo-login p{margin:0}
+.public-demo-login button{border:0;background:transparent;color:var(--system-accent,#0866e8);font:inherit;padding:4px 0;cursor:pointer}

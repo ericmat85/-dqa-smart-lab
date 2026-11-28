@@ -1,9 +1,10 @@
 import {captureBrowserEvidence} from '../scripts/ci/capture-evidence.mjs';
 import {test,expect} from '@playwright/test';
 async function setup(page,opts={}){
- const s={claims:0,passwords:[],recoveries:[],errors:[],authenticated:false};if(opts.delayConfig)s.configPromise=new Promise(r=>{s.releaseConfig=r;});page.on('pageerror',e=>s.errors.push(e.message));
+ const s={claims:0,logins:0,passwords:[],recoveries:[],errors:[],authenticated:false};if(opts.delayConfig)s.configPromise=new Promise(r=>{s.releaseConfig=r;});page.on('pageerror',e=>s.errors.push(e.message));
  await page.route('**/api/**',async route=>{const req=route.request(),path=new URL(req.url()).pathname.replace('/api/business',''),b=req.postDataJSON();const send=(data,status=200)=>route.fulfill({status,json:{...data,trace_id:'I-SYNTHETIC'}});
-  if(path==='/config'){if(opts.delayConfig)await s.configPromise;return send(opts.configFailure?{error:{code:'UPSTREAM_UNAVAILABLE'}}:{activation_available:opts.available===true},opts.configFailure?503:200);}
+  if(path==='/config'){if(opts.delayConfig)await s.configPromise;return send(opts.configFailure?{error:{code:'UPSTREAM_UNAVAILABLE'}}:{activation_available:opts.available===true,...(opts.publicDemo?{public_demo_login:opts.publicDemo}:{})},opts.configFailure?503:200);}
+  if(path==='/login'){s.logins++;return send({error:{code:'AUTHENTICATION_REQUIRED'}},401);}
   if(path==='/me')return s.authenticated?send({user:{id:'synthetic',email:'synthetic@example.invalid'},member:{id:'synthetic-member',display_name:'合成帳號',is_admin:true,systems:['lms','lab','request'],pages:['dashboard'],permissions:[]}}):send({error:{code:'AUTHENTICATION_REQUIRED'}},401);
   if(path==='/snapshot')return send({data:{members:[],roles:[],requests:[],trials:[],equipment:[],materials:[],schedules:[],sites:[],departments:[],reports:[]}});
   if(path==='/claim'){s.claims++;if(opts.invalidClaim)return send({error:{code:'AUTHENTICATION_REQUIRED'}},401);s.authenticated=true;return send({authenticated:true});}
@@ -64,3 +65,30 @@ test('ordinary home fragments do not enter account recovery',async({page})=>{
 test('invite callback remains available while self activation is closed',async({page})=>{const s=await setup(page);await page.goto('/account/activate#type=invite&access_token=SYNTHETIC_ACCESS&refresh_token=SYNTHETIC_REFRESH');await expect(page.getByLabel('設定密碼',{exact:true})).toBeVisible();await page.getByLabel('設定密碼',{exact:true}).fill('Synthetic-invite-password12');await page.getByLabel('確認密碼',{exact:true}).fill('Synthetic-invite-password12');await page.getByRole('button',{name:'設定密碼並完成啟用'}).click();await expect(page.getByRole('status')).toContainText('帳號啟用完成');expect(s.passwords[0]).not.toHaveProperty('reset_sessions');expect(s.claims).toBe(1);});
 
 test('other connected login entries share the password recovery action',async({page})=>{const s=await setup(page);for(const path of ['/lab/login','/request/login']){await page.goto(path);await page.getByRole('button',{name:'忘記密碼？'}).click();await expect(page.getByRole('heading',{name:'忘記密碼',exact:true})).toBeVisible();await expect(page).toHaveURL(/\/account\/forgot-password$/);}expect(s.recoveries).toHaveLength(0);expect(s.errors).toEqual([]);});
+
+const publicDemo={email:'experience@example.invalid',password:'Public-demo-password12'};
+for(const system of ['lms','request','lab'])test(`${system} pre-fills explicitly public experience credentials without auto login`,async({page})=>{
+ const s=await setup(page,{publicDemo});await page.goto(`/${system}/login`);
+ await expect(page.getByLabel('登入帳號（電子郵件）',{exact:true})).toHaveValue(publicDemo.email);
+ await expect(page.getByLabel('密碼',{exact:true})).toHaveValue(publicDemo.password);
+ await expect(page.getByLabel('密碼',{exact:true})).toHaveAttribute('type','password');
+ await expect(page.getByText('體驗帳號已填入，按「登入系統」即可開始。')).toBeVisible();
+ expect(s.logins).toBe(0);expect(s.errors).toEqual([]);
+ expect(await page.evaluate(()=>JSON.stringify(localStorage)+JSON.stringify(sessionStorage))).not.toContain(publicDemo.password);
+});
+test('late public defaults preserve credentials the visitor is already typing',async({page})=>{
+ const s=await setup(page,{publicDemo,delayConfig:true});await page.goto('/lms/login');
+ const email=page.getByLabel('登入帳號（電子郵件）',{exact:true}),password=page.getByLabel('密碼',{exact:true});
+ await email.fill('personal@example.invalid');await password.fill('Personal-password12');s.releaseConfig();
+ await expect(page.getByRole('button',{name:'填入體驗帳號',exact:true})).toBeVisible();
+ await expect(email).toHaveValue('personal@example.invalid');await expect(password).toHaveValue('Personal-password12');
+ await page.getByRole('button',{name:'填入體驗帳號',exact:true}).click();
+ await expect(email).toHaveValue(publicDemo.email);await expect(password).toHaveValue(publicDemo.password);expect(s.logins).toBe(0);expect(s.errors).toEqual([]);
+});
+test('unconfigured public defaults leave production login fields empty',async({page})=>{
+ const s=await setup(page);await page.goto('/lms/login');
+ await expect(page.getByRole('button',{name:'啟用帳號',exact:true})).toBeDisabled();
+ await expect(page.getByLabel('登入帳號（電子郵件）',{exact:true})).toHaveValue('');
+ await expect(page.getByLabel('密碼',{exact:true})).toHaveValue('');
+ await expect(page.getByRole('button',{name:'填入體驗帳號',exact:true})).toHaveCount(0);expect(s.logins).toBe(0);expect(s.errors).toEqual([]);
+});
