@@ -1,0 +1,24 @@
+/* Inlined into the document so the flask animates before JavaScript loads. */
+.loading-flask{display:inline-flex;flex:none;width:48px;height:56px;vertical-align:middle;pointer-events:none}
+.loading-flask>svg{display:block;width:100%;height:100%;overflow:visible}
+.loading-flask .flask-wave{animation:flask-liquid-flow 3.2s linear infinite}
+.loading-flask .flask-wave-back{animation-name:flask-liquid-return;animation-duration:4.4s}
+.loading-flask .flask-bubble{opacity:0;animation:flask-bubble-rise 2.8s ease-in infinite}
+.loading-flask .flask-bubble-1{animation-delay:-1.1s;animation-duration:3.2s}
+.loading-flask .flask-bubble-2{animation-delay:-2.1s;animation-duration:3.8s}
+.loading-flask .flask-vapor{opacity:0;animation:flask-vapor-rise 3s ease-out infinite}
+.loading-flask .flask-vapor-two{animation-delay:-1.6s}
+.initial-page-loading{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;box-sizing:border-box;padding:24px;background:#f2f6fc;color:#17375b;font:500 14px/1.5 system-ui,sans-serif;text-align:center}
+.initial-page-loading .loading-flask{width:80px;height:94px}
+.initial-page-loading>p{margin:0;letter-spacing:.02em}
+:is(.theme-dark,.rq-theme-dark,.lab-theme-dark,.lab-login-dark) .loading-flask .flask-glass{fill:#19344d}
+:is(.theme-dark,.rq-theme-dark,.lab-theme-dark,.lab-login-dark) .loading-flask .flask-outline{stroke:#7dd3fc}
+@keyframes flask-liquid-flow{to{transform:translateX(-96px)}}
+@keyframes flask-liquid-return{to{transform:translateX(96px)}}
+@keyframes flask-bubble-rise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}75%{opacity:.7}100%{transform:translateY(-36px);opacity:0}}
+@keyframes flask-vapor-rise{0%{transform:translateY(3px);opacity:0}30%{opacity:.6}100%{transform:translateY(-8px);opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ .loading-flask :is(.flask-wave,.flask-bubble,.flask-vapor){animation:none}
+ .loading-flask .flask-bubble{opacity:.8}
+ .loading-flask .flask-vapor{opacity:.5}
+}
