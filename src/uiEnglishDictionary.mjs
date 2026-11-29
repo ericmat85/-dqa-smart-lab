@@ -1269,4 +1269,10 @@ export const ENGLISH_UI=Object.freeze({...Object.fromEntries(entries),...ENGLISH
  '環境試驗箱':'Environmental test chamber','恆溫恆濕':'Constant temperature and humidity','高溫爐':'High-temperature oven','防水':'Water ingress protection','鹽霧':'Salt spray','耐候':'Weathering','顯微鏡':'Microscope','插拔':'Insertion and withdrawal','電源':'Power supply','電壓':'Voltage',
  '振動':'Vibration','拉力':'Tensile force','機械衝擊':'Mechanical shock','跌落':'Drop','防塵':'Dust ingress protection','日照':'Solar radiation','電磁相容':'Electromagnetic compatibility',
  '編輯試驗排程':'Edit test schedule','規格參數管理':'Specification parameters',
+ '僅本案執行人或工作區管理員能產生虛擬試驗報告。':'Only the assigned operator or a workspace administrator can generate a virtual test report.',
+ '選擇已完成的虛擬試驗，依送簽時固定的範本產生 Excel，並在下載前完成後端檢查。':'Select a completed virtual test to generate Excel from its fixed submission template and validate it on the server before download.',
+ '已完成試驗':'Completed tests','可產生 Demo 報告':'Eligible for demo reports','重新讀取試驗清單':'Refresh test list',
+ '正在讀取最新試驗狀態…':'Loading the latest test status…','目前沒有可產生 Demo 報告的虛擬試驗。':'No completed virtual tests are currently eligible for a demo report.',
+ '無法產生 Demo 報告的案件':'Requests ineligible for demo reports','真實委託須上傳實測報告，不能產生 Demo 結果。':'Real requests require measured test reports and cannot use demo results.',
+ '後端規則檢查：通過':'Server rule validation: passed',
 });

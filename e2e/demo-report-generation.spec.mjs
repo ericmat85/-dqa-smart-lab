@@ -1,0 +1,28 @@
+import fs from 'node:fs/promises';
+import {test,expect} from '@playwright/test';
+import {workspaceFixture} from './fixtures/workspace-design.mjs';
+import {defaultTrialCatalog} from '../src/trialCatalogStore.mjs';
+import {buildDemoReport,demoReportSource} from '../server/business/demoReports.mjs';
+const id=n=>'ad000000-0000-4000-8000-'+String(n).padStart(12,'0');
+async function setup(page,{admin=true}={}){
+ const profile=defaultTrialCatalog().find(t=>t.profileId==='HIGH_TEMPERATURE'),trial={id:id(200),legacy_id:profile.id,name:profile.name,aliases:profile.aliases,profile_code:profile.profileId,specification:profile.specification,acceptance:profile.acceptance,specification_version:profile.version,equipment_reference:profile.equipment,duration_hours:48,enabled:true,revision:1,source_kind:'SYNTHETIC'};
+ const requests=['REAL','VIRTUAL','REAL','VIRTUAL'].map((kind,i)=>({id:id(100+i),legacy_id:'REQ-REPORT-REGRESSION-'+(i+1),revision:4,status:'COMPLETED',execution_kind:kind,owner_member_id:id(60),supervisor_member_id:id(60),trial_id:trial.id,request_document_version_id:id(300+i),product_code:'REG-'+(i+1),customer_name:'Synthetic customer',quantity:1,specification:profile.specification,acceptance:profile.acceptance,form_details:{testItems:[trial.name],purpose:['新產品'],sampleSource:['社內']}}));
+ const schedules=requests.map((q,i)=>({id:id(400+i),legacy_id:'SCH-REG-'+i,request_id:q.id,status:'COMPLETED',executor_member_id:!admin&&i===1?id(1):id(60),execution_kind:q.execution_kind,revision:6,starts_at:'2026-11-20T00:00:00Z',ends_at:'2026-11-22T00:00:00Z',virtual_percent:q.execution_kind==='VIRTUAL'?100:0}));
+ const human_schedules=schedules.map(s=>({id:s.id,request_id:s.request_id,received_at:'2026-11-19T00:00:00Z',completed_at:'2026-11-22T00:00:00Z',virtual_at:'2026-11-22T00:00:00Z',plan:{hours_per_batch:48,outsourced:true},sample_code:'#RT-1'}));
+ const core={requests,schedules,human_schedules,human_reports:[],human_report_events:[],human_workflow_enabled:true,trials:[trial],members:[{id:id(1),display_name:'Synthetic administrator',enabled:true},{id:id(60),display_name:'Original operator',enabled:true}],equipment:[],workflow_versions:[],workflow_events:[],workflow_signatures:[]};
+ const state=await workspaceFixture(page,{snapshotPatch:core});const member={id:id(1),is_admin:admin,systems:['lab','lms','request'],pages:['dashboard','requests','settings'],permissions:['lab.execute','reports.submit'],display_name:'Synthetic actor',role_name:admin?'工作區管理者':'實驗室工程師'};
+ await page.route('**/api/business/me',route=>route.fulfill({json:{user:{id:id(1),email:'synthetic@example.invalid'},member}}));
+ const generated=[];await page.route('**/api/business/demo-reports/generate',async route=>{const body=route.request().postDataJSON();generated.push(body);const q=requests.find(q=>q.id===body.request_id);expect(body.request_revision).toBe(q.revision);const data=await buildDemoReport({source:demoReportSource(core,{human_schedules},member,q.id),core,mapped:{has_template:false}});await route.fulfill({json:{data}});});
+ return {state,core,requests,schedules,generated};
+}
+async function openGenerator(page){await page.getByRole('button',{name:'展開AI智能助理',exact:true}).click();await page.getByRole('textbox',{name:'輸入問題',exact:true}).fill('/create a demo report');await page.getByRole('button',{name:'送出問題',exact:true}).click();const dialog=page.locator('.demo-report-dialog');await expect(dialog).toBeVisible();await expect(dialog.getByRole('button',{name:'重新讀取試驗清單',exact:true})).toBeEnabled();return dialog;}
+
+test('administrator sees both completed virtual requests, preselects the open report, refreshes revisions and downloads into submission',async({page},info)=>{
+ const s=await setup(page);await page.goto('/lab/dashboard');const row=page.locator('tbody tr').filter({hasText:s.requests[1].legacy_id});await row.getByRole('button',{name:'提交報告',exact:true}).click();
+ const dialog=await openGenerator(page);await expect(dialog.locator('select option')).toHaveCount(3);await expect(dialog.locator('select')).toHaveValue(s.requests[1].legacy_id);await expect(dialog.locator('.demo-report-summary')).toContainText('已完成試驗 4');await expect(dialog.locator('.demo-report-summary')).toContainText('可產生 Demo 報告 2');await dialog.locator('summary').click();await expect(dialog.getByText('真實委託須上傳實測報告，不能產生 Demo 結果。',{exact:true})).toHaveCount(2);
+ s.requests[1].revision=5;await dialog.getByRole('button',{name:'產生並檢查報告',exact:true}).click();await expect(dialog.getByText('後端規則檢查：通過',{exact:true})).toBeVisible({timeout:30000});expect(s.generated).toHaveLength(1);expect(s.generated[0].request_revision).toBe(5);
+ const [download]=await Promise.all([page.waitForEvent('download'),dialog.getByRole('button',{name:'下載並帶入報告提交視窗',exact:true}).click()]);const file=info.outputPath('generated.xlsx');await download.saveAs(file);expect((await fs.readFile(file)).subarray(0,2).toString()).toBe('PK');await expect(dialog).toHaveCount(0);await expect(page.locator('.report-submit-modal')).toContainText(s.requests[1].legacy_id+'-DEMO.xlsx');expect(s.schedules[1].executor_member_id).toBe(id(60));expect(s.state.errors).toEqual([]);expect(s.state.writes).toEqual([]);
+});
+test('ordinary operator retains only their assigned virtual request and real requests remain excluded',async({page})=>{
+ const s=await setup(page,{admin:false});await page.goto('/lab/dashboard');const dialog=await openGenerator(page);await expect(dialog.locator('select option')).toHaveCount(2);await expect(dialog.locator('select')).toHaveValue(s.requests[1].legacy_id);await expect(dialog.locator('.demo-report-summary')).toContainText('可產生 Demo 報告 1');expect(s.generated).toEqual([]);expect(s.state.errors).toEqual([]);
+});
