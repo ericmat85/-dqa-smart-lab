@@ -9,6 +9,7 @@ export const ENGLISH_UI_ADDITIONS=Object.freeze({
  "請選擇尚未歸還的借用紀錄。": "Select an outstanding loan.",
  "請使用1 MB以內的PNG或JPG簽名圖片。": "Choose a PNG or JPG signature image up to 1 MB.",
  "無法讀取簽名圖片，請重新選擇。": "Unable to read the signature image. Choose it again.",
+ "借用者": "Borrower",
  "借用者本人簽名": "Borrower Signature",
  "借還簽名": "Handover Signature",
  "借還簽名圖片": "Handover Signature Image",
