@@ -7,8 +7,8 @@ const key='dqa-materials-demo-v1';
 function storage(){const data=new Map([['dqa-shared-demo-accounts-v1',JSON.stringify([{id:'R',name:'委託者',role:'委託者',status:'啟用中'},{id:'L1',name:'主管',role:'一階主管',status:'啟用中'},{id:'L2',name:'二階',role:'二階主管',status:'啟用中'}])],[key,JSON.stringify([{id:'MAT-TEST',name:'測試治具',status:'可用',quantity:5,available:5,unit:'組',records:[]}])],['dqa-equipment-demo-v1','[]'],['dqa-schedules-demo-v1','[]']]);return {getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)};}
 const form={resourceType:'material',materialId:'MAT-TEST',requester:'委託者',department:'研發',purpose:'試驗固定',borrowDate:'2026-11-02',returnDate:'2026-11-05',quantity:'3'};
 const material=s=>JSON.parse(s.getItem(key))[0];
-test('material request is pending without stock deduction; approval and return update both ledgers',()=>{
- const s=storage(),row=submitBorrowRequest(form,'R',s);assert.equal(material(s).available,5);assert.equal(row.material,'測試治具');assert.equal(row.unit,'組');assert.match(requestApprovalRows([],[],[],[row])[0].title,/物料借用/);
+test('legacy material ledgers remain readable without reviving the retired approval queue',()=>{
+ const s=storage(),row=submitBorrowRequest(form,'R',s);assert.equal(material(s).available,5);assert.equal(row.material,'測試治具');assert.equal(row.unit,'組');assert.deepEqual(requestApprovalRows([],[],[],[row]),[]);
  decideBorrowRequest({id:row.id,actorId:'L1',approve:true},s);assert.equal(material(s).available,2);assert.equal(material(s).quantity,5);assert.deepEqual(material(s).activeBorrowIds,[row.id]);assert.equal(s.getItem('dqa-equipment-demo-v1'),'[]');assert.equal(s.getItem('dqa-schedules-demo-v1'),'[]');
  returnBorrowMaterial({borrowId:row.id,actorId:'L1',comment:'全數清點完成'},s);assert.equal(material(s).available,5);assert.equal(material(s).records.length,2);assert.deepEqual(material(s).activeBorrowIds,[]);assert.equal(JSON.parse(s.getItem(BORROW_KEY))[0].status,'已歸還');assert.throws(()=>returnBorrowMaterial({borrowId:row.id,actorId:'L1',comment:'再次歸還'},s),/重複/);assert.equal(material(s).available,5);
 });
