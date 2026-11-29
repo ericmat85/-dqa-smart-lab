@@ -25,3 +25,28 @@ test('routine sync reads are background-only while explicit refreshes remain for
  businessClient.request=async(path,options)=>{calls.push({path,options});return path==='/me'?structuredClone(identity):{data:structuredClone(snapshot)};};
  try{configureOriginalBusiness({identity:structuredClone(identity),snapshot,storage});await refreshOriginalBusiness({background:true});assert.deepEqual(calls.map(c=>c.options.background),[true,true]);calls.length=0;await refreshOriginalBusiness();assert.deepEqual(calls.map(c=>c.options.background),[false,false]);}finally{businessClient.request=original;clearOriginalIdentity();}
 });
+
+for(const submit of [false,true])test('23-item project '+(submit?'submission':'draft')+' survives same-account sync between prepare and execute',async()=>{
+ const {saveOriginalProject}=await import('../src/originalBusiness.mjs');
+ const trial={id:'ac000000-0000-4000-8000-000000000001',name:'Synthetic trial',enabled:true};
+ const snap={...snapshot,trials:[trial]},values=new Map(),sessionStorage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
+ const original=businessClient.request,old=globalThis.sessionStorage;globalThis.sessionStorage=sessionStorage;
+ configureOriginalBusiness({identity:structuredClone(identity),snapshot:snap,storage});let executes=0;
+ businessClient.request=async(path,options)=>{
+  if(path==='/me')return structuredClone(identity);
+  if(path==='/snapshot')return {data:structuredClone(snap)};
+  if(path.endsWith('/prepare')){await refreshOriginalBusiness({background:true});return {data:{id:options.body.operation_id,state:'PLANNED'}};}
+  if(path.endsWith('/execute')){executes++;return {data:{id:options.body.operation_id,state:'SAVED',count:23,request_ids:Array.from({length:23},(_,i)=>`ae000000-0000-4000-8000-${String(i+1).padStart(12,'0')}`)}};}
+  throw Error('Unexpected request');
+ };
+ const form={priority:'專案',projectName:'Synthetic sync regression',projectItems:Array.from({length:23},()=>({name:trial.name,quantity:'1',specification:'Synthetic method',judgementRequired:'需作判定',judgementCriteria:'Synthetic criterion'})),purpose:['新產品'],dueDate:'2027-01-08'};
+ try{const result=await saveOriginalProject(form,'synthetic signature',submit);assert.equal(result.count,23);assert.equal(executes,1);assert.equal(values.size,0);}finally{businessClient.request=original;globalThis.sessionStorage=old;clearOriginalIdentity();}
+});
+
+for(const change of ['logout','account','tenant'])test('project still rejects a late prepare after '+change,async()=>{
+ const {saveOriginalProject}=await import('../src/originalBusiness.mjs');const trial={id:'ac000000-0000-4000-8000-000000000001',name:'Test',enabled:true},snap={...snapshot,trials:[trial]};
+ const original=businessClient.request,old=globalThis.sessionStorage;globalThis.sessionStorage={getItem:()=>null,setItem(){},removeItem(){}};let executes=0;
+ configureOriginalBusiness({identity:structuredClone(identity),snapshot:snap,storage});
+ businessClient.request=async(path,options)=>{if(path==='/me')return {...structuredClone(identity),...(change==='account'?{user:{id:'other'}}:{member:{...identity.member,tenant_id:'other'}})};if(path==='/snapshot')return {data:snap};if(path.endsWith('prepare')){if(change==='logout')clearOriginalIdentity();else await refreshOriginalBusiness({background:true});return {data:{id:options.body.operation_id,state:'PLANNED'}};}if(path.endsWith('execute'))executes++;throw Error('Unexpected call');};
+ try{await assert.rejects(saveOriginalProject({projectName:'Synthetic',projectItems:[{name:'Test',quantity:'1',specification:'S',judgementRequired:'需作判定',judgementCriteria:'A'}]},'',false),e=>e.code==='SESSION_REVOKED');assert.equal(executes,0);}finally{businessClient.request=original;globalThis.sessionStorage=old;clearOriginalIdentity();}
+});

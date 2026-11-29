@@ -5,3 +5,17 @@
 .rq-project-compound-group{margin-top:12px;padding:12px;border-left:3px solid var(--enterprise-primary,#0866e8);background:var(--enterprise-bg,#f5f7fa);border-radius:6px;min-width:0}.rq-project-compound-group>.rq-label{display:grid;gap:6px}.rq-project-compound-group>.rq-project-editor>.rq-project-catalog{background:var(--enterprise-card,#fff)}
 
 .rq-project-group-actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+
+/* A short summary keeps long projects readable without discarding field state. */
+html body #root .rq-project-item.is-collapsed{padding:6px 0;margin-top:8px}
+html body #root .rq-project-item>header{flex-wrap:nowrap;gap:10px;min-height:34px}
+html body #root .rq-project-toggle{display:flex;align-items:center;gap:8px;flex:1;min-width:0;min-height:34px;padding:3px 0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.rq-project-toggle strong{overflow-wrap:anywhere;font-size:13px;line-height:1.4}
+.rq-project-toggle small{flex:none;color:var(--rq-muted,#607393);font-size:11px;font-weight:400}
+.rq-project-chevron{font-size:22px;line-height:1;flex:none;transform:rotate(90deg);transition:transform .15s}
+.rq-project-toggle[aria-expanded=false] .rq-project-chevron{transform:none}
+.rq-project-toggle:focus-visible{outline:2px solid var(--enterprise-primary,#4055ed);outline-offset:2px;border-radius:4px}
+.rq-project-catalog:not([open]){padding:8px 10px}
+.rq-project-catalog:not([open])>summary{margin:0;line-height:1.5}
+@media(max-width:767px){html body #root .rq-project-item>header{flex-wrap:wrap}html body #root .rq-project-item>header>div{width:auto;margin-left:auto}.rq-project-toggle{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){.rq-project-chevron{transition:none}}

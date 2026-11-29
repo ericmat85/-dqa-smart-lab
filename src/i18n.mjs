@@ -13,6 +13,8 @@ if(typeof window!=='undefined'){
 export function translateText(value,language=locale,depth=0){
  if(language!=='en'||typeof value!=='string'||!/[\p{Script=Han}]/u.test(value))return value;
  const text=value.trim();
+ const projectRecovered=text.match(/^已確認 (\d+) 個分項已(送出主管簽核|儲存為草稿)。目前填寫內容仍保留，請先查閱已儲存專案。$/);if(projectRecovered)return `Confirmed: ${projectRecovered[1]} items ${projectRecovered[2]==='儲存為草稿'?'saved as drafts':'submitted for supervisor approval'}. Your entries are retained. Review the saved project first.`;
+ const subtrialCount=text.match(/^(\d+) 個子試驗$/);if(subtrialCount)return `${subtrialCount[1]} Subtests`;
  const engineDisabled=text.match(/^關閉後停止新的 (E[1-4]) 模型請求，既有結果保留。$/);if(engineDisabled)return `Disabling ${engineDisabled[1]} stops new model requests and keeps existing results.`;
  const savedSamples=text.match(/^已儲存\s*(\d+)\s*組編號$/);if(savedSamples)return `Saved ${savedSamples[1]} sample IDs`;
  const sampleNumber=text.match(/^樣品\s*(\d+)\s*編號$/);if(sampleNumber)return `Sample ${sampleNumber[1]} ID`;

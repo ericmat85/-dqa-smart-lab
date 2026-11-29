@@ -128,3 +128,10 @@
  html body #root :is(.lms-enterprise .lms-breadcrumbs,.rq-enterprise .rq-breadcrumbs,.lab-enterprise .lab-breadcrumbs,.tour-breadcrumb){display:none}
  html body #root :is(.dashboard-topbar,.rq-topbar,.lab-global-header)>.system-header-actions{margin-left:auto}
 }
+
+/* Leave breathing room between notices and the global header. */
+#root .rq-app.rq-enterprise .rq-main>.rq-feedback{margin-top:12px;margin-bottom:14px}
+
+.rq-project-recovery{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-left:auto}
+#root .rq-app .rq-feedback>.rq-project-recovery .rq-btn{min-height:30px;height:30px;font-size:12px;white-space:nowrap}
+@media(max-width:720px){#root .rq-app .rq-feedback{flex-wrap:wrap}.rq-project-recovery{order:2;margin-left:0;width:100%}}

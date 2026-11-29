@@ -1,7 +1,7 @@
 import {configureBusinessTexts} from './businessText.mjs';
 import {configureParameterCatalog,emitParameterCatalog} from './specificationParameters.mjs';
 import {compoundProtocol} from './compoundSchedule.mjs';
-import {projectCommand,saveProject} from './projectRequests.mjs';
+import {projectCommand,saveProject,inspectProjectSave} from './projectRequests.mjs';
 import {humanReportIndex} from './humanBusinessProjection.mjs';
 import {scheduleDraftRows} from './sharedScheduleDrafts.mjs';
 // The existing UI reads a synchronous, in-memory projection of authenticated server data.
@@ -119,4 +119,7 @@ export async function saveOriginalDraft({id,form,signature='',existingId=null,ex
 }
 export const originalBusinessError=businessErrorMessage;
 
-export async function saveOriginalProject(form,signature,submit){const epoch=identityEpoch,identity=me;if(!identity)throw Error('SESSION_REVOKED');const result=await saveProject(projectCommand(form,signature,submit,raw.trials||[]),{scope:(identity.tenant?.id||identity.member.tenant_id||'workspace')+':'+identity.member.id,stillCurrent:()=>identity===me&&epoch===identityEpoch});try{await refreshOriginalBusiness({afterWrite:true});}catch{return {...result,refresh_failed:true};}return result;}
+function projectSession(){const epoch=identityEpoch,identity=me;if(!identity)throw Object.assign(Error('SESSION_REVOKED'),{code:'SESSION_REVOKED'});return {scope:(identity.tenant?.id||identity.member.tenant_id||'workspace')+':'+identity.member.id,stillCurrent:()=>!!me&&epoch===identityEpoch&&identity.user?.id===me.user?.id&&identity.member.id===me.member.id&&identity.member.tenant_id===me.member.tenant_id&&identity.tenant?.id===me.tenant?.id};}
+export async function saveOriginalProject(form,signature,submit){const session=projectSession();const result=await saveProject(projectCommand(form,signature,submit,raw.trials||[]),session);try{await refreshOriginalBusiness({afterWrite:true});}catch{return {...result,refresh_failed:true};}return result;}
+
+export async function inspectOriginalProject(){return inspectProjectSave(projectSession());}

@@ -1,5 +1,18 @@
 // UI presentation catalog. Stored field values, identifiers and source files are unchanged.
 export const ENGLISH_UI_ADDITIONS=Object.freeze({
+ "全部收合":"Collapse All",
+ "全部展開":"Expand All",
+ "查詢專案儲存結果":"Check Project Save Status",
+ "查看已儲存專案":"View Saved Project",
+ "查詢中…":"Checking…",
+ "無法讀取專案儲存狀態；請保留表單，稍後重試。":"Unable to read the project save status. Keep this form open and try again later.",
+ "專案儲存結果格式異常；請保留表單並確認清單，避免重複建立。":"The project save receipt could not be verified. Keep this form open and check the request list to avoid duplicates.",
+ "尚未確認專案儲存結果；請保留表單並使用相同方式重試，系統會先查核原操作。":"The project save result is unconfirmed. Keep this form open and retry the same action; the original operation will be checked first.",
+ "前一版專案已儲存；目前修改仍保留，請先至委託清單確認。":"The previous project was saved. Your edits are retained; check the request list first.",
+ "前一版專案尚待完成；請恢復原填寫內容及送出方式重試，或待預備操作到期（最長15分鐘）後再儲存。目前內容仍保留。":"The previous project is pending. Retry with the original content and save action, or wait for the preparation to expire (up to 15 minutes). Your entries are retained.",
+ "試驗目錄已更新，請重新確認專案項目。":"The test catalog changed. Check the project items again.",
+ "專案尚未儲存；請使用原儲存方式重試，或待預備操作到期後再儲存。目前內容仍保留。":"The project has not been saved. Retry the original action or wait for the preparation to expire. Your entries are retained.",
+ "沒有未確認的專案操作；目前內容仍保留，可以再次儲存。":"No unconfirmed project operation was found. Your entries are retained and can be saved again.",
  "進行中": "In Progress",
  "第": "No.",
  "重新讀取": "Reload",
