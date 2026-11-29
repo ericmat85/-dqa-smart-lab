@@ -14,8 +14,8 @@ export function compactAIContext(context){
 
 export function conciseAIQuestion(engine,question){
  const guide=engine==='E3'
-  ?'輸出需符合指定 JSON 結構。摘要一句，各章節一句短句，總敘述約 180 個中文字內；保留來源引用與待補證據。章節名稱過長時可簡稱。'
-  :'輸出需符合指定 JSON 結構。摘要一句，優先列出至多三項重要發現，每項一句短句，總敘述約 180 個中文字內；保留來源引用與必要限制。';
+  ?'Follow the JSON schema. Use one short summary and one short sentence per section; keep the narrative under 180 words. Retain citations and missing evidence. Shorten long headings.'
+  :'Follow the JSON schema. Use one short summary and at most three one-sentence priority findings, under 180 words total. Retain citations and necessary limitations.';
  return question.length+guide.length+2<=4000?question+'\n\n'+guide:question;
 }
 
@@ -33,3 +33,11 @@ export function boundedAIHistory(history,maxBytes=512){
 
 export const AI_SYSTEM_GUIDE='AI gives advice/drafts only. Humans submit, sign, approve and save plans. Reservations use whole days; actual test hours are separate. U is required. Equipment endpoint configuration is not proof of hardware connection. Data is shared; display preferences may be browser-local.';
 export const AI_METHOD_GUIDE='Catalog reference: humidity 250H continuous; vibration 20H/unit, one unit at a time, weekdays. Other conditions follow the catalog and approved case protocol.';
+
+// Advice needs the reviewed dates/resources/conditions. Concurrency tokens remain
+// enforced against the complete database plan before and after generation.
+export function firstReviewPlanContext(plan){
+ const internal=new Set(['start_ms','end_ms','document_id','sample_code','flow_version','date_basis','trial_revision','executor_revision','sample_revision','equipment_revisions','reserve_from','reserve_until','execution_ends_at','nominal_execution_ends_at']);
+ const project=value=>Array.isArray(value)?value.map(project):value&&typeof value==='object'?Object.fromEntries(Object.entries(value).filter(([key])=>!internal.has(key)).map(([key,v])=>[key,project(v)])):value;
+ return {coverage:'REVIEW_FACTS; concurrency tokens and duplicate clock representations verified server-side',...project(plan)};
+}

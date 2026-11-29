@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {compactAIContext,conciseAIQuestion,boundedAIHistory} from '../server/business/aiContext.mjs';
+import {compactAIContext,conciseAIQuestion,boundedAIHistory,firstReviewPlanContext} from '../server/business/aiContext.mjs';
 import {isPendingScheduleSource} from '../src/pendingScheduleSource.mjs';
 
 test('bulk model context preserves every value, row order and citation with less repeated JSON',()=>{
@@ -27,3 +27,5 @@ test('oversized interpretation history omits complete turns with notice and neve
  assert.deepEqual(result.history_for_interpretation_only,[short]);assert.equal(result.history_turns_omitted,1);assert.match(result.history_policy,/CURRENT_RECORDS_NOT_TRUNCATED/);assert.deepEqual(history,before);assert.deepEqual(boundedAIHistory([]),{});
  assert.deepEqual(boundedAIHistory([long,short]).history_for_interpretation_only,[]);
 });
+
+test('first review projects only internal concurrency/duplicate clock fields, preserving unknown safety and compound checks',()=>{const source={start_date:'2026-11-30',end_date:'2026-12-03',starts_at:'2026-11-29T16:00:00Z',start_ms:1795968000000,equipment_revisions:{e:4},sample_revision:2,calendar_policy:{weekends:false,holidays:false},operating_conditions:'HUMAN_REVIEW_REQUIRED',physical_feasibility:'NOT_ASSESSED',capability_checks:[{requirements:[],capabilities:[]}],stages:[{starts_at:'2026-12-01T16:00:00Z',start_ms:1796140800000,equipment_id:'e',conditions:[{type:'temperature',value:100,tolerance:2}]}]};const before=structuredClone(source),view=firstReviewPlanContext(source);assert.equal(view.start_ms,undefined);assert.equal(view.equipment_revisions,undefined);assert.equal(view.stages[0].start_ms,undefined);for(const k of ['start_date','end_date','starts_at','calendar_policy','operating_conditions','physical_feasibility','capability_checks'])assert.deepEqual(view[k],source[k]);assert.deepEqual(view.stages[0].conditions,source.stages[0].conditions);assert.match(view.coverage,/verified server-side/);assert.deepEqual(source,before);});

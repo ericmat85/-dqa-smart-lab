@@ -3,7 +3,7 @@ import {createHash,createHmac} from 'node:crypto';
 import {accountDeletionServiceKey} from './accountDeletion.mjs';
 import {e4LabScope} from '../../src/e4LabScope.mjs';
 import {readStorageBytes,reportAIFields} from './humanReports.mjs';
-import {compactAIContext,conciseAIQuestion,boundedAIHistory,AI_SYSTEM_GUIDE,AI_METHOD_GUIDE} from './aiContext.mjs';
+import {compactAIContext,conciseAIQuestion,boundedAIHistory,firstReviewPlanContext,AI_SYSTEM_GUIDE,AI_METHOD_GUIDE} from './aiContext.mjs';
 import {isPendingScheduleSource} from '../../src/pendingScheduleSource.mjs';
 const UUID=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
 const BACKEND='https://dqa-e4-mock-4fbdeebf.onrender.com';
@@ -97,7 +97,7 @@ export async function handleBusinessAI({path,req,res,parsed,env,fetchImpl,sessio
    if(input.first_review){
     const p=await rpc('preapproval_context',{p_tenant:session.tenant,p_request:q.id},session.access),r=input.first_review;
     if(!p.can_plan||!p.sample_numbers_valid||p.request_revision!==input.expected_revision||p.draft?.revision!==r.expected_plan_revision||p.sample_revision!==r.sample_revision)throw new ApiError(409,'AI_SOURCE_CHANGED');
-    extra.first_review={document_id:p.document_id,quantity:p.quantity,sample_numbers:p.sample_numbers,plan:p.draft.plan,review_fields:r.review_fields,signature_provided_by_reviewer:true,signature_authenticity:'NOT_VERIFIED'};
+    extra.first_review={document_id:p.document_id,quantity:p.quantity,sample_numbers:p.sample_numbers,plan:firstReviewPlanContext(p.draft.plan),review_fields:r.review_fields,signature_provided_by_reviewer:true,signature_authenticity:'NOT_VERIFIED'};
    }
    const trial=(await rows('trials',{id:q.trial_id}))[0];if(trial)add('trials',trial,true);
    const reports=await rows('reports',{requestId:q.id});reports.forEach(r=>add('reports',r));
