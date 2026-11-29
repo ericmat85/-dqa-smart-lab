@@ -1,6 +1,9 @@
+import {readFileSync} from 'node:fs'
+import {loadingFlaskSvg} from './src/flaskLoading.mjs'
 import {fileURLToPath} from 'node:url'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
+let defaultEnglish=false
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -10,6 +13,11 @@ export default defineConfig({
   resolve:{alias:{'@dqa/i18n':fileURLToPath(new URL('./src/localized-jsx',import.meta.url))}},
   plugins: [react({jsxImportSource:'@dqa/i18n'}),{
     name:'dqa-live-localization',enforce:'post',
+    configResolved(config){defaultEnglish=config.env.VITE_DEFAULT_UI_LANGUAGE==='en';},
+    transformIndexHtml(html){
+      const shell=html.replace('<!--dqa-loading-styles-->',()=>'<style>'+readFileSync(new URL('./src/FlaskLoading.css',import.meta.url),'utf8')+'</style>').replace('<!--dqa-loading-flask-->',()=>loadingFlaskSvg('dqa-initial-flask'));
+      return defaultEnglish?shell.replace('lang="zh-Hant"','lang="en"').replace('頁面載入中…','Loading page…'):shell;
+    },
     // React adds custom JSX runtimes to include; remove them so source dictionaries stay live.
     config(config){if(config.optimizeDeps?.include)config.optimizeDeps.include=config.optimizeDeps.include.filter(dependency=>!dependency.startsWith('@dqa/i18n/'));},
   }],

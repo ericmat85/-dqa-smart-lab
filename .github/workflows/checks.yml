@@ -45,6 +45,7 @@ jobs:
           - {mode: business, shard: '2/3'}
           - {mode: business, shard: '3/3'}
           - {mode: business-ai, shard: '1/1'}
+          - {mode: business-en, shard: '1/1'}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

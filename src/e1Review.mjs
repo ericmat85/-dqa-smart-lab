@@ -1,3 +1,4 @@
+import {uiLocale} from './uiPreferences.mjs';
 import {appStorage} from './originalBusiness.mjs';
 import {getSignatureHistory} from './signatureHistory.mjs';
 import {getReport} from './reportStore.mjs';
@@ -18,7 +19,7 @@ export function reviewE1Request(request,{report=null}={}){
   if(typeof s.stage==='number'&&s.decision==='核准'){const token=s.actorId;check('SIGNATURE',`第 ${i+1} 筆跨階重複`,token?(!seen.has(token)&&![request.ownerId,request.supervisorId].includes(token)):null,'原有禁止自審與跨階簽核規則持續由系統執行。');if(token)seen.add(token);}
  }
  if(report){check('REPORT','報告與委託關聯',report.requestId===request.id,'核對委託編號。');for(const c of report.check?.checks||[])check('REPORT',c.label,typeof c.ok==='boolean'?c.ok:null,c.detail||'已保存的檔案檢查摘要。');}
- const issues=checks.filter(c=>c.status!=='PASS');return {engine:'E1',mode:'RULE_BASED_ONLY',real_ai:false,provider:'NONE',provider_status:'E1_PROVIDER_NOT_ENABLED',trace_id:'I-'+crypto.randomUUID().replaceAll('-',''),requestId:request.id,createdAt:new Date().toLocaleString('zh-TW',{timeZone:'Asia/Taipei'}),checks,checkedFields:checks.length,findings:issues.map(c=>({level:c.status==='ISSUE'?'error':'warning',title:c.title,detail:c.detail,scope:c.scope})),summary:`已查核 ${checks.length} 項來源欄位，${issues.length} 項需確認；未呼叫 AI 模型。`,writes:'NONE',signature_authenticity:'NOT_VERIFIED'};
+ const issues=checks.filter(c=>c.status!=='PASS');return {engine:'E1',mode:'RULE_BASED_ONLY',real_ai:false,provider:'NONE',provider_status:'E1_PROVIDER_NOT_ENABLED',trace_id:'I-'+crypto.randomUUID().replaceAll('-',''),requestId:request.id,createdAt:new Date().toLocaleString(uiLocale(),{timeZone:'Asia/Taipei'}),checks,checkedFields:checks.length,findings:issues.map(c=>({level:c.status==='ISSUE'?'error':'warning',title:c.title,detail:c.detail,scope:c.scope})),summary:`已查核 ${checks.length} 項來源欄位，${issues.length} 項需確認；未呼叫 AI 模型。`,writes:'NONE',signature_authenticity:'NOT_VERIFIED'};
 }
 export async function reviewE1Report({actorId,requestId,expectedRevision},storage=appStorage(),repository={get:getReport}){
  const report=await repository.get(requestId),file=await readReportWorkbook({actorId,requestId,expectedRevision},storage,repository);

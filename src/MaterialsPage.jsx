@@ -1,3 +1,4 @@
+import {includesLocalized} from './localizedSearch.mjs';
 import {IconAction} from './ActionIcon.jsx';
 import ResourceDeleteDialog from './ResourceDeleteDialog.jsx';
 import useResourceMutation from './useResourceMutation.js';
@@ -21,7 +22,7 @@ import MaterialInfoModal from './MaterialInfoModal.jsx';
 import './EquipmentPage.css';
 import './MaterialsPage.css';
 
-export default function MaterialsPage({currentUser,system='lms'}) {
+export default function MaterialsPage({currentUser,system='lms',statusContent=null}) {
   const connected=originalBusinessEnabled(),operation=useResourceMutation(),canManage=!connected||resourceCan('materials.manage'),canAdjust=connected&&resourceCan('materials.adjust');
   const [stockOpen,setStockOpen]=useState(false),[changeRow,setChangeRow]=useState(undefined),[deleteRow,setDeleteRow]=useState(null);
   const snapshot=useLabSnapshot(),rows=snapshot.materials;
@@ -34,7 +35,7 @@ export default function MaterialsPage({currentUser,system='lms'}) {
   const [notice,setNotice]=useState('');
   const selected=rows.find(row=>row.id===selectedId);
   const statusMaterial=rows.find(row=>row.id===statusForm?.id);
-  const visible=rows.filter(row=>(status==='全部'||row.status===status)&&[row.id,row.name,row.category,row.model,row.serial,row.location,row.owner,row.status].join(' ').toLowerCase().includes(search.trim().toLowerCase()));
+  const visible=rows.filter(row=>(status==='全部'||row.status===status)&&includesLocalized([row.id,row.name,row.category,row.model,row.serial,row.location,row.owner,row.status].join(' '),search.trim()));
   useEffect(()=>{if(!form&&!statusForm)return;const close=event=>{if(event.key==='Escape'&&!operation.busy){setForm(null);setStatusForm(null);}};document.addEventListener('keydown',close);return()=>document.removeEventListener('keydown',close);},[form,statusForm,operation.busy]);
   const latest=()=>{
     const data=appStorage().getItem(MATERIAL_KEY);
@@ -79,6 +80,7 @@ export default function MaterialsPage({currentUser,system='lms'}) {
   const renderTable=items=>(<div className="template-table-wrap"><PaginatedTable resetKey={`${search}:${status}`} className="template-table"><thead><tr>{['物料編號','物料名稱／料號','分類','可用／總數量',...(system==='lms'?['單位']:[]),'位置','負責人','狀態','操作'].map(label=><th key={label}>{label}</th>)}</tr></thead><tbody>{items.map(row=><tr key={row.id}><td><button type="button" className="request-id-link" onClick={()=>setSelectedId(row.id)}>{row.id}</button></td><td><strong>{row.name}</strong><small className="equipment-model">{row.model}</small></td><td>{row.category}</td><td><span className={row.available<row.minStock?'material-low-stock':''}>{row.available}／{row.quantity} {system!=='lms'&&row.unit}</span>{row.available<row.minStock&&<small className="equipment-model">低於安全庫存 {row.minStock} {row.unit}</small>}</td>{system==='lms'&&<td>{row.unit||'—'}</td>}<td>{row.location}</td><td>{row.owner}</td><td><span className="material-status" data-status={row.status}>{row.status}</span></td><td>{system==='lms'?<div className="resource-row-actions"><IconAction icon="material-info" label="物料資訊" onClick={()=>setSelectedId(row.id)}/>{canManage&&connected&&<IconAction icon="delete" label="刪除此物料" danger disabled={operation.locked} onClick={()=>{operation.resetMessages();setDeleteRow(row);}}/>}</div>:<button type="button" className="template-btn secondary" onClick={()=>setSelectedId(row.id)}>物料資訊</button>}</td></tr>)}</tbody></PaginatedTable>{!items.length&&<div className="template-empty">沒有符合條件的物料</div>}</div>);
   return <section className="panel generic-page equipment-page materials-page"><div className="template-page">
     <header className="template-heading"><div><div className="help-title-row"><h2><LmsSidebarIcon name="maintenance"/>物料管理</h2><HelpTip>管理實驗室耗材、完檢機、工具與治具</HelpTip></div></div><div className="equipment-header-actions">{system!=='lms'&&canAdjust&&<button type="button" className="template-btn secondary" disabled={operation.locked} onClick={()=>{setStockOpen(true);operation.resetMessages();}}><LmsHeaderActionLabel icon="stock-adjust">庫存異動</LmsHeaderActionLabel></button>}<button type="button" className="template-btn" disabled={!canManage||operation.locked} onClick={()=>openEditor(null)}><LmsHeaderActionLabel icon="material-add">＋ 新增物料</LmsHeaderActionLabel></button><button type="button" className="template-btn secondary" disabled={!(canManage||canAdjust)||operation.locked} onClick={()=>openStatus(null)}><LmsHeaderActionLabel icon="status-change">{system==='lms'?'物料異動':'＋ 狀態變更'}</LmsHeaderActionLabel></button></div></header>
+    {statusContent}
     {!form&&!statusForm&&!stockOpen&&<ResourceOperationNotice operation={operation}/>}
     {notice&&<div className="template-notice" role="status">{notice}</div>}
     <MaterialBorrowReturns currentUser={currentUser} onReturned={()=>{setNotice('物料已確認歸還，可用數量已補回。');}}/><div className="equipment-counts material-counts summary-tiles">{MATERIAL_STATUSES.map(value=><button type="button" key={value} className={`summary-tile ${status===value?'active':''}`} aria-pressed={status===value} onClick={()=>setStatus(current=>current===value?'全部':value)}><InventorySummaryIcon kind="materials" status={value}/><span>{value}</span><strong>{rows.filter(row=>row.status===value).length}</strong></button>)}</div>

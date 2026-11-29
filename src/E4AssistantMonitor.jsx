@@ -1,3 +1,4 @@
+import {uiLocale} from './uiPreferences.mjs';
 import LmsHeaderActionLabel from './LmsHeaderActionLabel.jsx';
 import {useEffect,useState} from 'react';
 import EnginePreferences from './EnginePreferences.jsx';
@@ -5,7 +6,7 @@ import {E4_ACTIVITY_EVENT,readE4Activity,clearE4Activity,summarizeE4Activity,e4E
 import './E4AssistantMonitor.css';
 const STATUS={PENDING:'處理中',SUCCESS:'成功',ERROR:'失敗',CANCELLED:'已取消'};
 const MODE={GENERAL_CHAT:'一般聊天',DOCUMENT_QA:'合成文件問答'};
-const time=value=>new Date(value).toLocaleTimeString('zh-TW',{timeZone:'Asia/Taipei',hour12:false});
+const time=value=>new Date(value).toLocaleTimeString(uiLocale(),{timeZone:'Asia/Taipei',hour12:false});
 const value=v=>v===null||v===undefined?'—':v;
 export default function E4AssistantMonitor({account}){
  const [,refresh]=useState(0),[filter,setFilter]=useState('ALL'),[mode,setMode]=useState('ALL');

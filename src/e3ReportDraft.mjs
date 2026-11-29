@@ -1,3 +1,4 @@
+import {uiLocale} from './uiPreferences.mjs';
 import {appStorage,originalBusinessEnabled,originalBusinessAccount,businessIdentity} from './originalBusiness.mjs';
 import {excelModule} from './reportWorkbook.mjs';
 import {buildManagementExport} from './managementExport.mjs';
@@ -22,7 +23,7 @@ export function makeE3Draft({title,purpose='',kind='MANAGEMENT',columns,rows,sco
  if(new TextEncoder().encode(JSON.stringify(clean)).length>4*1024*1024)throw Error('來源資料超過單次草稿上限，請縮小篩選範圍；未截斷資料。');
  const states=Object.create(null);for(const row of rows){const state=typeof row.status==='string'?row.status:'未提供狀態';states[state]=(states[state]||0)+1;}
  const missing=columns.map(c=>({name:c.label,count:clean.filter(r=>r[c.key]==='').length})).filter(x=>x.count);
- const sections=[{title:'報告目的',text:purpose||'尚未填寫報告目的。'},{title:'資料範圍',text:`${scope}\n來源資料 ${rows.length} 列；產生時間 ${new Date(now).toLocaleString('zh-TW',{timeZone:'Asia/Taipei',hour12:false})}（台灣時間）。`},{title:'狀態分佈',text:Object.entries(states).map(([s,n])=>`${s}：${n} 列`).join('；')||'目前沒有來源資料。'},{title:'待補資料',text:missing.map(x=>`${x.name}：${x.count} 列未提供`).join('；')||'所選欄位均有來源值；不代表內容已完成正式驗證。'},...sectionTitles.map(title=>({title,text:'尚未提供內容；保留空白待填寫。'}))];
+ const sections=[{title:'報告目的',text:purpose||'尚未填寫報告目的。'},{title:'資料範圍',text:`${scope}\n來源資料 ${rows.length} 列；產生時間 ${new Date(now).toLocaleString(uiLocale(),{timeZone:'Asia/Taipei',hour12:false})}（台灣時間）。`},{title:'狀態分佈',text:Object.entries(states).map(([s,n])=>`${s}：${n} 列`).join('；')||'目前沒有來源資料。'},{title:'待補資料',text:missing.map(x=>`${x.name}：${x.count} 列未提供`).join('；')||'所選欄位均有來源值；不代表內容已完成正式驗證。'},...sectionTitles.map(title=>({title,text:'尚未提供內容；保留空白待填寫。'}))];
  if(kind==='SPECIAL')sections.push({title:'試驗證據與正式簽核',text:'只引用已提供的來源。未提供的實測數據、合格判定與簽名不會自動生成；此檔為特殊報告草稿。'});
  return {engine:'E3',mode:'RULE_BASED_DRAFT',real_ai:false,provider:'NONE',provider_status:'E3_PROVIDER_NOT_ENABLED',trace_id:'I-'+crypto.randomUUID().replaceAll('-',''),title:title.trim(),kind,columns:columns.map(c=>({...c})),rows:clean,sections,rowCount:clean.length,writes:'NONE',source:'CURRENT_FILTERED_BROWSER_DATA',official_status:'DRAFT_ONLY',observedAt:now};
 }
