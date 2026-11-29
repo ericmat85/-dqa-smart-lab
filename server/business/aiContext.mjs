@@ -13,7 +13,7 @@ export function compactAIContext(context){
 }
 
 export function conciseAIQuestion(engine,question){
- const guide=engine==='E3'
+ const guide=engine==='E1'?'Follow the JSON schema. Summary at most 12 words; at most three findings of 12 words each. Empty sections and selected_candidate_id. Cite only supplied reference IDs. Total narrative under 60 words.':engine==='E3'
   ?'Follow the JSON schema. Use one short summary and one short sentence per section; keep the narrative under 180 words. Retain citations and missing evidence. Shorten long headings.'
   :'Follow the JSON schema. Use one short summary and at most three one-sentence priority findings, under 180 words total. Retain citations and necessary limitations.';
  return question.length+guide.length+2<=4000?question+'\n\n'+guide:question;
@@ -42,10 +42,10 @@ export function firstReviewPlanContext(plan){
  return {coverage:'REVIEW_FACTS; concurrency tokens and duplicate clock representations verified server-side',...project(plan)};
 }
 
-// Lossless text sharing for a fully reviewed request/plan. Citations and source
+// Lossless text sharing for request/plan/report reviews. Citations and source
 // facts remain complete; no truncation, summarization or budget-limit changes.
 export function shareFirstReviewText(context){
- if(!context.first_review||context.shared_text||context.context_text_format)return context;
+ if((!context.first_review&&!context.signature_metadata)||context.shared_text||context.context_text_format)return context;
  const strings=[];let collision=false;
  function visit(value){if(typeof value==='string')strings.push(value);else if(Array.isArray(value))value.forEach(visit);else if(value&&typeof value==='object'){if('$text'in value||'$join'in value)collision=true;Object.values(value).forEach(visit);}}
  visit(context);if(collision)return context;
