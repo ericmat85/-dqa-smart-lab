@@ -1,3 +1,4 @@
+import {resourceFreeTrial} from './trialResourcePolicy.mjs';
 import {getRequestDate,isCalendarDate} from './requestDate.mjs';
 export const BATCH_SCHEDULE_LIMIT=20;
 export const BATCH_SCHEDULE_PREFIX='dqa-schedule-batch-v1';
@@ -16,7 +17,7 @@ export function buildBatchCommand(member,rows,values,options){
  if(!isCalendarDate(options.earliest)||!isCalendarDate(options.latest)||options.earliest<=getRequestDate()||options.latest<options.earliest||options.latest>shiftBatchDate(options.earliest,31))throw Error('請設定明日起、最多 32 天的搜尋期間。');
  const seen=new Set();return {expected_member:member,options,selection:rows.map(row=>{
   if(seen.has(row.requestDatabaseId))throw Error('同一委託只能選取一次。');seen.add(row.requestDatabaseId);
-  const form=values[row.id]||{},external=row.outsourced===true||row.priority==='委外',units=form.units===undefined||form.units===''?null:Number(form.units),count=external?0:Number(form.count??row.equipmentCount??1);
+  const form=values[row.id]||{},external=resourceFreeTrial(row),units=form.units===undefined||form.units===''?null:Number(form.units),count=external?0:Number(form.count??row.equipmentCount??1);
   return {request_id:row.requestDatabaseId,expected_request_revision:row.requestRevision,expected_draft_revision:row.draftRevision??0,sample_space_units:external?1:Number.isSafeInteger(units)&&units>=1&&units<=100000?units:null,equipment_count:Number.isSafeInteger(count)&&count>=0&&count<=4?count:null,sample_code:row.preapprovalWorkflow?'':String(form.code??row.sampleCode??'').trim()};
  })};
 }

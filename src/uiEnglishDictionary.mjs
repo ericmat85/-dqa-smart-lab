@@ -1,6 +1,24 @@
 import {TOUR_ENGLISH} from './tourEnglish.mjs';
 import {ENGLISH_UI_ADDITIONS} from './i18n.en.mjs';
 const entries=`
+人工操作，不需要設備|Manual test · no equipment required
+人工試驗，不占用設備空間|Manual test · no equipment capacity reserved
+依試驗設定以人工操作；需記錄高度、姿態、承接面與原始結果。|Perform manually as specified; record height, orientation, impact surface and raw results.
+依委託或試驗類型使用第三方設備，需確認供應商能力。|Use external equipment as specified by the request or test type; verify supplier capability.
+指定執行人仍需符合人員時段限制。|The assigned operator must still satisfy availability checks.
+人工操作，不需要設備 · 不占用內部設備容量|Manual test · no internal equipment capacity reserved
+溫變速率|Temperature change rate
+粉塵濃度|Dust concentration
+位移速度|Crosshead speed
+負載質量|Payload mass
+放大倍率|Magnification
+接觸放電電壓|Contact discharge voltage
+空氣放電電壓|Air discharge voltage
+衝擊脈衝時間|Shock pulse duration
+跌落高度|Drop height
+UV輻照度|UV irradiance
+循環次數|Cycle count
+
 電子委託 · 虛擬測試填入|Electronic Requests · Virtual test data
 您好！可以詢問委託流程；在空白新增委託單頁面輸入 /demo start，填入虛擬測試資料。|Hello! Ask about request workflows, or enter /demo start on a blank New Request page to fill in virtual test data.
 輸入問題或 /demo start…|Ask a question or enter /demo start…

@@ -22,7 +22,7 @@ const day=value=>isCalendarDate(dateOnly(value))?Date.parse(`${dateOnly(value)}T
 const addDays=(value,days)=>new Date(day(value)+days*86400000).toISOString().slice(0,10);
 export const trialConditionSource=(title,trialId,sources)=>Array.isArray(sources)?sources.find(r=>r.trial_id===trialId)||{}:originalBusinessEnabled()&&trialId?originalTrialDetails(trialId):findTrialDefinition(title)?.definitionDetails||{};
 export const equipmentConditionFit=(title,machine,trialId,sources)=>trialEquipmentCompatibility(machine,trialConditionSource(title,trialId,sources));
-export function equipmentMatches(title,equipment){return profileEquipmentMatches(trialProfile(title),equipment);}
+export function equipmentMatches(title,equipment,trialId,sources){const d=trialConditionSource(title,trialId,sources);const bound=d?.equipment_ids?.length||d?.sub_trials?.some(g=>g.equipment_ids?.length);return bound?trialEquipmentCompatibility(equipment,d).compatible:profileEquipmentMatches(trialProfile(title),equipment);}
 function sampleQuantity(value) {
   const quantity=Number(value);
   if(!Number.isSafeInteger(quantity)||quantity<1)throw Error('樣品數量須為正整數，請先修正委託資料。');
@@ -111,7 +111,7 @@ export function validateSchedule({editing,form,equipment,accounts,rows,today,req
   for(const machine of machines){
    if(!machine)throw Error('請選擇設備台帳中的設備。');
    if(machine.status!=='待機中')throw Error(`${machine.name} 目前為${machine.status}，只有待機中的設備能加入排程。`);
-   if(!equipmentMatches(editing.title,machine))throw Error('此設備類型不適用目前試驗，請改選適用設備。');
+   if(!equipmentMatches(editing.title,machine,editing.trialDatabaseId,editing.conditionSources))throw Error('此設備類型不適用目前試驗，請改選適用設備。');
    const fit=equipmentConditionFit(editing.title,machine,editing.trialDatabaseId,editing.conditionSources);if(!fit.compatible)throw Error(fit.reason);validateConditions(machine,form.conditions||editing.conditions);
   }
   const coverage=subTrialEquipmentCoverage(machines,trialConditionSource(editing.title,editing.trialDatabaseId,editing.conditionSources));if(!coverage.compatible)throw Error(coverage.reason);
@@ -157,7 +157,7 @@ export function recommendSchedule({editing,form,equipment,accounts,rows,today=ge
   const quantity=sampleQuantity(editing.quantity),count=deviceCount(form),profile=trialProfile(editing.title),ruled=profile&&Boolean(profile.fixed_duration||form.trialProfileId);
   bufferMinutes(form.preparationMinutes);bufferMinutes(form.cleanupMinutes);
   const candidates=equipment.filter(row=>{
-    if(row.status!=='待機中'||!equipmentMatches(editing.title,row))return false;
+    if(row.status!=='待機中'||!equipmentMatches(editing.title,row,editing.trialDatabaseId,editing.conditionSources))return false;
     try { if(!equipmentConditionFit(editing.title,row,editing.trialDatabaseId,editing.conditionSources).compatible)return false;validateConditions(row,form.conditions||editing.conditions);return effectiveCapacity(row,form)>0; } catch { return false; }
   });
   if(candidates.length<count)throw Error('沒有足夠符合試驗類型、容量與條件的待機設備。');

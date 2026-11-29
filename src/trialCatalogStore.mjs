@@ -19,7 +19,7 @@ function validate(row){
  if(row.profileId==='COMPOUND_ENVIRONMENT'){if(!originalBusinessEnabled()||row.builtin||row.durationHours!==0)error('TRIAL_CATALOG_INVALID','複合試驗須由專案階段提供工時。');return Object.fromEntries(fields.map(k=>[k,Array.isArray(row[k])?[...row[k]]:row[k]]));}
  const profile=data.profiles.find(p=>p.id===row.profileId);
  if((!profile&&row.profileId!=='UNVERIFIED')||!Number.isFinite(row.durationHours)||row.durationHours<=0||row.durationHours>24000||profile?.fixed_duration&&row.durationHours!==profile.hours)error('TRIAL_CATALOG_INVALID','試驗類型或工時無效；固定試驗工時不得變更。');
- const hours=explicitHours({specification:row.specification});sourceConditions({specification:row.specification});if(hours===null||hours!==row.durationHours)error('TRIAL_CATALOG_INVALID','規範時長與試驗工時須一致。');
+ const hours=explicitHours({specification:row.specification});if(!row.definitionDetails)sourceConditions({specification:row.specification});if(hours===null||hours!==row.durationHours)error('TRIAL_CATALOG_INVALID','規範時長與試驗工時須一致。');
  return Object.fromEntries(fields.map(k=>[k,Array.isArray(row[k])?[...row[k]]:row[k]]));
 }
 const cachedDefaults={version:1,revision:0,rows:defaultTrialCatalog().map(row=>Object.freeze({...row,aliases:Object.freeze([])}))};Object.freeze(cachedDefaults.rows);
