@@ -1,6 +1,11 @@
 import {TOUR_ENGLISH} from './tourEnglish.mjs';
 import {ENGLISH_UI_ADDITIONS} from './i18n.en.mjs';
 const entries=`
+循環行程|Cycle stroke
+循環速率|Cycle rate
+流量|Flow rate
+推力|Thrust
+
 人工操作，不需要設備|Manual test · no equipment required
 人工試驗，不占用設備空間|Manual test · no equipment capacity reserved
 依試驗設定以人工操作；需記錄高度、姿態、承接面與原始結果。|Perform manually as specified; record height, orientation, impact surface and raw results.

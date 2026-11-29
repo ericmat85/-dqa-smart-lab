@@ -34,3 +34,7 @@ test('accelerated report period uses the virtual completion clock instead of an 
 test('legacy virtual periods fall back to their fixed schedule without fabricating or accepting inverted dates',()=>{
  const schedule={starts_at:'2026-12-01T00:00:00Z',ends_at:'2026-12-03T00:00:00Z',completed_at:'2026-11-29T00:00:00Z'};assert.equal(demoReportPeriod(schedule).ends_at,schedule.ends_at);assert.equal(demoReportPeriod({...schedule,virtual_at:schedule.starts_at}).ends_at,schedule.ends_at);assert.throws(()=>demoReportPeriod({...schedule,ends_at:'invalid'}),/NOT_READY/);
 });
+test('manual drop report states no equipment without inventing an external or internal machine',async()=>{
+ const f=fixture(defaultTrialCatalog().find(t=>t.profileId==='DROP'));f.human.human_schedules[0].plan={equipment_mode:'NONE',outsourced:false,allocations:[],hours_per_batch:1};
+ const r=await buildDemoReport({source:demoReportSource(f.core,f.human,f.member,f.q.id),core:f.core,mapped:{has_template:false}});assert.ok(r.check.server_verified);const book=new Excel.Workbook();await book.xlsx.load(Buffer.from(r.content,'base64'));let text='';book.eachSheet(s=>s.eachRow(row=>row.eachCell(c=>{text+=' '+c.text;})));assert.ok(text.includes('人工操作，不需要設備'));assert.ok(!text.includes('委外設備'));
+});
