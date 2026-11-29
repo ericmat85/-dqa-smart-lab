@@ -194,7 +194,7 @@ test('new virtual requests use the classified RPC; old clients still create REAL
  const f=fixture(),cookie=await login(f),id='fa000000-0000-4000-8000-000000000010';
  for(const kind of ['VIRTUAL','REAL',undefined]){
   const r=await call(f.handler,'/data/requests',{method:'POST',cookie,body:{id,data:{product_code:'SYNTHETIC'},...(kind?{execution_kind:kind}:{})}});assert.equal(r.status,201,JSON.stringify(r.body));
-  const c=f.calls.at(-1);assert.equal(c.url.pathname.split('/').at(-1),kind==='VIRTUAL'?'create_classified_request_draft':'create_request_draft');const args=JSON.parse(c.options.body);assert.equal(args.p_tenant,A);assert.equal(args.p_kind,kind==='VIRTUAL'?'VIRTUAL':undefined);
+  const c=f.calls.filter(call=>/\/(?:create_classified_request_draft|create_request_draft)$/.test(call.url.pathname)).at(-1);assert.equal(c.url.pathname.split('/').at(-1),kind==='VIRTUAL'?'create_classified_request_draft':'create_request_draft');assert.ok(f.calls.some(call=>call.url.pathname.endsWith('/business_text_context')));const args=JSON.parse(c.options.body);assert.equal(args.p_tenant,A);assert.equal(args.p_kind,kind==='VIRTUAL'?'VIRTUAL':undefined);
  }
 });
 test('invalid purpose and attempts to change a saved classification are rejected before writing',async()=>{

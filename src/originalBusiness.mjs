@@ -1,3 +1,4 @@
+import {configureBusinessTexts} from './businessText.mjs';
 import {configureParameterCatalog,emitParameterCatalog} from './specificationParameters.mjs';
 import {compoundProtocol} from './compoundSchedule.mjs';
 import {projectCommand,saveProject} from './projectRequests.mjs';
@@ -59,6 +60,7 @@ function requestRow(r){
 }
 
 function project(){
+ configureBusinessTexts(raw.business_text,raw);
  configureParameterCatalog(raw.specification_parameters);emitParameterCatalog();
  cache=new Map();for(const key of Object.values(collections))cache.set(key,'[]');
  const archive=me?.member.is_admin&&raw.legacy_import?.metadata?.mode==='READ_ONLY_ARCHIVE'?raw.legacy_import:{};
@@ -113,7 +115,7 @@ export async function saveOriginalDraft({id,form,signature='',existingId=null,ex
  const data={trial_id:trial?.id||null,product_code:form.productCode||form.product||'',customer_name:form.customer||'',purpose:(form.purpose||[]).join('、'),quantity:String(form.quantity??'').trim()===''?null:Number(form.quantity),requested_date:form.dueDate||null,specification:form.specification||'',acceptance:form.judgementCriteria||'',form_details:details,draft_signature_data:signature};
  const epoch=identityEpoch;
  const result=await businessClient.request('/data/requests'+(source?'/'+source.id:''),{method:source?'PATCH':'POST',body:source?{expected_revision:expectedRevision??source.revision,data}:{id,data,execution_kind:form.executionKind==='VIRTUAL'?'VIRTUAL':'REAL'}});
- if(!me||identityEpoch!==epoch)throw Object.assign(Error('SESSION_REVOKED'),{code:'SESSION_REVOKED'});projectionVersion++;signatureDetails.set(result.data.id,result.data);raw.requests=[...(raw.requests||[]).filter(r=>r.id!==result.data.id),result.data];project();emit();return requestRow(result.data);
+ if(!me||identityEpoch!==epoch)throw Object.assign(Error('SESSION_REVOKED'),{code:'SESSION_REVOKED'});raw.business_text={fields:[...(raw.business_text?.fields||[]).filter(t=>!(t.kind==='request'&&t.id===result.data.id)),...(result.translations?.fields||[])]};projectionVersion++;signatureDetails.set(result.data.id,result.data);raw.requests=[...(raw.requests||[]).filter(r=>r.id!==result.data.id),result.data];project();emit();return requestRow(result.data);
 }
 export const originalBusinessError=businessErrorMessage;
 

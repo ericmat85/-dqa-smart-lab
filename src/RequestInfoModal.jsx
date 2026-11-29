@@ -1,3 +1,4 @@
+import BusinessText from './BusinessText.jsx';
 import './RequestIdentifier.css';
 import RequestInformation,{RequestInformationHistory} from './RequestInformation.jsx';
 import ExecutionKindBadge from './ExecutionKindBadge.jsx';
@@ -29,7 +30,7 @@ export default function RequestInfoModal({ request: supplied, onClose, onEdit, a
   return <div className={`rq-app ${dark?'rq-theme-dark':'rq-theme-light'}`} style={{minHeight:0}}><div className="rq-modal-backdrop rq-request-detail-backdrop" style={{zIndex:1400}} role="presentation" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>
     <section ref={root} tabIndex={-1} className="rq-request-detail-modal" role="dialog" aria-modal="true" aria-labelledby="rq-request-detail-title">
       <header className="rq-request-detail-header">
-        <div><p className="rq-eyebrow">ELECTRONIC TEST REQUEST</p><div className="help-title-row"><h2 id="rq-request-detail-title" aria-label={`${selected.id}｜委託單資訊`}><span className="request-info-id">{selected.id}</span><span className="request-info-divider">｜</span><span className="request-info-name">{(Array.isArray(selected.testItems)?selected.testItems.join('、'):selected.testItems)||selected.title||'委託單資訊'}</span></h2><ExecutionKindBadge request={selected}/><HelpTip>完整委託內容、試驗需求與簽核進度</HelpTip></div></div>
+        <div><p className="rq-eyebrow">ELECTRONIC TEST REQUEST</p><div className="help-title-row"><h2 id="rq-request-detail-title" aria-label={`${selected.id}｜委託單資訊`}><span className="request-info-id">{selected.id}</span><span className="request-info-divider">｜</span><span className="request-info-name"><BusinessText kind="request" row={selected} field="title"/></span></h2><ExecutionKindBadge request={selected}/><HelpTip>完整委託內容、試驗需求與簽核進度</HelpTip></div></div>
         <button type="button" className="rq-close" onClick={() => onClose()} aria-label="關閉委託單資訊"><RequestCloseIcon/></button>
       </header>
       <div className="rq-request-detail-body"><RequestInformation request={selected} account={account}/><RequestInformationHistory request={selected} account={account}/></div>

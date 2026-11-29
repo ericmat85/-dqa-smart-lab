@@ -1,3 +1,4 @@
+import {businessSearchText} from './businessText.mjs';
 import {compareSchedulePriority} from './schedulingCalendar.mjs';
 import {includesLocalized} from './localizedSearch.mjs';
 export function groupSchedulesByExecutor(rows,accounts) {
@@ -21,6 +22,6 @@ export function groupSchedulesByExecutor(rows,accounts) {
 }
 export function filterScheduleRows(rows,status,search,{preserveOrder=false}={}) {
   const text=search.trim().toLowerCase();
-  const filtered=rows.filter(row=>(status==='全部'||row.status===status)&&[row.requestId,row.id,row.productCode,row.sampleCode,row.title,row.eq,row.owner,row.department,row.requester,row.status].some(value=>includesLocalized(value,text)));
+  const filtered=rows.filter(row=>(status==='全部'||row.status===status)&&[row.requestId,row.id,row.productCode,row.sampleCode,row.title,businessSearchText('request',{...row,id:row.requestId||row.id}),row.eq,row.owner,row.department,row.requester,row.status].some(value=>includesLocalized(value,text)));
   return preserveOrder?filtered:filtered.sort(compareSchedulePriority);
 }

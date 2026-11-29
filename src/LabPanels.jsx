@@ -1,3 +1,5 @@
+import BusinessText from './BusinessText.jsx';
+import {businessRecordId} from './businessText.mjs';
 import {uiLocale} from './uiPreferences.mjs';
 import {RequestText} from './RequestIdentifier.jsx';
 import {useId} from 'react';
@@ -7,8 +9,18 @@ import './LiveLab.css';
 
 import {STATUS_COLORS} from './labColors.mjs';
 
+
+function DataCell({row,column}){
+ const field=column.key,kind=['equipment','material'].find(k=>businessRecordId(k,row));
+ if(kind&&['name','notes','category','location','manufacturer'].includes(field))return <BusinessText kind={kind} row={row} field={field}/>;
+ const requestRef={...row,id:row.requestId||row.id};
+ if(['title','test','notes','remarks','project'].includes(field)&&businessRecordId('request',requestRef))return <BusinessText kind="request" row={requestRef} field={['test','title'].includes(field)?'title':field==='remarks'?'notes':field} source={String(row[field]??'')}/>;
+ if(['model','serial','unit','sampleCode','productCode'].includes(field))return <span translate="no">{row[field]??'—'}</span>;
+ return <RequestText>{row[field]??'—'}</RequestText>;
+}
+
 export function LabRecordTable({columns,rows,onSelect,selectColumn,resetKey=''}) {
-  return <div className="live-table-wrap"><PaginatedTable className="live-record-table" resetKey={resetKey}><thead><tr>{columns.map(column=><th key={column.key}>{column.label}</th>)}</tr></thead><tbody>{rows.length?rows.map((row,index)=><tr key={row.id||index}>{columns.map((column,columnIndex)=><td key={column.key}>{onSelect&&(selectColumn?column.key===selectColumn:columnIndex===0)?<button type="button" className="live-data-link" onClick={()=>onSelect(row)}><RequestText>{row[column.key]??'—'}</RequestText></button>:column.key==='status'?<span className="live-status" style={{'--status-color':STATUS_COLORS[row[column.key]]||'#8d91ac'}}>{row[column.key]||'—'}</span>:<RequestText>{row[column.key]??'—'}</RequestText>}</td>)}</tr>):<tr><td colSpan={columns.length}><div className="live-empty">目前範圍沒有資料</div></td></tr>}</tbody></PaginatedTable></div>;
+  return <div className="live-table-wrap"><PaginatedTable className="live-record-table" resetKey={resetKey}><thead><tr>{columns.map(column=><th key={column.key}>{column.label}</th>)}</tr></thead><tbody>{rows.length?rows.map((row,index)=><tr key={row.id||index}>{columns.map((column,columnIndex)=><td key={column.key}>{onSelect&&(selectColumn?column.key===selectColumn:columnIndex===0)?<button type="button" className="live-data-link" onClick={()=>onSelect(row)}><DataCell row={row} column={column}/></button>:column.key==='status'?<span className="live-status" style={{'--status-color':STATUS_COLORS[row[column.key]]||'#8d91ac'}}>{row[column.key]||'—'}</span>:<DataCell row={row} column={column}/>}</td>)}</tr>):<tr><td colSpan={columns.length}><div className="live-empty">目前範圍沒有資料</div></td></tr>}</tbody></PaginatedTable></div>;
 }
 export function MetricCard({label,value,detail,icon,color='blue',onClick}) {
   const detailId=useId();
