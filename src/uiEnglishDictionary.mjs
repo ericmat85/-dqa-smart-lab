@@ -1300,4 +1300,5 @@ export const ENGLISH_UI=Object.freeze({...Object.fromEntries(entries),...ENGLISH
  '正在讀取最新試驗狀態…':'Loading the latest test status…','目前沒有可產生 Demo 報告的虛擬試驗。':'No completed virtual tests are currently eligible for a demo report.',
  '無法產生 Demo 報告的案件':'Requests ineligible for demo reports','真實委託須上傳實測報告，不能產生 Demo 結果。':'Real requests require measured test reports and cannot use demo results.',
  '後端規則檢查：通過':'Server rule validation: passed',
+ '年度專案概覽':'Annual Project Overview','年度工作區概覽':'Annual Workspace Overview','重新讀取試驗目錄':'Reload Test Catalog','匯出報表格式':'Report Export Formats',
 });

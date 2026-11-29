@@ -1,16 +1,10 @@
 import {useEffect,useState,useRef} from 'react';
 import {businessClient,businessErrorMessage} from './businessClient.mjs';
-import {businessRecordId} from './businessText.mjs';
 import {originalBusinessEnabled,refreshOriginalBusiness} from './originalBusiness.mjs';
 import {NAME_FIELDS} from './dataTranslationPolicy.mjs';
 import BusinessText from './BusinessText.jsx';
 import './BusinessTranslations.css';
 const labels={name:'名稱',category:'分類',notes:'備註',location:'位置',maintenancePlan:'保養說明',manufacturer:'品牌／供應商',specification:'規格說明',title:'委託標題',project:'專案名稱',customer_name:'客戶名稱'};
-export function BusinessTranslationButton({kind,row}){
- const [open,setOpen]=useState(false),id=businessRecordId(kind,row);
- if(!originalBusinessEnabled()||!id)return null;
- return <><button type="button" className="template-btn secondary" onClick={()=>setOpen(true)}>資料雙語</button>{open&&<BusinessTranslationsDialog kind={kind} id={id} onClose={()=>setOpen(false)}/>}</>;
-}
 export function BusinessTranslationsDialog({kind,id,onClose}){
  const root=useRef(null);
  const [context,setContext]=useState(null),[field,setField]=useState('name'),[english,setEnglish]=useState(''),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false),[uncertain,setUncertain]=useState(false);
