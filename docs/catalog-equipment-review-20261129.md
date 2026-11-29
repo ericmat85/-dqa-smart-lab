@@ -1,6 +1,6 @@
 # Trial and equipment catalog review — 2026-11-29
 
-Scope: Demo catalog design, with native parameter and range validation. Method families below are references for review; no licensed clauses, latest editions, physical manufacturer data or conformity certificates have been verified. IEC catalog opens, but its search API returns origin HTTP 403 even after the domain grant; ISO also returns origin HTTP 403. Do not describe this update as international certification.
+Scope: Demo catalog design, with native parameter and range validation. Method families below are references for review. Fourteen IEC/CISPR publication identities and editions were checked directly; licensed clauses, adopted product severities, physical manufacturer data and conformity certificates have not been verified. The IEC search API and ISO pages return origin HTTP 403, while direct IEC publication pages are readable. Do not describe this update as international certification.
 
 Existing 20 asset IDs and names are retained. User-authorized additions: EQ-021 programmable DC voltage bench; automatic insertion cycling mechanism on EQ-013. Mechanical shock and EMC use third-party equipment; manual drop does not allocate an internal asset. Existing case snapshots, signatures, reports and schedules are not rewritten.
 
@@ -149,3 +149,35 @@ The internal RTETS-5-C-50-16 performance trial keeps its proprietary source and 
 - Humidity/temperature coupling, force/velocity/power envelopes, UV spectrum and fixture suitability still need human physical validation.
 
 Official reference lookup: [IEC catalog](https://webstore.iec.ch/en/catalogsearch/result/?q=60068), [ISO catalog](https://www.iso.org/search.html?q=20653).
+
+## Official catalogue references checked
+
+The following publication identities and editions were confirmed directly on IEC publication pages (HTTP 200). This verifies catalogue identity; adoption of a specific edition, licensed clauses and product severities still requires an approved test plan.
+
+| Official reference | Source |
+|---|---|
+| IEC 60068-1:2013 | https://webstore.iec.ch/en/publication/501 |
+| IEC 60068-2-1:2025 | https://webstore.iec.ch/en/publication/82354 |
+| IEC 60068-2-11:2021 | https://webstore.iec.ch/en/publication/64484 |
+| IEC 60068-2-14:2023 | https://webstore.iec.ch/en/publication/71503 |
+| IEC 60068-2-2:2025 | https://webstore.iec.ch/en/publication/82355 |
+| IEC 60068-2-27:2008 | https://webstore.iec.ch/en/publication/514 |
+| IEC 60068-2-30:2025 | https://webstore.iec.ch/en/publication/82356 |
+| IEC 60068-2-31:2008 | https://webstore.iec.ch/en/publication/516 |
+| IEC 60068-2-6:2007 | https://webstore.iec.ch/en/publication/544 |
+| IEC 60068-2-78:2025 | https://webstore.iec.ch/en/publication/82357 |
+| IEC 60512-13-2:2006 | https://webstore.iec.ch/en/publication/2327 |
+| IEC 60512-9-1:2010 | https://webstore.iec.ch/en/publication/2410 |
+| IEC 61000-4-2:2025 | https://webstore.iec.ch/en/publication/68954 |
+| CISPR 25:2021 | https://webstore.iec.ch/en/publication/64645 |
+
+ISO references below were discovered in the public Relaton index. The publisher pages still return HTTP 403 from this environment, so their identities/editions have not been independently confirmed against the publisher.
+
+| Candidate reference | Publisher URL |
+|---|---|
+| ISO-11452-2:2019 | https://www.iso.org/standard/68557.html |
+| ISO-14253-1:2017 | https://www.iso.org/standard/70137.html |
+| ISO-16750-2:2023 | https://www.iso.org/standard/76119.html |
+| ISO-20653:2023 | https://www.iso.org/standard/76116.html |
+| ISO-4892-3:2024 | https://www.iso.org/standard/83802.html |
+| ISO-9227:2022 | https://www.iso.org/standard/81744.html |
