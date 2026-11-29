@@ -8,10 +8,21 @@ const notify=()=>{if(typeof window!=='undefined')window.dispatchEvent(new Event(
 export function startSession(system,accountId,storage=globalThis.sessionStorage,now=Date.now()){
  if(!SESSION_KEYS[system])throw Error('不支援的登入系統');
  const previousAccount=storage.getItem(SESSION_KEYS[system]);if(!originalBusinessEnabled()&&previousAccount&&previousAccount!==accountId)closePreviewAISession(system);
+ writeSession(system,accountId,storage,now);notify();
+}
+function writeSession(system,accountId,storage,now){
  const keys=[SESSION_KEYS[system],activityKey(system),noticeKey(system)],previous=keys.map(key=>[key,storage.getItem(key)]);
  try{storage.setItem(activityKey(system),JSON.stringify({accountId,lastActivity:now}));storage.setItem(SESSION_KEYS[system],accountId);storage.removeItem(noticeKey(system));}
  catch(error){for(const [key,value] of previous){try{if(value===null)storage.removeItem(key);else storage.setItem(key,value);}catch{/* The caller reports the storage failure. */}}throw error;}
- notify();
+}
+// A native cookie can authenticate a portal without passing its login form.
+// Attach only server-authorized portals and inherit, rather than renew, the idle deadline.
+export function synchronizeConnectedSessions(account,storage=globalThis.sessionStorage,now=Date.now()){
+ if(!account?.businessIdentity||!account.id||!Array.isArray(account.businessSystems))return [];
+ const clocks=Object.keys(SESSION_KEYS).flatMap(system=>{try{const value=JSON.parse(storage.getItem(activityKey(system))||'null');return storage.getItem(SESSION_KEYS[system])===account.id&&value?.accountId===account.id&&Number.isFinite(value.lastActivity)?[value.lastActivity]:[];}catch{return [];}});
+ const inherited=clocks.length?Math.max(...clocks):now,attached=[];
+ for(const system of account.businessSystems){if(!SESSION_KEYS[system]||storage.getItem(SESSION_KEYS[system])===account.id)continue;writeSession(system,account.id,storage,inherited);attached.push(system);}
+ return attached;
 }
 function removeSession(system,storage){
  const revocation=originalBusinessEnabled()?Promise.resolve():closePreviewAISession(system);

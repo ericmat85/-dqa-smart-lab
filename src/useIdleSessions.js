@@ -1,11 +1,13 @@
 import {useEffect,useState} from 'react';
-import {SESSION_KEYS,expireIdleSessions,recordSessionActivity,pendingSessionNotices,dismissSessionNotices} from './idleSessions.mjs';
+import {SESSION_KEYS,expireIdleSessions,recordSessionActivity,pendingSessionNotices,dismissSessionNotices,synchronizeConnectedSessions} from './idleSessions.mjs';
+import {originalBusinessEnabled,originalBusinessAccount} from './originalBusiness.mjs';
 export default function useIdleSessions(path,navigate){
  const [notice,setNotice]=useState([]),[version,setVersion]=useState(0);
  useEffect(()=>{
   const active=Object.hasOwn(SESSION_KEYS,path.split('/')[1])?path.split('/')[1]:null;
   function check(){
    try{
+    if(originalBusinessEnabled())synchronizeConnectedSessions(originalBusinessAccount());
     const expired=expireIdleSessions(),pending=pendingSessionNotices();
     const relevant=active?pending.filter(system=>system===active):pending;
     if(relevant.length)setNotice(previous=>previous.join()===relevant.join()?previous:relevant);
