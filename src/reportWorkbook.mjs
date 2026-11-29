@@ -3,6 +3,7 @@ import {mappedReportProfile,mappedReportChecks} from './mappedReportProfile.mjs'
 import {assetBytes} from './assetBytes.mjs';
 import {assertReportFileSize} from './reportFilePolicy.mjs';
 import {markVirtualWorkbook,validateWorkbookPurpose,VIRTUAL_SHEET} from './virtualDocuments.mjs';
+import {matchTrialDefinition} from './trialTemplateMatching.mjs';
 import {findTrialDefinition,readTrialCatalog} from './trialCatalogStore.mjs';
 import {addTrialReportForms,labTemplateProfile,formAssets} from './labFormLayout.mjs';
 import {fillGeneralDemo} from './generalDemoData.mjs';
@@ -10,6 +11,9 @@ import {applyReportPresentation,reportDate} from './reportPresentation.mjs';
 import {generalProfile,inspectGeneralReport,refreshHeaderReferences,isGeneralRequest,GENERAL_COVER,GENERAL_DETAIL,GENERAL_PAGE_ENDS} from './reportProfiles.mjs';
 import {reportBounds,cellText,normalizeReportMerges} from './reportLayout.mjs';
 import {DEFAULT_SIGNATURE_CELLS} from './reportRules.mjs';
+// Server callers supply their authenticated database projection directly. Browser
+// catalog storage validation must not reject unrelated zero-duration compound entries.
+const reportTrial=(name,options)=>Array.isArray(options.trialCatalog)?matchTrialDefinition(name,options.trialCatalog):findTrialDefinition(name,options.storage);
 export async function excelModule(){const module=await import('exceljs/dist/exceljs.min.js');return module.default;}
 export async function createReportTemplate(request={},demo=false,options={}){
  const bytes=await buildReportTemplate(request,demo,options);
@@ -22,7 +26,7 @@ async function buildReportTemplate(request={},demo=false,options={}){
  // Interactive case downloads opt into strict historical-name matching. Preserve
  // established layouts of archived/internal Demo reports during regeneration.
  const name=request.testItems?.length===1?request.testItems[0]:null;
- const trial=name?(options.requireTrialMatch?findTrialDefinition(name,options.storage):readTrialCatalog(options.storage).rows.find(r=>r.name===name||r.aliases.includes(name))):null;
+ const trial=name?(options.trialCatalog||options.requireTrialMatch?reportTrial(name,options):readTrialCatalog(options.storage).rows.find(r=>r.name===name||r.aliases.includes(name))):null;
  if(trial)return createLabTemplate(request,trial,demo,options);
  if(options.requireTrialMatch)throw Error('找不到本案試驗對應範本，未改用通用範本。');
  const Excel=await excelModule(),book=new Excel.Workbook(),sheet=book.addWorksheet('試驗報告');
@@ -58,7 +62,7 @@ export async function inspectReport(bytes,requestId,fileName,request,options={})
  else if(labProfile){
   const cover=book.getWorksheet('報告首頁'),results=book.getWorksheet('結果與照片');
   checks.push({label:'委託編號一致',ok:cover.getCell('I16').text===`DQA-${requestId}`,detail:cover.getCell('I16').text});
-  checks.push({label:'品番與試驗對應委託',ok:(!request?.productCode||cover.getCell('C16').text===request.productCode)&&(!request?.testItems||(request.testItems.length===1&&findTrialDefinition(request.testItems[0],options.storage)?.id===findTrialDefinition(cover.getCell('C12').text,options.storage)?.id&&!!findTrialDefinition(cover.getCell('C12').text,options.storage))),detail:cover.getCell('C12').text});
+  checks.push({label:'品番與試驗對應委託',ok:(!request?.productCode||cover.getCell('C16').text===request.productCode)&&(!request?.testItems||(request.testItems.length===1&&reportTrial(request.testItems[0],options)?.id===reportTrial(cover.getCell('C12').text,options)?.id&&!!reportTrial(cover.getCell('C12').text,options))),detail:cover.getCell('C12').text});
   checks.push({label:'試驗結果已填寫',ok:Boolean(cover.getCell('A44').text.trim())&&['C12','G12','C16','G16','C20','G20'].some(a=>Boolean(results.getCell(a).text.trim())),detail:'結果摘要與至少一筆試驗觀察須填寫；範本提示及照片不能當成量測證據。'});
   checks.push({label:'工作表皆有對應輸出',ok:book.worksheets.every(s=>[VIRTUAL_SHEET,'委託單','報告首頁','試驗過程','結果與照片','範本資訊','試驗紀錄'].includes(s.name)||/^(規範|判定)續頁\d+$/.test(s.name)),detail:'未辨識工作表不可併入簽核。'});
  }

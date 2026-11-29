@@ -17,7 +17,7 @@ export async function buildDemoReport({source,core,mapped,loadGeneral=()=>readFi
  const {q,s,trial}=source;
  const request={...q.form_details,id:q.legacy_id,executionKind:'VIRTUAL',productCode:q.product_code,customer:q.customer_name,quantity:q.quantity,specification:q.specification,judgementCriteria:q.acceptance,testItems:[trial.name],execution:{hours:s.plan?.hours_per_batch,equipment:s.plan?.outsourced?'委外設備':(s.plan?.allocations||[]).map(a=>core.equipment?.find(e=>e.id===a.equipment_id)?.name||a.equipment_name||'').filter(Boolean).join('、'),operator:core.members?.find(m=>m.id===s.executor_member_id)?.display_name||s.plan?.executor_label||'',sampleCode:s.sample_code||'',plannedStart:s.starts_at,plannedEnd:s.ends_at,completedAt:s.completed_at}};
  const rows=(core.trials||[]).map(t=>({id:t.legacy_id,name:t.name,aliases:t.aliases||[],profileId:t.profile_code,specification:t.specification,acceptance:t.acceptance,equipment:t.equipment_reference,version:t.specification_version,durationHours:Number(t.duration_hours),builtin:t.source_kind==='SYNTHETIC',synthetic:t.source_kind==='SYNTHETIC'}));
- const storage={getItem:key=>key==='dqa-trial-catalog-v1'?JSON.stringify({version:1,revision:1,rows}):null};let bytes;
+ const reportOptions={trialCatalog:rows};let bytes;
  if(mapped?.has_template){
   const raw=Buffer.from(mapped.content||'','base64');if(raw.length!==mapped.byteLength||createHash('sha256').update(raw).digest('hex')!==mapped.sha256)throw Error('DOCUMENT_TEMPLATE_INVALID');
   const values=documentValues(mapped);request.productCode=values.productCode;request.testItems=[values.testItems];
@@ -25,9 +25,9 @@ export async function buildDemoReport({source,core,mapped,loadGeneral=()=>readFi
   const Excel=await excelModule(),book=new Excel.Workbook();await book.xlsx.load(bytes);
   book.getWorksheet('系統簽核資訊').getCell('B8').value=`DEMO：${trial.name}；樣品 ${s.sample_code||q.quantity}，已完成虛擬試驗。合成結果僅用於流程驗證。`;
   const record=book.addWorksheet('Demo試驗紀錄');record.columns=[{width:24},{width:95}];for(const row of [['委託單號',q.legacy_id],['產品代碼',q.product_code],['試驗項目',trial.name],['樣品編號',s.sample_code],['數量',q.quantity],['試驗規範',q.specification],['判定基準',q.acceptance],['設備',request.execution.equipment],['執行人',request.execution.operator],['試驗起訖',`${s.starts_at} ～ ${s.completed_at}`],['合成觀察','DEMO：依委託條件完成虛擬試驗，功能／外觀觀察無異常（非實測）。'],['用途','僅供虛擬委託流程驗證，非真實量測或正式合格證明。']])record.addRow(row);record.eachRow(r=>r.eachCell(c=>{c.alignment={wrapText:true,vertical:'top'};}));record.pageSetup={paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:1};markVirtualWorkbook(book,request);bytes=new Uint8Array(await book.xlsx.writeBuffer());
- }else bytes=await createReportTemplate(request,true,{requireTrialMatch:true,storage,assets:{},...(/一般性能/.test(trial.name)?{templateBytes:await loadGeneral()}: {})});
+ }else bytes=await createReportTemplate(request,true,{requireTrialMatch:true,...reportOptions,assets:{},...(/一般性能/.test(trial.name)?{templateBytes:await loadGeneral()}: {})});
  bytes=Buffer.from(bytes);if(bytes.length>3*1024*1024)throw Error('DEMO_REPORT_TOO_LARGE');
- const name=`${q.legacy_id}-DEMO.xlsx`,check=await inspectReport(bytes,q.legacy_id,name,request,{storage});if(!passedDemoReview(check))throw Error('DEMO_REPORT_CHECK_FAILED');
+ const name=`${q.legacy_id}-DEMO.xlsx`,check=await inspectReport(bytes,q.legacy_id,name,request,reportOptions);if(!passedDemoReview(check))throw Error('DEMO_REPORT_CHECK_FAILED');
  const sha256=createHash('sha256').update(bytes).digest('hex');await validateHumanFile(bytes,{kind:'REPORT',request_legacy_id:q.legacy_id,execution_kind:'VIRTUAL',trial_name:trial.name,product_code:q.product_code,byte_size:bytes.length,sha256},{loadMapping:async()=>mapped});
  return {name,content:bytes.toString('base64'),byteLength:bytes.length,sha256,check:{...check,server_verified:true},request_id:q.id,request_code:q.legacy_id,request_revision:q.revision,schedule_revision:s.revision,document_id:q.request_document_version_id};
 }
