@@ -5,6 +5,7 @@ import {compileUiTemplates,matchUiTemplate,composeUiText} from './uiTranslationT
 export {ENGLISH_UI} from './uiEnglishDictionary.mjs';
 const templates=compileUiTemplates(ENGLISH_UI_TEMPLATES),compose=composeUiText(ENGLISH_UI);
 let locale=readUiPreferences().language;
+export const currentUiLanguage=()=>locale;
 if(typeof window!=='undefined'){
  const refresh=()=>{locale=readUiPreferences().language;};
  window.addEventListener('storage',refresh);window.addEventListener('dqa:ui-preferences',refresh);window.addEventListener('dqa:business-change',refresh);

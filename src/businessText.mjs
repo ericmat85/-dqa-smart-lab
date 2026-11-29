@@ -1,5 +1,6 @@
 import {readUiPreferences} from './uiPreferences.mjs';
 import {DATA_TEXT_FIELDS,NAME_FIELDS,offlineTranslation} from './dataTranslationPolicy.mjs';
+import {englishTitleCase,businessNounCase} from './englishCapitalization.mjs';
 let records=new Map(),references=new Map(),trialNames=new Map();
 const key=(kind,id,field)=>[kind,id,field].join(':');
 export function configureBusinessTexts(packet={},raw={}){
@@ -32,7 +33,11 @@ export function businessText(kind,row,field,options={}){
 export function businessSearchText(kind,row){
  return (DATA_TEXT_FIELDS[kind]||[]).flatMap(field=>[businessSource(kind,row,field),businessText(kind,row,field,{language:'en'})]).join(' ');
 }
+export function businessDisplayText(kind,row,field,options={}){
+ const language=options.language??readUiPreferences().language,value=businessText(kind,row,field,{...options,language});
+ return businessNounCase(value,field,{language,protectedTerms:[row?.id,row?.model,row?.serial,row?.serialNumber,row?.productCode,businessText(kind,row,kind==='request'?'customer_name':'manufacturer',{language})]});
+}
 export function trialDisplayName(name,language=readUiPreferences().language){
  if(language!=='en')return name;
- const row=trialNames.get(name);return row?businessText('trial',row,'name',{language}):offlineTranslation({field:'name',source:name})||name;
+ const row=trialNames.get(name),value=row?businessText('trial',row,'name',{language}):offlineTranslation({field:'name',source:name})||name;return englishTitleCase(value);
 }
