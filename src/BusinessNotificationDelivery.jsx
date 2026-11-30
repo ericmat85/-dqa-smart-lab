@@ -1,6 +1,6 @@
-import AdminSummaryGlyph, {DELIVERY_STATE_GLYPHS} from './AdminSummaryGlyph.jsx';
+import AdminSummaryGlyph from './AdminSummaryGlyph.jsx';
+import {DELIVERY_STATE_GLYPHS} from './adminSummaryGlyphs.mjs';
 import {AdminSummaryGroup,AdminSummaryItem} from './AdminSummaryGroup.jsx';
-import LmsSidebarIcon from './LmsSidebarIcon.jsx';
 import {uiLocale} from './uiPreferences.mjs';
 import {RequestText} from './RequestIdentifier.jsx';
 import {useCallback,useEffect,useState} from 'react';

@@ -1,6 +1,6 @@
-import AdminSummaryGlyph, {ADMIN_STAT_GLYPHS,SECURITY_SUMMARY_GLYPHS} from './AdminSummaryGlyph.jsx';
+import AdminSummaryGlyph from './AdminSummaryGlyph.jsx';
+import {ADMIN_STAT_GLYPHS,SECURITY_SUMMARY_GLYPHS} from './adminSummaryGlyphs.mjs';
 import {AdminSummaryGroup,AdminSummaryItem} from './AdminSummaryGroup.jsx';
-import LmsSidebarIcon from './LmsSidebarIcon.jsx';
 import {includesLocalized} from './localizedSearch.mjs';
 import {uiLocale} from './uiPreferences.mjs';
 import {RequestText} from './RequestIdentifier.jsx';

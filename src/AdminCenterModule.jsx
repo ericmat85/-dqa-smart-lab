@@ -1,5 +1,6 @@
 import './AdminEngineEntries.css';
-import AdminSummaryGlyph, {ADMIN_ENGINE_GLYPHS} from './AdminSummaryGlyph.jsx';
+import AdminSummaryGlyph from './AdminSummaryGlyph.jsx';
+import {ADMIN_ENGINE_GLYPHS} from './adminSummaryGlyphs.mjs';
 import {AdminSummaryGroup,AdminSummaryItem} from './AdminSummaryGroup.jsx';
 import {ActionTable} from './tableActionIcons.jsx';
 import {originalBusinessEnabled} from './originalBusiness.mjs';

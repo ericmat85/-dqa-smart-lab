@@ -8,7 +8,6 @@ import {BUSINESS_AI_EVENT,pendingBusinessAI,lookupBusinessAI,aiErrorMessage,veri
 import {businessIdentity} from './originalBusiness.mjs';
 import EnginePreferences from './EnginePreferences.jsx';
 import {E2InlinePreferences} from './E2SchedulingManagement.jsx';
-import LmsSidebarIcon from './LmsSidebarIcon.jsx';
 import AssistantIcon from './AssistantIcon.jsx';
 import LabAIWorkbench from './LabAIWorkbench.jsx';
 import BusinessAISettings from './BusinessAISettings.jsx';

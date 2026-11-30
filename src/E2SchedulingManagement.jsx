@@ -1,5 +1,4 @@
 import AdminSummaryGlyph from './AdminSummaryGlyph.jsx';
-import LmsSidebarIcon from './LmsSidebarIcon.jsx';
 import {AdminSummaryGroup,AdminSummaryItem} from './AdminSummaryGroup.jsx';
 import {uiLocale} from './uiPreferences.mjs';
 import SchedulingCalendarPanel from './SchedulingCalendarPanel.jsx';
