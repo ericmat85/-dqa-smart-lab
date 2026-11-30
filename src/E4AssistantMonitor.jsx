@@ -1,3 +1,4 @@
+import AdminSummaryGlyph from './AdminSummaryGlyph.jsx';
 import LmsSidebarIcon from './LmsSidebarIcon.jsx';
 import {AdminSummaryGroup,AdminSummaryItem} from './AdminSummaryGroup.jsx';
 import {uiLocale} from './uiPreferences.mjs';
@@ -19,10 +20,10 @@ export default function E4AssistantMonitor({account}){
   <EnginePreferences engine="E4" account={account}/><details className="engine-source-rules"><summary>資料範圍、Session 與 Provider</summary><ul><li>可讀既有權限允許的實驗室、試驗、排程、設備、物料及報告資訊；不提供帳號、權限或憑證。</li><li>DQA 尚未建置、非實驗室話題與未授權文件不回答；附件目前僅展示檔名。</li><li>文件問答保留必要引用及不足證據拒答；一般聊天與文件模式上下文隔離。</li><li>此頁不讀取 API Key，不啟用模型或調整預算。失敗、取消及結果未知不假定零費用。</li><li>跨裝置設定、全站持久監控與正式費用帳本不由此瀏覽器觀察資料代替。</li></ul></details>
   <p className="e4-monitor-scope">目前帳號・此分頁最近 30 分鐘，最多 40 筆。重新整理或登出會清除觀察紀錄；這不是全站監控或正式費用帳本。未保存聊天內容與憑證。</p>
   <AdminSummaryGroup className="e4-monitor-stats" aria-label="E4 請求統計">
-   <AdminSummaryItem icon={<LmsSidebarIcon name="ai"/>}><span>聊天請求</span><strong>{stats.requests}</strong><small>成功 {stats.success}・處理中 {stats.pending}</small></AdminSummaryItem>
-   <AdminSummaryItem icon={<LmsSidebarIcon name="ai"/>}><span>失敗／取消</span><strong>{stats.errors}<em>／{stats.cancelled}</em></strong><small>失敗與取消不推定為零費用</small></AdminSummaryItem>
-   <AdminSummaryItem icon={<LmsSidebarIcon name="ai"/>}><span>Mock Token 用量</span><strong>{stats.mock.inputTokens.toLocaleString()}<em>／{stats.mock.outputTokens.toLocaleString()}</em></strong><small>{stats.mock.usageComplete?'輸入／輸出，均為模擬數值':'已知輸入／輸出，部分用量未確認'}</small></AdminSummaryItem>
-   <AdminSummaryItem icon={<LmsSidebarIcon name="ai"/>}><span>Mock 模擬費用</span><strong>{stats.mock.costUsd===null?'未確認':<><em>USD </em>{stats.mock.costUsd}</>}</strong><small>不是 OpenAI 實際帳單</small></AdminSummaryItem>
+   <AdminSummaryItem icon={<AdminSummaryGlyph name="messages"/>}><span>聊天請求</span><strong>{stats.requests}</strong><small>成功 {stats.success}・處理中 {stats.pending}</small></AdminSummaryItem>
+   <AdminSummaryItem icon={<AdminSummaryGlyph name="cancelled"/>}><span>失敗／取消</span><strong>{stats.errors}<em>／{stats.cancelled}</em></strong><small>失敗與取消不推定為零費用</small></AdminSummaryItem>
+   <AdminSummaryItem icon={<AdminSummaryGlyph name="tokens"/>}><span>Mock Token 用量</span><strong>{stats.mock.inputTokens.toLocaleString()}<em>／{stats.mock.outputTokens.toLocaleString()}</em></strong><small>{stats.mock.usageComplete?'輸入／輸出，均為模擬數值':'已知輸入／輸出，部分用量未確認'}</small></AdminSummaryItem>
+   <AdminSummaryItem icon={<AdminSummaryGlyph name="coins"/>}><span>Mock 模擬費用</span><strong>{stats.mock.costUsd===null?'未確認':<><em>USD </em>{stats.mock.costUsd}</>}</strong><small>不是 OpenAI 實際帳單</small></AdminSummaryItem>
   </AdminSummaryGroup>
   {stats.live.count>0&&<p className="admin-note">收到 {stats.live.count} 筆已驗證格式的 Provider 回應；估算費用 {stats.live.costUsd===null?'未確認':'USD '+stats.live.costUsd}，與 Mock 統計分開，仍以服務端帳本為準。</p>}
   <div className="e4-monitor-latest"><div className="e4-monitor-latest-title"><h4>最近一次成功聊天</h4><span>{latest?time(latest.startedAt)+'（台灣時間）':'尚無紀錄'}</span></div>{latest?<dl>
