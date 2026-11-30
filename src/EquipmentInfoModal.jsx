@@ -1,3 +1,4 @@
+import ResourceTitleIcon from './ResourceTitleIcon.jsx';
 import ResourceLoanHistory from './ResourceLoanHistory.jsx';
 import BusinessText from './BusinessText.jsx';
 import {uiLocale} from './uiPreferences.mjs';
@@ -15,9 +16,6 @@ const statusList=['使用中','待機中','維護中','校驗中','暫停中','�
 const show=value=>value===undefined || value===null || value==='' ? '—' : value;
 function Fields({ rows }) {
   return <dl className="eq-profile-fields">{rows.map(([label,value])=><div key={label}><dt>{label}</dt><dd>{show(value)}</dd></div>)}</dl>;
-}
-function EquipmentIcon() {
-  return <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect x="10" y="5" width="28" height="37" rx="4"/><rect x="15" y="11" width="18" height="17" rx="2"/><path d="M18 34h8M14 43v2M34 43v2"/><circle cx="32" cy="34" r="1.5"/></svg>;
 }
 export default function EquipmentInfoModal({ equipment, onClose, onEdit, onStatusChange }) {
   const [tab,setTab]=useState('overview');
@@ -53,7 +51,7 @@ export default function EquipmentInfoModal({ equipment, onClose, onEdit, onStatu
   };
   return <div className="request-modal-backdrop eq-profile-backdrop" onMouseDown={event=>{if(event.target===event.currentTarget)onClose();}} onKeyDown={keyboard}>
     <section ref={dialogRef} className="eq-profile" role="dialog" aria-modal="true" aria-labelledby={`${prefix}-title`}>
-      <header className="eq-profile-header"><div className="eq-profile-identity"><span className="eq-profile-icon"><EquipmentIcon /></span><div><div className="eq-profile-eyebrow">設備資訊 <span>/ {eq.id}</span></div><h2 id={`${prefix}-title`}><BusinessText key="name" kind="equipment" row={eq} field="name"/></h2><p><BusinessText kind="equipment" row={eq} field="category"/><span>·</span>{show(eq.model)}</p></div></div><button ref={closeRef} type="button" className="eq-profile-close" aria-label="關閉設備資訊" onClick={onClose}>×</button></header>
+      <header className="eq-profile-header"><div className="eq-profile-identity"><span className="eq-profile-icon"><ResourceTitleIcon row={eq} kind="equipment"/></span><div><div className="eq-profile-eyebrow">設備資訊 <span>/ {eq.id}</span></div><h2 id={`${prefix}-title`}><BusinessText key="name" kind="equipment" row={eq} field="name"/></h2><p><BusinessText kind="equipment" row={eq} field="category"/><span>·</span>{show(eq.model)}</p></div></div><button ref={closeRef} type="button" className="eq-profile-close" aria-label="關閉設備資訊" onClick={onClose}>×</button></header>
       <div className="eq-profile-strip"><span className={`equipment-status equipment-status-${statusList.indexOf(eq.status)}`}>{eq.status}</span><span><i aria-hidden="true">⌖</i>{<BusinessText key="location" kind="equipment" row={eq} field="location"/>}</span><span><i aria-hidden="true">◎</i>負責人：{show(eq.owner)}</span></div>
       <div className="eq-profile-tabs" role="tablist" aria-label="設備資訊分類">{tabs.map(([key,label],index)=><button type="button" key={key} id={`${prefix}-tab-${key}`} role="tab" aria-selected={tab===key} aria-controls={`${prefix}-panel-${key}`} tabIndex={tab===key?0:-1} onClick={()=>setTab(key)} onKeyDown={event=>tabKeys(event,index)}>{label}{key==='history' && <span>{records.length}</span>}</button>)}</div>
       <div className="eq-profile-body" role="tabpanel" id={`${prefix}-panel-${tab}`} aria-labelledby={`${prefix}-tab-${tab}`} tabIndex={0}>

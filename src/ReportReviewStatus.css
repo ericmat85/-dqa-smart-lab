@@ -1,0 +1,27 @@
+/* Submission review only; the report validator and signature workflow are unchanged. */
+html body #root .lab-enterprise .report-submit-modal>.report-review-card{
+ --review-accent:var(--enterprise-primary,#0866e8);
+ display:block;min-width:0;margin:12px 0 18px;padding:14px 16px;border:1px solid var(--enterprise-border,#dfe7f2);border-radius:8px;
+ background:linear-gradient(120deg,color-mix(in srgb,var(--review-accent) 4%,var(--enterprise-card,#fff)),var(--enterprise-card,#fff))!important;
+ color:var(--enterprise-text,#17365d)!important;box-shadow:none;font-size:12px;line-height:1.6;
+}
+html body #root .lab-enterprise .report-review-card .report-review-card-heading{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;min-width:0;margin:0;padding:0;border:0;background:transparent}
+html body #root .lab-enterprise .report-review-card-icon{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:9px;color:var(--review-accent);background:color-mix(in srgb,var(--review-accent) 10%,var(--enterprise-card,#fff))}
+html body #root .lab-enterprise .report-review-card-icon svg{display:block;width:20px;height:20px}
+html body #root .lab-enterprise .report-review-card-heading>strong{font-size:14px;font-weight:700;line-height:1.5}
+html body #root .lab-enterprise .report-review-state{display:inline-flex;align-items:center;gap:6px;max-width:100%;margin-left:auto;padding:4px 9px;border-radius:20px;background:color-mix(in srgb,var(--review-accent) 9%,var(--enterprise-card,#fff));color:var(--review-accent);font-size:11px;font-weight:600;overflow-wrap:anywhere}
+html body #root .lab-enterprise .report-review-state>i{flex:none;width:5px;height:5px;border-radius:50%;background:currentColor}
+html body #root .lab-enterprise .report-review-card-body{margin:9px 0 0;padding:9px 0 0;border-top:1px solid var(--enterprise-border,#dfe7f2);color:var(--enterprise-secondary,#65768b)}
+html body #root .lab-enterprise .report-review-card-body p{margin:0;font-size:12px;line-height:1.7}
+html body #root .lab-enterprise .report-review-card-body ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+html body #root .lab-enterprise .report-review-card-body li{display:grid;gap:2px;min-width:0;margin:0;padding:0;overflow-wrap:anywhere}
+html body #root .lab-enterprise .report-review-card-body li>strong{color:var(--enterprise-text,#17365d);font-weight:600}
+html body #root .lab-enterprise .report-review-card.is-idle{--review-accent:var(--enterprise-secondary,#65768b)}
+html body #root .lab-enterprise .report-review-card.is-passed{--review-accent:#087f6c}
+html body #root .lab-enterprise .report-review-card.is-attention{--review-accent:#b65820}
+html body #root .lab-enterprise.lab-theme-dark .report-review-card.is-passed{--review-accent:#94e0c5}
+html body #root .lab-enterprise.lab-theme-dark .report-review-card.is-attention{--review-accent:#ffbd8c}
+@media(max-width:600px){
+ html body #root .lab-enterprise .report-submit-modal>.report-review-card{padding:12px}
+ html body #root .lab-enterprise .report-review-state{font-size:10px}
+}
