@@ -1,3 +1,5 @@
+import LmsSidebarIcon from './LmsSidebarIcon.jsx';
+import {AdminSummaryGroup,AdminSummaryItem} from './AdminSummaryGroup.jsx';
 import {uiLocale} from './uiPreferences.mjs';
 import SchedulingCalendarPanel from './SchedulingCalendarPanel.jsx';
 import {ActionTable} from './tableActionIcons.jsx';
@@ -51,12 +53,12 @@ export default function E2SchedulingManagement({account,preferencesOnly=false}){
   </article><article className="e2-settings-card"><h4>固定執行保護</h4><ul className="e2-guard-list"><li>條件取自試驗資料，不從設備能力反推</li><li>容量、設備、人員及占用資料不足時回報資料不足</li><li>高溫高濕連續 250H；振動每顆 20H、跳過週末</li><li>候選方案經驗證後帶入草稿，按儲存才生效</li><li>不自動重送；模型、Token 與預算由服務端授權及帳本控制</li></ul><p className="e2-management-hint">模型、API Key 與費用上限請使用「模型與費用設定」。</p></article></div>
   {notice&&<p className="management-notice" role="status">{notice}</p>}{error&&<p className="management-error" role="alert">{error}</p>}
   {!preferencesOnly&&<><p className="e4-monitor-scope">目前帳號・本分頁最近 30 分鐘，最多 40 筆，重新整理或登出即清除。只保存狀態、數量、用量及追蹤識別碼，不保存試驗內容或憑證；不是全站監控或正式費用帳本。獨立導覽模擬不列入 API 請求。清除觀察紀錄不會取消請求或釋放預算。</p>
-  <div className="e4-monitor-stats e2-monitor-stats" aria-label="E2 排程請求統計">
-   <article><span>排程請求</span><strong>{stats.requests}</strong><small>處理中 {stats.pending}・已儲存 {stats.saved}</small></article>
-   <article><span>有方案請求／資料不足</span><strong>{stats.proposals}<em>／{stats.unknown}</em></strong><small>範圍內無可用時段 {stats.infeasible}</small></article>
-   <article><span>失敗／取消</span><strong>{stats.errors}<em>／{stats.cancelled}</em></strong><small>P95 請求耗時 {seconds(p95)}</small></article>
-   <article><span>Provider Token 輸入／輸出</span><strong>{stats.live.inputTokens}<em>／{stats.live.outputTokens}</em></strong><small>{stats.live.count?`${stats.live.count} 筆回應${stats.live.complete?'':'，部分用量未確認'}`:'尚無 Provider 回應'}</small></article>
-  </div>
+  <AdminSummaryGroup className="e4-monitor-stats e2-monitor-stats" aria-label="E2 排程請求統計">
+   <AdminSummaryItem icon={<LmsSidebarIcon name="ai"/>}><span>排程請求</span><strong>{stats.requests}</strong><small>處理中 {stats.pending}・已儲存 {stats.saved}</small></AdminSummaryItem>
+   <AdminSummaryItem icon={<LmsSidebarIcon name="ai"/>}><span>有方案請求／資料不足</span><strong>{stats.proposals}<em>／{stats.unknown}</em></strong><small>範圍內無可用時段 {stats.infeasible}</small></AdminSummaryItem>
+   <AdminSummaryItem icon={<LmsSidebarIcon name="ai"/>}><span>失敗／取消</span><strong>{stats.errors}<em>／{stats.cancelled}</em></strong><small>P95 請求耗時 {seconds(p95)}</small></AdminSummaryItem>
+   <AdminSummaryItem icon={<LmsSidebarIcon name="ai"/>}><span>Provider Token 輸入／輸出</span><strong>{stats.live.inputTokens}<em>／{stats.live.outputTokens}</em></strong><small>{stats.live.count?`${stats.live.count} 筆回應${stats.live.complete?'':'，部分用量未確認'}`:'尚無 Provider 回應'}</small></AdminSummaryItem>
+  </AdminSummaryGroup>
   <div className="e2-provider-summary"><span>僅規則檢查 {stats.rules} 筆</span><span>Mock {stats.mock.count} 筆・模擬費用 {stats.mock.costUsd===null?'未確認':'USD '+stats.mock.costUsd}</span><span>Provider 估算費用 {stats.live.count?(stats.live.costUsd===null?'未確認':'USD '+stats.live.costUsd):'尚無回應'}</span></div>
   <p className="e2-management-hint">失敗、逾時或取消不代表零費用；顯示的用量只來自已驗證的回應，仍以服務端持久帳本為準。</p>
   {latest?.status==='PENDING'&&<div role="status" className="e2-pending"><span className="e2-pending-dot"/>{PHASE[latest.phase]}・已等待 {seconds(Date.now()-latest.startedAt)}</div>}
