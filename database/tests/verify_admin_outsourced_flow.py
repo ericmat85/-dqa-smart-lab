@@ -72,7 +72,7 @@ class Tests(unittest.TestCase):
   self.ok(self.revised_emc()+changed+preview+f"RESET ROLE;SELECT payload->0->>'reason_code' FROM dqa_private.schedule_batch_operations WHERE id='{BATCH}';",'PLANNING_TRIAL_UNVERIFIED')
  def test_internal_trial_revision_still_requires_review(self):
   source=self.revised_emc().replace("profile_code='EMC'","profile_code='HIGH_HUMIDITY'")
-  self.deny(source+self.manual_plan(external=False),'PLANNING_TRIAL_UNVERIFIED')
+  self.deny(source+self.manual_plan(external=False),'PLANNING_TRIAL_VERSION_CHANGED')
  def test_outsourced_stale_catalog_cannot_supply_missing_signed_duration(self):
   source=self.revised_emc().replace('試驗總工時：2 小時','依客戶要求')
   preview=batch().split('SELECT dqa_business.execute_schedule_batch')[0]

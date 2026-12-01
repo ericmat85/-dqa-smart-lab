@@ -4059,6 +4059,7 @@ export const ENGLISH_UI_ADDITIONS=Object.freeze({
  "試驗完成通知": "Test completion notification",
  "試驗完成簽名": "Test completion signature",
  "試驗明細已有填寫": "Test details have been filled in",
+ "委託簽核時的試驗版本與現行目錄不同。請在一階審查退回補正，核對試驗規範並重新送簽。": "The signed test version differs from the current catalog. Return the request for correction during first-level review, verify the specification and resubmit for approval.",
  "試驗版本或排程規則待確認，請先核對試驗資料。": "Test version or scheduling rules need confirmation. Check the test details first.",
  "試驗狀態已變更，請先確認再審核。": "Test status has changed. Confirm it before reviewing.",
  "試驗狀態已變更，請重新開啟申請。": "Test status has changed. Reopen the request.",

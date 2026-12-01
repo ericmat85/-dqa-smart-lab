@@ -10,6 +10,11 @@ async function install(page,s,{admin=true}={}){
  if(!p.startsWith('/api/business'))return bad('LIVE_PROVIDER_DISABLED');const path=p.slice('/api/business'.length);
  if(path==='/me')return send({user:{id:id(1),email:'synthetic@example.invalid'},member:{id:id(1),display_name:'合成管理者',role_name:admin?'系統管理員':'檢視者',is_admin:admin,permissions:admin?[]:['requests.read_all','equipment.read','catalog.read','schedules.read_all'],systems:['lms','lab','request'],pages:['dashboard','requests','schedule','equipment','maintenance','reports','settings','archive']}});
  if(path==='/snapshot')return send({data:{requests:[s.request],trials:defaultTrialCatalog().map((t,i)=>({...s.trial,id:t.profileId===s.trial.profile_code?s.trial.id:id(100+i),legacy_id:t.id,name:t.name,aliases:t.aliases,profile_code:t.profileId,specification:t.specification,acceptance:t.acceptance,equipment_reference:t.equipment,specification_version:t.version,duration_hours:t.durationHours})),members:[{id:id(1),display_name:'合成管理者',enabled:true},{id:id(2),display_name:'合成執行人',enabled:true}],roles:[],sites:[],departments:[],equipment:[{id:id(12),legacy_id:'EQ-SYNTHETIC',name:s.equipmentName||'恆溫恆濕機 合成',category:s.category||'溫濕度',space_units:s.capacity??6,daily_hours:24,operational_status:s.equipmentStatus||'IDLE',revision:2,specification:'-40~150°C；10~98%RH'}],materials:[],schedules:s.schedules||[],allocations:s.allocations||[],borrows:[],operations:[],reports:[],quality:[],qualifications:[],resource_events:[],workflow_versions:[{id:id(20),request_id:id(11),version:1,document_sha256:'a'.repeat(64)}],workflow_events:[],workflow_signatures:[],schedule_drafts:s.drafts,schedule_executors:[{id:id(2),display_name:'合成執行人',revision:3}],formal_booking_enabled:false,human_workflow_enabled:s.human===true}});
+ if(path==='/planning/calendar'){
+  (s.calendars??=[]).push(b);
+  if(s.calendarError)return bad('PLANNING_ACCESS_DENIED',403);
+  return send({data:s.calendarBookings&&b.kind==='equipment'&&b.month===START.slice(0,7)+'-01'?[{kind:'booking',reference:'REQ-SIBLING',project:'環境專案',item:2,begins:START+'T00:00:00+08:00',ends:END+'T00:00:00+08:00',stages:[{label:'溫度循環',start:START+'T00:00:00+08:00',end:END+'T00:00:00+08:00'}]}]:[]});
+ }
  if(path==='/planning/preview'){
   (s.previews??=[]).push(b);if(s.previewError)return bad('PLANNING_RESOURCE_CONFLICT',409);
   const c=b.command,date=s.dayCase?(c.data.sample_space_units===2?day(start+3*86400000):START):s.previewEnd||END;if(s.previewDelay)await new Promise(resolve=>{s.releasePreview=resolve;});
@@ -104,3 +109,26 @@ for(const kind of ['REAL','VIRTUAL']){
   expect(s.errors).toEqual([]);
  });
 }
+
+test('resource calendar follows equipment, person, project and occupied dates',async({page},info)=>{
+ const s=state();s.calendarBookings=true;await install(page,s);const d=await editor(page);await fill(d);
+ s.previewError=true;await d.getByLabel(/每件樣品使用空間/).fill('1');
+ await expect(d.getByRole('button',{name:'確認排程',exact:true})).toBeDisabled();
+ const calendar=d.getByRole('complementary',{name:'排程日曆'});
+ await expect(calendar.getByText('REQ-SIBLING')).toBeVisible();
+ await expect(calendar.getByText('環境專案 · #2')).toBeVisible();
+ await expect(calendar.getByText('溫度循環')).toBeVisible();
+ await expect(calendar.getByRole('button',{name:START+' 時段重疊'})).toBeVisible();
+ await calendar.scrollIntoViewIfNeeded();
+ await d.screenshot({path:info.outputPath('resource-calendar.png')});
+ await calendar.getByRole('button',{name:'人員',exact:true}).click();
+ await expect(calendar.getByText('當日沒有已登記的占用。')).toBeVisible();
+ expect(s.calendars.at(-1).resource_id).toBe(id(2));
+ await calendar.getByRole('button',{name:'設備',exact:true}).click();
+ await calendar.getByRole('button',{name:'下個月'}).click();
+ await expect(calendar.getByText('當日沒有已登記的占用。')).toBeVisible();
+ s.calendarError=true;await calendar.getByRole('button',{name:'重新整理'}).click();
+ await expect(calendar.getByRole('alert')).toBeVisible();
+ await expect(calendar.getByText('當日沒有已登記的占用。')).toHaveCount(0);
+ expect(s.writes).toHaveLength(0);
+});
