@@ -13,10 +13,10 @@ def edit(data):
 
 class LegacyVersionTests(unittest.TestCase):
     def run_case(self,sql,expected,deny=False):
-        r=execute(sql,'REAL')
+        r=execute('\n\\set VERBOSITY verbose\n'+sql,'REAL')
         if deny:
             self.assertNotEqual(r.returncode,0)
-            self.assertIn(expected,r.stderr)
+            self.assertIn('PT409: '+expected,r.stderr)
         else:
             self.assertEqual(r.returncode,0,r.stderr)
             self.assertEqual(r.stdout.strip().splitlines()[-1],expected)
