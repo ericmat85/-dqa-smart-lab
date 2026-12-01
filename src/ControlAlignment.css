@@ -1,19 +1,3 @@
-/* Defaults for unstyled actions. Component rules still own card grids, menus and hidden controls. */
-:where(button:not([hidden]), [role="button"]:not([hidden])) {
- display: inline-flex;
- align-items: center;
- align-content: center;
- justify-content: center;
- vertical-align: middle;
-}
-:where(button, [role="button"], a.icon-action) :where(svg, img) {
- vertical-align: middle;
-}
-:where(button, [role="button"]) > :where(span, i):has(> svg:only-child) {
- display: inline-flex;
- align-items: center;
- justify-content: center;
-}
 /* Shared action alignment; structural navigation and data cards retain their layouts. */
 :is(.template-btn,.rq-btn,.lab-primary,.primary-button,.btn-primary,.btn-outline,.role-primary,.role-secondary,.management-primary,.back-button,.rq-return-entry,.lab-login-return,.lab-back,.personal-photo-upload-button,.personal-photo-remove-button,.personal-settings-cancel,.schedule-group-controls button,.account-row-actions button){display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center;vertical-align:middle}
 :is(.request-modal-close,.rq-close,.eq-profile-close,.personal-settings-close,.menu-button,.rq-mobile-menu,.notification-button,.login-password-eye){display:inline-flex;align-items:center;justify-content:center;line-height:1;text-align:center}
