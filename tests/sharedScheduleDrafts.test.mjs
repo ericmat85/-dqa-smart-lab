@@ -29,3 +29,14 @@ test('formal projection keeps nominal hours separate from whole-day scheduling d
  const row=JSON.parse(appStorage().getItem('dqa-schedules-demo-v1'))[0];assert.equal(row.durationHours,1);assert.equal(row.schedulingDays,1);assert.equal(row.schedulingUnit,'DAY');assert.equal(row.plannedExecutionEnd,'2027-01-01T01:00:00+08:00');assert.equal(row.reservationEnd,'2027-01-02T00:00:00+08:00');
 });
 test('shared projection exposes approved requests without storing native demo data',()=>{const storage={getItem:()=>null,setItem:()=>{throw Error('native mutation');}};configureOriginalBusiness({identity:{user:{id:id(8)},member:{id:id(9),display_name:'合成',is_admin:true,systems:['lms'],pages:['schedule']}},snapshot:{...snapshot,requests:[{id:r.databaseId,legacy_id:r.id,status:r.databaseStatus,revision:7,request_document_version_id:id(4),quantity:3,sample_space_units:1,form_details:{testItems:r.testItems,purpose:r.purpose}}]},storage});const rows=JSON.parse(appStorage().getItem('dqa-schedules-demo-v1'));assert.equal(rows[0].status,'未排程');assert.equal(rows[0].requestId,r.id);});
+
+test('custom catalog scheduling keeps signed hours for simulations and supplier bookings',()=>{
+ const editing={businessDatabase:true,title:'一般性能試驗',specification:'試驗時間：72 小時。',equipmentMode:'REQUIRED'};
+ const form={equipmentId:'EQ-SIM',equipmentIds:['EQ-SIM'],equipmentCount:1,sampleSpaceUnits:2};
+ const preview=(patch)=>prepareSharedDraftForm({editing:{...editing,...patch},form,equipment:[]});
+ assert.equal(preview({executionKind:'VIRTUAL'}).durationHours,72);
+ assert.equal(preview({executionKind:'VIRTUAL'}).equipmentId,'EQ-SIM');
+ assert.deepEqual(preview({executionKind:'REAL',priority:'委外'}),{...form,durationHours:72,equipmentId:'',equipmentIds:[],equipmentCount:0,sampleSpaceUnits:1});
+ assert.throws(()=>preview({executionKind:'REAL'}),/尚無可核對的排程規則/);
+ assert.throws(()=>preview({executionKind:'VIRTUAL',specification:'工時待核定'}),/已簽核委託的試驗工時/);
+});

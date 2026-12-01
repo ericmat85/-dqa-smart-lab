@@ -15,6 +15,17 @@ class Tests(unittest.TestCase):
   r=query(sql);self.assertEqual(r.returncode,0,r.stderr[-3500:]);self.assertEqual(r.stdout.strip().splitlines()[-1],'t')
  def deny(self,sql,code):
   r=query(sql);self.assertNotEqual(r.returncode,0);self.assertIn(code,r.stderr[-3000:])
+ def test_confirmed_compound_reservation_survives_numbering_and_both_signatures(self):
+  for mode_index in [2,3]:
+   with self.subTest(child=mode_index):
+    rid=child(mode_index)
+    count=mode_index-1
+    ids=literal(['RT-2','ST-3'][:count])
+    setup=prep()+save()+review(1,'MANAGER_APPROVE',681).replace(REQ,rid)
+    schedule=planning().replace('execute_schedule_draft(','confirm_schedule(').replace(REQ,rid)
+    numbers=number_after().replace(REQ,rid).replace(literal(['RT-2']),ids)
+    approvals=(review(3,'LMS_APPROVE',12,FIRST,'2')+review(4,'LMS_APPROVE',13)).replace(REQ,rid)
+    self.ok(setup+schedule+numbers+approvals+f"RESET ROLE;SELECT count(*)=1 AND bool_and(s.status='AWAITING_RECEIPT' AND s.id=(o.result->>'schedule_id')::uuid) FROM dqa_business.schedules s JOIN dqa_private.schedule_draft_operations o ON o.id='{op(11)}' WHERE s.request_id='{rid}';")
  def test_same_project_has_normal_continuous_and_discontinuous_signed_children(self):self.ok(prep()+save()+f"RESET ROLE;SELECT count(*)=3 AND (SELECT form_details->>'compoundMode'='CONTINUOUS' FROM dqa_business.requests WHERE id='{child(2)}') AND (SELECT form_details->>'compoundMode'='DISCONTINUOUS' FROM dqa_business.requests WHERE id='{child(3)}') AND count(*) FILTER(WHERE NOT(form_details ? 'compoundMode'))=1 FROM dqa_business.requests WHERE project_group_id='{M}';")
  def test_signed_document_keeps_group_mode_and_original_stage_order(self):self.ok(prep()+save()+f"RESET ROLE;SELECT payload->'form_details'->>'compoundMode'='DISCONTINUOUS' AND jsonb_array_length(payload->'form_details'->'compoundStages')=6 FROM dqa_business.request_document_versions WHERE request_id='{child(3)}';")
  def test_invalid_group_mode_cannot_create_project(self):

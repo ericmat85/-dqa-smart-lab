@@ -24,7 +24,15 @@ export function scheduleDraftCommand(editing,form,references){
 
 export function prepareSharedDraftForm({editing,form,equipment,updateEnd=false}){
  if(isCompoundRequest(editing))return {...form,compound:form.compound||editing.compound||compoundFormFromPlan(editing.plan,equipment)};
- const profile=trialProfile(editing.title);if(!profile)throw Error('此試驗尚無可核對的排程規則。');
+ const profile=trialProfile(editing.title);
+ if(!profile){
+  if(!editing.businessDatabase||!(editing.executionKind==='VIRTUAL'||resourceFreeTrial(editing)))throw Error('此試驗尚無可核對的排程規則。');
+  // For custom catalog trials the native preview checks the signed version,
+  // duration, classification and equipment bindings before supplying an end date.
+  const hours=explicitHours(editing);
+  if(!hours)throw Error('請先核對已簽核委託的試驗工時。');
+  return resourceFreeTrial(editing)?{...form,durationHours:hours,sampleSpaceUnits:1,equipmentId:'',equipmentIds:[],equipmentCount:0}:{...form,durationHours:hours};
+ }
  const known=explicitHours(editing),hours=profile.fixed_duration?profile.hours:known;
  if(!hours||profile.fixed_duration&&known!==null&&known!==hours)throw Error('請先核對已簽核委託的試驗工時。');
  const result={...form,durationHours:hours,trialProfileId:profile.id};

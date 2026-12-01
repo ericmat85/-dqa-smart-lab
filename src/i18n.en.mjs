@@ -1987,6 +1987,8 @@ export const ENGLISH_UI_ADDITIONS=Object.freeze({
  "使用 COLONG IE 預設標誌": "Use the default COLONG IE logo",
  "使用／欄位名稱": "Usage / Field Name",
  "使用已儲存圖片或手寫簽名，沿用目前簽核流程。": "Use a saved image or handwritten signature, following the current approval workflow.",
+ "請選擇模擬設備": "Select equipment for the simulation",
+ "模擬排程不占用實體設備；目前選取": "Simulation does not reserve physical equipment. Selected",
  "使用中、維護中與校驗中的設備不可選用；目前選取": "Equipment that is in use, under maintenance, or undergoing calibration cannot be selected; currently selected",
  "使用中的設備不可直接進行校驗，請先結束使用並恢復待機。": "Equipment in use cannot be calibrated directly. End its use and return it to idle first.",
  "使用中的設備不能直接變更為校驗中。請先確認試驗已結束或妥善處理現有排程，再變更設備狀態；維護中與校驗中的設備不能加入試驗排程。": "Equipment in use cannot be changed directly to the calibration state. First confirm that the test has ended or properly handle the existing schedule before changing the equipment status; equipment under maintenance or calibration cannot be added to a test schedule.",

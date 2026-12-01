@@ -9,7 +9,7 @@ async function install(page,s,{admin=true}={}){
  await page.route('**/api/**',async route=>{const q=route.request(),p=new URL(q.url()).pathname,b=q.postDataJSON(),send=(v,status=200)=>route.fulfill({status,json:{...v,trace_id:'I-SYNTHETIC'}}),bad=(code,status=403)=>send({error:{code}},status);
  if(!p.startsWith('/api/business'))return bad('LIVE_PROVIDER_DISABLED');const path=p.slice('/api/business'.length);
  if(path==='/me')return send({user:{id:id(1),email:'synthetic@example.invalid'},member:{id:id(1),display_name:'合成管理者',role_name:admin?'系統管理員':'檢視者',is_admin:admin,permissions:admin?[]:['requests.read_all','equipment.read','catalog.read','schedules.read_all'],systems:['lms','lab','request'],pages:['dashboard','requests','schedule','equipment','maintenance','reports','settings','archive']}});
- if(path==='/snapshot')return send({data:{requests:[s.request],trials:defaultTrialCatalog().map((t,i)=>({...s.trial,id:t.profileId===s.trial.profile_code?s.trial.id:id(100+i),legacy_id:t.id,name:t.name,aliases:t.aliases,profile_code:t.profileId,specification:t.specification,acceptance:t.acceptance,equipment_reference:t.equipment,specification_version:t.version,duration_hours:t.durationHours})),members:[{id:id(1),display_name:'合成管理者',enabled:true},{id:id(2),display_name:'合成執行人',enabled:true}],roles:[],sites:[],departments:[],equipment:[{id:id(12),legacy_id:'EQ-SYNTHETIC',name:s.equipmentName||'恆溫恆濕機 合成',category:s.category||'溫濕度',space_units:s.capacity??6,daily_hours:24,operational_status:'IDLE',revision:2,specification:'-40~150°C；10~98%RH'}],materials:[],schedules:s.schedules||[],allocations:s.allocations||[],borrows:[],operations:[],reports:[],quality:[],qualifications:[],resource_events:[],workflow_versions:[{id:id(20),request_id:id(11),version:1,document_sha256:'a'.repeat(64)}],workflow_events:[],workflow_signatures:[],schedule_drafts:s.drafts,schedule_executors:[{id:id(2),display_name:'合成執行人',revision:3}],formal_booking_enabled:false,human_workflow_enabled:s.human===true}});
+ if(path==='/snapshot')return send({data:{requests:[s.request],trials:defaultTrialCatalog().map((t,i)=>({...s.trial,id:t.profileId===s.trial.profile_code?s.trial.id:id(100+i),legacy_id:t.id,name:t.name,aliases:t.aliases,profile_code:t.profileId,specification:t.specification,acceptance:t.acceptance,equipment_reference:t.equipment,specification_version:t.version,duration_hours:t.durationHours})),members:[{id:id(1),display_name:'合成管理者',enabled:true},{id:id(2),display_name:'合成執行人',enabled:true}],roles:[],sites:[],departments:[],equipment:[{id:id(12),legacy_id:'EQ-SYNTHETIC',name:s.equipmentName||'恆溫恆濕機 合成',category:s.category||'溫濕度',space_units:s.capacity??6,daily_hours:24,operational_status:s.equipmentStatus||'IDLE',revision:2,specification:'-40~150°C；10~98%RH'}],materials:[],schedules:s.schedules||[],allocations:s.allocations||[],borrows:[],operations:[],reports:[],quality:[],qualifications:[],resource_events:[],workflow_versions:[{id:id(20),request_id:id(11),version:1,document_sha256:'a'.repeat(64)}],workflow_events:[],workflow_signatures:[],schedule_drafts:s.drafts,schedule_executors:[{id:id(2),display_name:'合成執行人',revision:3}],formal_booking_enabled:false,human_workflow_enabled:s.human===true}});
  if(path==='/planning/preview'){
   (s.previews??=[]).push(b);if(s.previewError)return bad('PLANNING_RESOURCE_CONFLICT',409);
   const c=b.command,date=s.dayCase?(c.data.sample_space_units===2?day(start+3*86400000):START):s.previewEnd||END;if(s.previewDelay)await new Promise(resolve=>{s.releasePreview=resolve;});
@@ -85,3 +85,22 @@ test('one-hour test shows whole-day planning; a second batch moves to the next w
  await d.getByLabel(/每件樣品使用空間/).fill('2');await expect(d.getByLabel(/^預計完成日期/)).toHaveValue(day(start+3*86400000));await expect(d.getByText('預計需 2 作業日；設備與執行人整天保留。',{exact:true})).toBeVisible();await captureBrowserEvidence(page,{path:info.outputPath('one-hour-two-batches.png'),fullPage:true});
  await d.getByRole('button',{name:'確認排程',exact:true}).click();await expect(d).toHaveCount(0);expect(s.writes[0].command.data.end_date).toBe(day(start+3*86400000));expect(s.writes[0].command.data.sample_space_units).toBe(2);expect(s.request.quantity).toBe(2);expect(s.errors).toEqual([]);
 });
+
+for(const kind of ['REAL','VIRTUAL']){
+ test('calibrating equipment selection follows the request execution kind '+kind,async({page})=>{
+  const s=state();
+  s.request.execution_kind=kind;
+  s.equipmentStatus='CALIBRATION';
+  await install(page,s);
+  const dialog=await editor(page);
+  const option=dialog.getByLabel('設備選擇').locator('option[value="EQ-SYNTHETIC"]');
+  if(kind==='VIRTUAL'){
+   await expect(option).toHaveJSProperty('disabled',false);
+   await dialog.getByLabel('設備選擇').selectOption('EQ-SYNTHETIC');
+   await expect(dialog.getByText(/模擬排程不占用實體設備/)).toBeVisible();
+  }else{
+   await expect(option).toHaveJSProperty('disabled',true);
+  }
+  expect(s.errors).toEqual([]);
+ });
+}

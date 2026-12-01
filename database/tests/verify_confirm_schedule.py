@@ -42,6 +42,21 @@ class Tests(unittest.TestCase):
         self.check(internal(confirmed(p['plan']()) + p['number']() + p['review'](3,'LMS_APPROVE',12,p['FIRST'],'2') + p['review'](4,'LMS_APPROVE',13) + f"""RESET ROLE; SELECT s.status, s.id=(o.result->>'schedule_id')::uuid
             FROM dqa_business.schedules s JOIN dqa_private.schedule_draft_operations o ON o.id='{w['op'](11)}' WHERE s.request_id='{REQ}';"""), 'AWAITING_RECEIPT|t')
 
+    def test_completed_prior_job_does_not_invalidate_the_same_booking(self):
+        plan = confirmed(p['plan']())
+        cycle = f"""RESET ROLE; UPDATE dqa_business.equipment SET operational_status='IN_USE' WHERE id='{p["EQ"]}';
+            UPDATE dqa_business.equipment SET operational_status='IDLE' WHERE id='{p["EQ"]}';"""
+        approve = p['number']() + p['review'](3,'LMS_APPROVE',12,p['FIRST'],'2') + p['review'](4,'LMS_APPROVE',13)
+        self.check(internal(plan + cycle + approve + f"RESET ROLE; SELECT status FROM dqa_business.schedules WHERE request_id='{REQ}';"), 'AWAITING_RECEIPT')
+
+    def test_catalog_edit_or_unavailable_machine_still_requires_replanning(self):
+        for change, reason in [("space_units=space_units+1",'REVISION_CONFLICT'), ("operational_status='MAINTENANCE'",'PLANNING_EQUIPMENT_REQUIRED')]:
+            with self.subTest(change=change):
+                altered = f"RESET ROLE; UPDATE dqa_business.equipment SET {change} WHERE id='{p['EQ']}';"
+                result = internal(confirmed(p['plan']()) + altered + p['number']())
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(reason, result.stderr)
+
     def test_first_level_return_releases(self):
         self.check(internal(confirmed(p['plan']()) + p['review'](3,'RETURN',22) + f"""RESET ROLE; SELECT s.status,e.released_at IS NOT NULL FROM dqa_business.schedules s JOIN dqa_business.schedule_equipment e ON e.schedule_id=s.id WHERE s.request_id='{REQ}';"""),'CANCELLED|t')
 

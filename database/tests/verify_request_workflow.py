@@ -18,6 +18,7 @@ def fixture():
  return f"""DO $legacy$ BEGIN IF to_regclass('dqa_private.preapproval_cutover') IS NOT NULL THEN EXECUTE 'UPDATE dqa_private.preapproval_cutover SET enabled=false';END IF;END $legacy$;UPDATE dqa_private.request_workflow_policy SET enabled=true WHERE tenant_id='{T}';
 UPDATE dqa_business.roles SET permissions=ARRAY(SELECT DISTINCT v FROM unnest(permissions||ARRAY['requests.draft','requests.submit']) v) WHERE id='a1000000-0000-0000-0000-000000000002';
 UPDATE dqa_business.roles SET permissions=array_append(permissions,'requests.review_lms'),review_level=1 WHERE id='a1000000-0000-0000-0000-000000000003';
+UPDATE auth.users SET email_confirmed_at=clock_timestamp() WHERE id='{uid(1)}';
 UPDATE dqa_business.memberships SET supervisor_member_id='{MAN}' WHERE id='{OWN}';
 INSERT INTO auth.users(id,email,email_confirmed_at) VALUES('{uid(4)}','synthetic-lms2@example.invalid',clock_timestamp());
 INSERT INTO dqa_business.roles(id,tenant_id,code,name,permissions,review_level,systems,pages) VALUES('a1000000-0000-0000-0000-000000000004','{T}','SYNTHETIC-LMS2','合成二階',ARRAY['requests.read_all','requests.review_lms'],2,ARRAY['lms'],ARRAY['dashboard','requests']);
