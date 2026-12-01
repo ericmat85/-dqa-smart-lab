@@ -8,7 +8,7 @@ html body #root .lms-enterprise .admin-module-content>*{min-width:0;margin:0 var
 html body #root .lms-enterprise .admin-module-content>:is(.admin-operations,.admin-table-wrap){margin:0!important;width:100%}
 html body #root .lms-enterprise .admin-module-content .admin-operations{display:grid;gap:var(--admin-section-gap);padding:0;min-width:0}
 html body #root .lms-enterprise .admin-module-content .admin-operations>*{margin:0 16px!important;min-width:0}
-html body #root .lms-enterprise .admin-module-content .admin-operations>.admin-table-wrap{margin:0!important;width:100%}
+html body #root .lms-enterprise .admin-module-content .admin-operations>:is(.admin-table-wrap,.admin-audit-disclosure){margin:0!important;width:100%}
 html body #root .lms-enterprise .admin-module-content :is(.admin-surface,.admin-interface-panel,.workspace-appearance-settings,.equipment-activity-preferences,.business-ai-settings){border-radius:4px!important;box-shadow:none!important}
 html body #root .lms-enterprise .admin-module-content :is(.admin-surface,.admin-interface-panel){padding:16px!important;border:1px solid var(--enterprise-border);background:var(--enterprise-card);margin-top:0}
 html body #root .lms-enterprise .admin-module-content :is(h3,h4){line-height:1.5}
@@ -106,3 +106,24 @@ html body #root .lms-enterprise .quality-record-toolbar .catalog-search-toggle {
   min-height: var(--workspace-function-height) !important;
   margin: 0 !important;
 }
+
+.admin-audit-disclosure > summary {
+  padding: 10px 16px;
+  background: var(--soft);
+  color: var(--enterprise-text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 22px;
+  cursor: pointer;
+}
+.admin-audit-disclosure > summary small {
+  float: inline-end;
+  color: var(--enterprise-secondary);
+  font-size: 11px;
+  font-weight: 400;
+}
+.admin-audit-disclosure > summary:focus-visible {
+  outline: 2px solid var(--tab-accent);
+  outline-offset: -2px;
+}
+.admin-audit-disclosure > .admin-table-wrap { margin: 0; }
