@@ -36,8 +36,8 @@ for(const [width,theme] of [[1440,'light'],[1440,'dark'],[390,'light'],[390,'dar
  expect(bounds.width).toBeGreaterThan(120);expect(bounds.x).toBeGreaterThanOrEqual(0);expect(bounds.x+bounds.width).toBeLessThanOrEqual(page.viewportSize().width);const toolbar=await trials.locator('.catalog-search-toggle').boundingBox();expect(toolbar.width).toBe(36);await revealListSearch(page);await search.fill('高溫高濕');await expect(cards).toHaveCount(1);
  await cards.locator('summary').click();await expect(cards).toContainText('250 小時');
  await captureBrowserEvidence(page,{path:test.info().outputPath(`parameters-${width}-${theme}.png`),fullPage:true});
- const equipmentTab=tabs.getByRole('tab',{name:'設備可用空間與規格',exact:true});await equipmentTab.click();
- const equipment=p.getByRole('tabpanel',{name:'設備可用空間與規格',exact:true});await expect(equipment).toBeVisible();await expect(equipment.getByRole('columnheader',{name:'可用空間 U',exact:true})).toBeVisible();await expect(equipment.locator('tbody tr')).toHaveCount(20);
+ const equipmentTab=tabs.getByRole('tab',{name:'設備稼動與規格',exact:true});await equipmentTab.click();
+ const equipment=p.getByRole('tabpanel',{name:'設備稼動與規格',exact:true});await expect(equipment).toBeVisible();await expect(equipment.getByRole('columnheader',{name:'可用空間 U',exact:true})).toBeVisible();await expect(equipment.locator('tbody tr')).toHaveCount(20);
  await equipmentTab.press('ArrowRight');await expect(p.getByRole('tabpanel',{name:'既有排程空間與保留時間'})).toBeVisible();
  await tabs.getByRole('tab',{name:'既有排程空間與保留時間'}).press('Home');await revealListSearch(page);await expect(search).toHaveValue('高溫高濕');await expect(search).toBeVisible();
  await resetVisibleListFilters(page);await expect(cards).toHaveCount(20);
@@ -57,5 +57,5 @@ test('home diagnostics move to the relevant modules and keep live source navigat
 });
 test('readonly role can expand trial details and switch tabs without editing data',async({page})=>{
  await seed(page,{readonly:true});await page.goto('/lms/settings/parameters');const p=page.getByRole('region',{name:'試驗項目與設備參數管理'}),before=await business(page);
- await expect(p.getByRole('button',{name:'新增試驗項目',exact:true})).toBeDisabled();await expect(p.getByRole('button',{name:'編輯高溫試驗',exact:true})).toBeDisabled();await p.locator('.trial-catalog-list summary').first().click();await expect(p.locator('.trial-catalog-list article').first().getByText('判定參考',{exact:true})).toBeVisible();await p.getByRole('tab',{name:'設備可用空間與規格',exact:true}).click();await expect(p.getByRole('tabpanel',{name:'設備可用空間與規格',exact:true})).toBeVisible();expect(await business(page)).toEqual(before);
+ await expect(p.getByRole('button',{name:'新增試驗項目',exact:true})).toBeDisabled();await expect(p.getByRole('button',{name:'編輯高溫試驗',exact:true})).toBeDisabled();await p.locator('.trial-catalog-list summary').first().click();await expect(p.locator('.trial-catalog-list article').first().getByText('判定參考',{exact:true})).toBeVisible();await p.getByRole('tab',{name:'設備稼動與規格',exact:true}).click();await expect(p.getByRole('tabpanel',{name:'設備稼動與規格',exact:true})).toBeVisible();expect(await business(page)).toEqual(before);
 });

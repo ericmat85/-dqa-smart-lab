@@ -32,7 +32,7 @@ html body #root .activity-preferences .activity-reload{margin-right:auto}
 @media(max-width:800px){html body #root .activity-preferences .settings-preferences{grid-template-columns:1fr!important}html body #root .activity-preferences .settings-form-actions{flex-wrap:wrap}html body .shared-personal-settings{padding:16px}}
 /* Account/search overrides previously carried a higher selector weight. */
 html body #root :is(.lms-enterprise,.rq-enterprise,.lab-enterprise) :is(.workspace-tab-toolbar,.panel.account-management .account-access-toolbar) :is(button.catalog-search-toggle,button.workspace-filter-toggle){color:#fff!important}
-html body #root .lms-enterprise .admin-activity-settings>.activity-preferences{padding:0;border:0;border-radius:0;background:transparent}
+html body #root .lms-enterprise #equipment-activity-settings .activity-preferences{margin:0;padding:0;border:0;border-radius:0;background:transparent}
 /* Engine controls share one editor; connection and budget settings stay separate. */
 html body #root .lms-enterprise .admin-engine-tabs{margin:0 16px 16px!important;width:calc(100% - 32px);padding:0 4px!important;box-sizing:border-box;scroll-padding-inline:8px}
 html body #root .engine-controls-workspace{margin-top:16px}
@@ -70,3 +70,5 @@ html body #root .request-info-detail-modal .mapped-request-document{margin:0 0 1
 .engine-controls-dialog-body .admin-checkbox{display:flex!important;flex-direction:row!important;align-items:center;gap:8px}
 html body #root .lms-enterprise .admin-module-content .admin-engine-tabs[role=tablist]{margin:0 16px 16px!important;width:calc(100% - 32px)!important;padding:0 4px!important;box-sizing:border-box}
 @media(max-width:650px){html body #root .lms-enterprise .admin-module-content .admin-engine-tabs[role=tablist]{margin:0 12px 12px!important;width:calc(100% - 24px)!important}}
+
+#equipment-activity-settings { margin-block-end: 16px; }

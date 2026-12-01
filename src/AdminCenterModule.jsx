@@ -17,11 +17,9 @@ import LabAIFunctionInventory from './LabAIFunctionInventory.jsx';
 import {AdminModuleNav} from './AdminCenterCards.jsx';
 import ReportTemplateCenter from './ReportTemplateCenter.jsx';
 import InterfaceSettings from './InterfaceSettings.jsx';
-import EquipmentActivityPreferences from './EquipmentActivityPreferences.jsx';
-import ReportPreferences from './ReportPreferences.jsx';
 import TrialCatalogManagement from './TrialCatalogManagement.jsx';
 import './AdminCenter.css';
-import {useEffect,useState} from 'react';
+import {useState} from 'react';
 import LmsSidebarIcon from './LmsSidebarIcon.jsx';
 import CompactDialog from './CompactDialog.jsx';
 import SignatureSettingsDialog from './SignatureSettingsDialog.jsx';
@@ -47,7 +45,6 @@ export default function AdminCenterModule({module:requestedModule,engine,account
  const [editing,setEditing]=useState(false),[signatureOpen,setSignatureOpen]=useState(false),[notice,setNotice]=useState(''),[operationError,setOperationError]=useState('');
  const enginePage=module==='ai'&&engine?AI_ENGINE_PAGES.find(e=>e.code===engine):null;
  const item=ADMIN_MODULES.find(m=>m.id===module),editable=canEditAdmin(account),allowed=canViewAdmin(account,module)&&(requestedModule!=='data-maintenance'||canViewAdmin(account,'data-maintenance'));
- useEffect(()=>{if(module==='parameters'&&allowed&&new URLSearchParams(location.search).get('section')==='activity'){const target=document.getElementById('equipment-activity-settings');target?.scrollIntoView({block:'center'});target?.querySelector('input')?.focus({preventScroll:true});}},[module,allowed]);
  const go=(page,label,filter)=>canAccessLmsPage(account,page)&&(page!=='accounts'||canManageAccounts(account))?<button type="button" className="template-btn" onClick={()=>onNavigate(page,filter)}><LmsHeaderActionLabel icon="equipment">{label}</LmsHeaderActionLabel></button>:<span className="admin-muted">{label}：現有權限未開放</span>;
  const act=fn=>{try{fn();refresh();setOperationError('');}catch(e){setOperationError(e.message);}};
 
@@ -62,7 +59,7 @@ export default function AdminCenterModule({module:requestedModule,engine,account
  {module==='notifications'&&<BusinessNotificationDelivery/>}
  {module!=='backup'&&OPERATION_MODULES.includes(module)&&<AdminOperations key={module} {...{module,account,snapshot,metrics,now,data}} onRefresh={()=>{refresh();setNotice('');}} onNavigate={onNavigate} onOpen={onOpen}/>}
  {module==='workflow'&&<><section className="admin-surface" aria-label="日期與排程規則"><h3>日期與排程規則</h3><p>以 Asia / Taipei（台灣時間）顯示日期、排程時間與匯出摘要；依已儲存日程及接收紀錄推進狀態。本週統計採週一至週日。</p><p>連續型試驗與操作型試驗的工作日限制，仍依試驗目錄及原有排程檢查執行。</p></section><p className="admin-note">唯讀規則說明；沒有修改狀態機的控制。待確認在既有電子委託資料可仍顯示待排程，以實驗室接收紀錄區分；接收後等待排程開始，再進入試驗中。</p><AdminWorkflowTimeline items={WORKFLOW_RULES.map(r=>({id:r.id,stage:r.stage,count:snapshot.sources.some(s=>s.error)?'來源待確認':`${snapshot.requests.filter(row=>row.status===r.stage).length} 件`}))}/><Table label="工作流程規則" columns={[["stage","流程階段"],["role","負責角色"],["actions","允許操作"],["next","下一階段"],["returned","退回目的地"],["conditions","必要文件與簽核"]]} rows={WORKFLOW_RULES}/></>}
- {module==='parameters'&&<><div id="equipment-activity-settings" className="admin-activity-settings">{originalBusinessEnabled()?<EquipmentActivityPreferences account={account}/>:<ReportPreferences kind="activity"/>}</div><TrialCatalogManagement account={account} equipment={snapshot.equipment} schedules={snapshot.schedules} equipmentAction={go('equipment','設備管理')}/></>}
+ {module==='parameters'&&<TrialCatalogManagement account={account} equipment={snapshot.equipment} schedules={snapshot.schedules} equipmentAction={go('equipment','設備管理')}/>}
  {module==='interface'&&<InterfaceSettings canManage={editable}/>}
 
  {module==='backup'&&<section className="system-data-workspace" aria-label="系統與資料設定內容"><div className="schedule-view-tabs system-data-tabs" role="tablist" aria-label="系統與資料分類">{[['branding','公司標誌與品牌',true],['parameters','系統參數',canViewAdmin(account,'parameters')],['backup','備份管理',true],['maintenance','資料維護與 Demo 工具',canViewAdmin(account,'data-maintenance')]].filter(([, ,visible])=>visible).map(([id,name])=><button key={id} type="button" role="tab" aria-selected={systemTab===id} onClick={()=>setSystemTab(id)}>{name}</button>)}</div><div className="system-data-content">{systemTab==='branding'&&<AccountImageSettings kind="logo" account={account} canManage={editable}/>}{systemTab==='parameters'&&canViewAdmin(account,'parameters')&&<WorkspaceProfileSettings module="parameters" account={account}/>}{systemTab==='backup'&&<AdminOperations module="backup" {...{account,snapshot,metrics,now,data}} onRefresh={()=>{refresh();setNotice('');}} onNavigate={onNavigate} onOpen={onOpen}/>}{systemTab==='maintenance'&&canViewAdmin(account,'data-maintenance')&&<DataMaintenance account={account}/>}</div></section>}

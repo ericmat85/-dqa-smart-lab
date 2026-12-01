@@ -3378,7 +3378,7 @@ export const ENGLISH_UI_ADDITIONS=Object.freeze({
  "設備已移除或維護中，無法變更試驗狀態。": "Equipment was removed or is under maintenance; the test status cannot be changed.",
  "設備切換限週一至週五的作業時段；連續運轉可跨夜與假日。整串期間保留所選設備與執行人，避免切換時資源被占用。": "Equipment changes are limited to working hours, Monday through Friday; continuous operation may run overnight and on holidays. The selected equipment and operator are reserved for the entire period to prevent resources from being occupied during transitions.",
  "設備占用時段": "Equipment occupancy period",
- "設備可用空間與規格": "Equipment available space and specifications",
+ "設備稼動與規格": "Equipment utilization and specifications",
  "設備台帳 ·": "Equipment inventory ·",
  "設備台帳不可用，校驗與設備狀態仍待原排程核對。": "Equipment inventory is unavailable; calibration and equipment status still need to be checked against the original schedule.",
  "設備台帳尚無此試驗的對應機型，不能改用不相容設備。": "The equipment inventory has no matching model for this test. Incompatible equipment cannot be substituted.",
