@@ -88,3 +88,22 @@ test('project 70 independently edited items submit once through original request
 test('project lost save acknowledgement reconciles automatically without duplicate batch',async({page})=>{test.setTimeout(60000);const s=state();s.projectLost=true;await newProject(page,s);await page.getByRole('button',{name:/^送出主管簽核/}).click();await expect(page).toHaveURL(/\/request\/requests\?q=PRJ-/);expect(s.projectWrites).toHaveLength(1);expect(s.signatures).toHaveLength(70);expect(s.errors).toEqual([]);});
 test('mapped first-level review requires checklist and sends inputs with the actual signature',async({page},info)=>{const s=state();preLms(s);s.stageMapping=['lms1AllowedYesCheck','lms1CriteriaClearNoCheck','lms1SampleCode','lms1Signature'].map((field,i)=>({field,sheet:'合成',cell:'A'+(i+1)}));await install(page,s,'lms1');await lmsOpen(page);const d=page.getByRole('dialog'),form=d.getByRole('region',{name:'一階主管委託單填寫'});await expect(form.getByLabel('委託需求是否被許可',{exact:true})).toHaveValue('');await upload(page);await d.getByRole('button',{name:'核准第 1 階',exact:true}).click();await expect(d.getByRole('status').filter({hasText:'請填寫'})).toBeVisible();expect(s.writes).toHaveLength(0);await form.getByLabel('委託需求是否被許可',{exact:true}).selectOption('yes');await form.getByLabel('測試項目規範與判定基準是否清楚',{exact:true}).selectOption('no');await form.getByLabel('測試件編號',{exact:true}).fill('SYN-001');await form.screenshot({path:info.outputPath('first-review-checklist.png')});await d.getByRole('button',{name:'核准第 1 階',exact:true}).click();await expect.poll(()=>s.rows[0].request_review_level).toBe(1);expect(s.writes).toHaveLength(1);expect(s.writes[0].command.template_fields).toEqual({allowed:'yes',criteriaClear:'no',sampleCode:'SYN-001'});expect(s.writes[0].command.signature_data).toBe(SIG);expect(s.errors).toEqual([]);});
 test('unavailable checklist blocks approval while return remains available',async({page})=>{const s=state();preLms(s);s.stageError=true;await install(page,s,'lms1');await lmsOpen(page);await upload(page);await page.getByRole('button',{name:'核准第 1 階',exact:true}).click();expect(s.writes).toHaveLength(0);await page.getByRole('textbox',{name:'審查意見（退回時請填寫）',exact:true}).fill('合成退回原因');await page.getByRole('button',{name:'退回委託',exact:true}).click();await expect.poll(()=>s.rows[0].status).toBe('RETURNED');expect(s.writes[0].command.template_fields).toBeUndefined();});
+
+test('legacy draft keeps its signed reference on routine edits and requires explicit adoption',async({page})=>{
+ const s=state(),r=s.rows[0],trial=s.trials.find(t=>t.id===r.trial_id);
+ r.trial_snapshot={trial_id:trial.id,name:trial.name,version:'OLD-CATALOG'};
+ r.specification='舊版測試規範';r.acceptance='舊版判定';
+ await install(page,s);await ownerEditor(page);
+ const review=page.getByRole('region',{name:'核對試驗版本'});
+ await expect(review).toContainText('OLD-CATALOG');
+ await page.getByLabel(/產品代碼/).first().fill('UPDATED');
+ await page.getByRole('button',{name:'儲存草稿',exact:true}).first().click();
+ await expect.poll(()=>s.draftWrites.length).toBe(1);
+ expect(s.draftWrites[0].data).not.toHaveProperty('trial_id');
+ expect(s.draftWrites[0].data.specification).toBe('舊版測試規範');
+ await page.goto('/request/edit/REQ-SYNTHETIC-1');
+ await review.getByRole('button',{name:'套用現行規範與判定條件'}).click();
+ await page.getByRole('button',{name:'儲存草稿',exact:true}).first().click();
+ await expect.poll(()=>s.draftWrites.length).toBe(2);
+ expect(s.draftWrites[1].data).toMatchObject({trial_id:trial.id,reviewed_trial_version:trial.specification_version,specification:trial.specification,acceptance:trial.acceptance});
+});

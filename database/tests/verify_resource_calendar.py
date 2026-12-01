@@ -73,7 +73,7 @@ class CalendarTests(unittest.TestCase):
         setup=Tests().revised_emc().replace("profile_code='EMC'","profile_code='HIGH_HUMIDITY'").replace('試驗總工時：2 小時','試驗總工時：250 小時')
         setup+=request('RETURN',70)+f"""
           SELECT dqa_business.update_request_draft('{T}','{REQ}',q.revision,
-            jsonb_build_object('trial_id','{trial}','specification','更新條件。試驗總工時：250 小時','acceptance','合成判定')) FROM dqa_business.requests q WHERE q.id='{REQ}';"""
+            jsonb_build_object('trial_id','{trial}','reviewed_trial_version','NEW-CATALOG','specification','更新條件。試驗總工時：250 小時','acceptance','合成判定')) FROM dqa_business.requests q WHERE q.id='{REQ}';"""
         setup+=request('SUBMIT',71)+request('MANAGER_APPROVE',72)
         setup+=f"RESET ROLE; INSERT INTO dqa_business.equipment(id,tenant_id,legacy_id,name,category,space_units,daily_hours) VALUES('{p['EQ']}','{T}','EQ-CAL-TEST','恆溫恆濕試驗機','環境試驗箱',8,24);"
         confirmed=Tests().manual_plan(external=False).replace('execute_schedule_draft(','confirm_schedule(')
