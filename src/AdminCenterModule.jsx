@@ -28,7 +28,7 @@ import SignatureSettingsDialog from './SignatureSettingsDialog.jsx';
 import AdminEngineWorkspace from './AdminEngineWorkspace.jsx';
 import {canAccessLmsPage} from './customRoles.mjs';
 import {canManageAccounts} from './demoPermissions.mjs';
-import {ADMIN_GROUPS,ADMIN_INTEGRATION_NOTES,ADMIN_FIELDS,ADMIN_MODULES,WORKFLOW_RULES,AI_ENGINE_PAGES} from './adminCenterData.mjs';
+import {ADMIN_GROUPS,ADMIN_FIELDS,ADMIN_MODULES,WORKFLOW_RULES,AI_ENGINE_PAGES} from './adminCenterData.mjs';
 import {canViewAdmin,canEditAdmin,saveAdminSection,resetAdminSettings} from './adminCenterStore.mjs';
 import useAdminSettings from './useAdminSettings.js';
 import useLabView from './useLabView.js';
@@ -69,7 +69,6 @@ export default function AdminCenterModule({module:requestedModule,engine,account
  {module==='documents'&&<div className="document-settings-workspace"><WorkspaceProfileSettings key={`${account.id}-documents`} module="documents" account={account} embedded/><SignatureMethodSettings key={account.id+':signature'} account={account} embedded><div className="admin-actions"><button className="template-btn" type="button" onClick={()=>setSignatureOpen(true)}>開啟本帳號電子簽名設定</button></div></SignatureMethodSettings><DocumentSettingsSection key={account.id+':editor'} title="文件範本自動化編輯器" description="委託單、試驗報告原稿與資訊代入" badge="工作區共用"><ReportTemplateCenter key={account.id} actorId={account.id} system="lms" manage={editable} embedded/></DocumentSettingsSection></div>}
  {module==='ai'&&(enginePage?<AdminEngineWorkspace key={enginePage.code} engine={enginePage.code} account={account} snapshot={snapshot} onNavigate={onNavigate} onOpen={onOpen}/>:<><div className="admin-engine-grid admin-engine-entry-grid">{AI_ENGINE_PAGES.map(e=><article key={e.code}><span className="admin-badge">{e.code}</span><h3 className="admin-engine-title"><AdminSummaryGlyph name={ADMIN_ENGINE_GLYPHS[e.code]}/>{e.name}</h3><p>{e.description}</p><button type="button" className="template-btn" aria-label={e.name+'設定'} onClick={()=>onOpen(`ai/${e.code}`)}>設定</button></article>)}</div></>)}
  {module==='ai'&&!enginePage&&<LabAIFunctionInventory/>}
- {!['documents','ai'].includes(module)&&ADMIN_INTEGRATION_NOTES[module]&&<details className="admin-integration-details"><summary>資料來源與整合狀態</summary><Table label="整合分類與現況（唯讀）" columns={[["name","分類"],["state","狀態"],["detail","資料來源與限制"]]} rows={ADMIN_INTEGRATION_NOTES[module].map(([name,state,detail])=>({id:name,name,state,detail}))}/></details>}
 
  {editable&&module==='backup'&&systemTab==='backup'&&<details className="admin-reset"><summary>管理中心設定維護</summary><p>只重設本中心的設定與管理事件；新建的改善追蹤與資格紀錄會保留；不影響任何業務案件。</p><button type="button" className="template-btn" onClick={()=>{
   if(window.confirm('只重設管理中心設定與其歷程；不會清除委託單、排程、報告、帳號或簽名。確定繼續？'))act(()=>{resetAdminSettings(account);setNotice('已重設管理中心設定，案件資料未變更。');});
