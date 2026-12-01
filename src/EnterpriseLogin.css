@@ -117,6 +117,13 @@ html body #root :is(svg[data-system-icon="sun"],[data-theme-symbol="sun"]){color
 .enterprise-platform-icon{display:none}
 @media(min-width:721px){.enterprise-story .enterprise-platform-icon{display:grid}}
 
+@media (min-width: 721px) and (max-width: 1000px) {
+ .enterprise-story::before { filter: brightness(.86); }
+ .enterprise-story .enterprise-platform-heading { gap: 14px; max-width: 100%; }
+ .enterprise-story .enterprise-platform-icon { width: 52px; height: 52px; border-radius: 12px; }
+ .enterprise-story .enterprise-system { max-width: 96%; }
+}
+
 /* English feature labels wrap within their own column. */
 html[lang="en"] .enterprise-features>div{min-width:0;white-space:normal;font-size:clamp(11px,1.05vw,16px);line-height:1.4}
 html[lang="en"] .enterprise-features>div>span{display:block;max-width:100%;min-block-size:2.8em;overflow-wrap:anywhere;text-wrap:balance}
