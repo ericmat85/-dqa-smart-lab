@@ -1,7 +1,7 @@
+import AdminWorkflowTimeline from './AdminWorkflowTimeline.jsx';
 import './AdminEngineEntries.css';
 import AdminSummaryGlyph from './AdminSummaryGlyph.jsx';
 import {ADMIN_ENGINE_GLYPHS} from './adminSummaryGlyphs.mjs';
-import {AdminSummaryGroup,AdminSummaryItem} from './AdminSummaryGroup.jsx';
 import {ActionTable} from './tableActionIcons.jsx';
 import {originalBusinessEnabled} from './originalBusiness.mjs';
 import WorkspaceProfileSettings from './WorkspaceProfileSettings.jsx';
@@ -61,7 +61,7 @@ export default function AdminCenterModule({module:requestedModule,engine,account
  {module==='organization'&&<WorkspaceProfileSettings key={`${account?.id}-${module}`} module={module} account={account}/>}
  {module==='notifications'&&<BusinessNotificationDelivery/>}
  {module!=='backup'&&OPERATION_MODULES.includes(module)&&<AdminOperations key={module} {...{module,account,snapshot,metrics,now,data}} onRefresh={()=>{refresh();setNotice('');}} onNavigate={onNavigate} onOpen={onOpen}/>}
- {module==='workflow'&&<><section className="admin-surface" aria-label="日期與排程規則"><h3>日期與排程規則</h3><p>以 Asia / Taipei（台灣時間）顯示日期、排程時間與匯出摘要；依已儲存日程及接收紀錄推進狀態。本週統計採週一至週日。</p><p>連續型試驗與操作型試驗的工作日限制，仍依試驗目錄及原有排程檢查執行。</p></section><p className="admin-note">唯讀規則說明；沒有修改狀態機的控制。待確認在既有電子委託資料可仍顯示待排程，以實驗室接收紀錄區分；接收後等待排程開始，再進入試驗中。</p><AdminSummaryGroup as="ol" className="admin-flow-strip">{WORKFLOW_RULES.map(r=><AdminSummaryItem as="li" key={r.id} decorativeIcon={false} icon={<b>{r.id}</b>}><span>{r.stage}</span><small>{snapshot.sources.some(s=>s.error)?'來源待確認':`${snapshot.requests.filter(row=>row.status===r.stage).length} 件`}</small></AdminSummaryItem>)}</AdminSummaryGroup><Table label="工作流程規則" columns={[["stage","流程階段"],["role","負責角色"],["actions","允許操作"],["next","下一階段"],["returned","退回目的地"],["conditions","必要文件與簽核"]]} rows={WORKFLOW_RULES}/></>}
+ {module==='workflow'&&<><section className="admin-surface" aria-label="日期與排程規則"><h3>日期與排程規則</h3><p>以 Asia / Taipei（台灣時間）顯示日期、排程時間與匯出摘要；依已儲存日程及接收紀錄推進狀態。本週統計採週一至週日。</p><p>連續型試驗與操作型試驗的工作日限制，仍依試驗目錄及原有排程檢查執行。</p></section><p className="admin-note">唯讀規則說明；沒有修改狀態機的控制。待確認在既有電子委託資料可仍顯示待排程，以實驗室接收紀錄區分；接收後等待排程開始，再進入試驗中。</p><AdminWorkflowTimeline items={WORKFLOW_RULES.map(r=>({id:r.id,stage:r.stage,count:snapshot.sources.some(s=>s.error)?'來源待確認':`${snapshot.requests.filter(row=>row.status===r.stage).length} 件`}))}/><Table label="工作流程規則" columns={[["stage","流程階段"],["role","負責角色"],["actions","允許操作"],["next","下一階段"],["returned","退回目的地"],["conditions","必要文件與簽核"]]} rows={WORKFLOW_RULES}/></>}
  {module==='parameters'&&<><div id="equipment-activity-settings" className="admin-activity-settings">{originalBusinessEnabled()?<EquipmentActivityPreferences account={account}/>:<ReportPreferences kind="activity"/>}</div><TrialCatalogManagement account={account} equipment={snapshot.equipment} schedules={snapshot.schedules} equipmentAction={go('equipment','設備管理')}/></>}
  {module==='interface'&&<InterfaceSettings canManage={editable}/>}
 

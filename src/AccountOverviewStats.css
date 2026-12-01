@@ -1,6 +1,6 @@
 html body #root .lms-enterprise .panel.account-management .account-summary.account-overview-stats{width:calc(100% - 32px)!important;max-width:none;margin:0 16px 16px!important}
-html body #root .lms-enterprise .panel.account-management .account-summary.account-overview-stats .account-metric-icon{color:var(--enterprise-primary,#0866e8)}
-html body #root .lms-enterprise .panel.account-management .account-summary.account-overview-stats .account-metric-enabled .account-metric-icon{color:#087f6c}
-html body #root .lms-enterprise .panel.account-management .account-summary.account-overview-stats .account-metric-disabled .account-metric-icon{color:var(--enterprise-danger,#df304d)}
+html body #root .lms-enterprise .panel.account-management .account-summary.account-overview-stats .account-metric-icon{color:var(--admin-icon-blue,var(--enterprise-primary,#0866e8))}
+html body #root .lms-enterprise .panel.account-management .account-summary.account-overview-stats .account-metric-enabled .account-metric-icon{color:var(--admin-icon-teal,#087f6c)}
+html body #root .lms-enterprise .panel.account-management .account-summary.account-overview-stats .account-metric-disabled .account-metric-icon{color:var(--admin-icon-rose,var(--enterprise-danger,#df304d))}
 html body #root .lms-enterprise .panel.account-management .account-summary.account-overview-stats .account-metric-label{grid-column:2;grid-row:1;font-size:13px;line-height:1.5;margin:0;font-weight:600;color:var(--enterprise-secondary,#64748b)}
 html body #root .lms-enterprise .panel.account-management .account-summary.account-overview-stats strong{grid-column:2;grid-row:2;font-size:28px;line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums;margin:0}

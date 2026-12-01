@@ -1,0 +1,10 @@
+/* Semantic icon colors, scoped to administration summary surfaces and workflow nodes. */
+html body #root .lms-enterprise{--admin-icon-blue:#1d65d6;--admin-icon-violet:#7651bd;--admin-icon-teal:#00836d;--admin-icon-amber:#a96612;--admin-icon-rose:#cf3f59;--admin-icon-cyan:#087e9c;--admin-icon-indigo:#4c57c7;}
+html body #root .lms-enterprise.theme-dark{--admin-icon-blue:#8bbdff;--admin-icon-violet:#c2a6ff;--admin-icon-teal:#66dec2;--admin-icon-amber:#ffc66d;--admin-icon-rose:#ff9bac;--admin-icon-cyan:#6bd7f2;--admin-icon-indigo:#a5b4ff;}
+html body #root .lms-enterprise :is(.admin-summary-icon:has(>svg[data-admin-tone="blue"]),.admin-workflow-node:has(>svg[data-admin-tone="blue"]),.admin-engine-title>svg[data-admin-tone="blue"]) {color:var(--admin-icon-blue)}
+html body #root .lms-enterprise :is(.admin-summary-icon:has(>svg[data-admin-tone="violet"]),.admin-workflow-node:has(>svg[data-admin-tone="violet"]),.admin-engine-title>svg[data-admin-tone="violet"]) {color:var(--admin-icon-violet)}
+html body #root .lms-enterprise :is(.admin-summary-icon:has(>svg[data-admin-tone="teal"]),.admin-workflow-node:has(>svg[data-admin-tone="teal"]),.admin-engine-title>svg[data-admin-tone="teal"]) {color:var(--admin-icon-teal)}
+html body #root .lms-enterprise :is(.admin-summary-icon:has(>svg[data-admin-tone="amber"]),.admin-workflow-node:has(>svg[data-admin-tone="amber"]),.admin-engine-title>svg[data-admin-tone="amber"]) {color:var(--admin-icon-amber)}
+html body #root .lms-enterprise :is(.admin-summary-icon:has(>svg[data-admin-tone="rose"]),.admin-workflow-node:has(>svg[data-admin-tone="rose"]),.admin-engine-title>svg[data-admin-tone="rose"]) {color:var(--admin-icon-rose)}
+html body #root .lms-enterprise :is(.admin-summary-icon:has(>svg[data-admin-tone="cyan"]),.admin-workflow-node:has(>svg[data-admin-tone="cyan"]),.admin-engine-title>svg[data-admin-tone="cyan"]) {color:var(--admin-icon-cyan)}
+html body #root .lms-enterprise :is(.admin-summary-icon:has(>svg[data-admin-tone="indigo"]),.admin-workflow-node:has(>svg[data-admin-tone="indigo"]),.admin-engine-title>svg[data-admin-tone="indigo"]) {color:var(--admin-icon-indigo)}

@@ -1,5 +1,10 @@
+import {ADMIN_GLYPH_TONES} from './adminSummaryGlyphs.mjs';
+import './AdminSummaryGlyph.css';
 // Administration-only outline glyphs. Summary labels choose explicit, stable meanings.
 const paths={
+ inbox:'M4 5h16l2 11v5H2v-5z M2 16h6l2 3h4l2-3h6 M12 7v7 M9 11l3 3 3-3',
+ flask:'M8 3h8 M9 3v7L4 19a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-5-9V3 M7 16h10 M10 19h.01 M14 18h.01',
+ eye:'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12 M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
  records:'M6 3h9l4 4v14H6z M15 3v5h4 M9 11h7 M9 15h4 M9 18h3',
  certificate:'M6 3h12v12H6z M9 6h6 M9 9h6 M9 15v6l3-2 3 2v-6 M10 12h4',
  verified:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M8 12l3 3 5-6',
@@ -42,6 +47,6 @@ const paths={
  activity:'M3 12h4l3-8 4 16 3-8h4',
  'file-chart':'M5 3h10l4 4v14H5z M15 3v5h4 M8 17v-3 M12 17v-6 M16 17v-4',
 };
-export default function AdminSummaryGlyph({name='records'}){
- return <svg data-admin-glyph={name} viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={paths[name]||paths.records}/></svg>;
+export default function AdminSummaryGlyph({name='records',tone=ADMIN_GLYPH_TONES[name]||'blue'}){
+ return <svg data-admin-glyph={name} data-admin-tone={tone} viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d={paths[name]||paths.records}/></svg>;
 }

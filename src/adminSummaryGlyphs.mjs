@@ -10,3 +10,13 @@ export const ADMIN_STAT_GLYPHS={
 export const SECURITY_SUMMARY_GLYPHS={'Session 與 Cookie':'lock','AI 與費用':'chip','資料隔離':'shield','MFA 與安全中心':'fingerprint'};
 export const DELIVERY_STATE_GLYPHS={QUEUED:'clock',SENT:'send-check',FAILED:'mail-x',UNKNOWN:'help'};
 export const ADMIN_ENGINE_GLYPHS={E1:'shield-check',E2:'calendar',E3:'file-chart',E4:'messages'};
+
+export const ADMIN_GLYPH_TONES={
+ records:'blue',certificate:'violet',verified:'teal','calendar-clock':'amber','user-minus':'rose',
+ database:'blue','database-alert':'rose',storage:'violet',server:'teal','clock-lock':'blue',key:'amber',
+ clipboard:'violet','lab-history':'cyan',target:'indigo',hourglass:'amber',progress:'cyan','folder-check':'teal',
+ users:'blue',hierarchy:'violet','map-pin':'cyan',files:'amber','file-check':'teal',lock:'blue',chip:'violet',
+ shield:'teal',fingerprint:'amber',clock:'amber','send-check':'teal','mail-x':'rose',help:'violet',messages:'cyan',
+ cancelled:'rose',tokens:'violet',coins:'amber',calendar:'blue',route:'cyan','file-plus':'blue',
+ 'shield-check':'teal',download:'cyan',activity:'indigo','file-chart':'violet',inbox:'cyan',flask:'indigo',eye:'cyan',
+};

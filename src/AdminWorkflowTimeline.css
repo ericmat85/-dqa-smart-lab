@@ -1,0 +1,30 @@
+/* Only the administration workflow diagram; the request workflow remains independent. */
+html body #root .lms-enterprise .admin-module .admin-workflow-timeline{
+ display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:0;isolation:isolate;box-sizing:border-box;
+ padding:24px 12px;list-style:none;background:var(--enterprise-bg,#e8edf3);border:1px solid var(--enterprise-border,#dce4f1);border-radius:8px;
+}
+html body #root .lms-enterprise .admin-module .admin-workflow-timeline>li{
+ position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;
+ margin:0;padding:0 6px;border:0;border-radius:0;box-shadow:none;background:transparent;font-size:12px;text-align:center;
+}
+html body #root .lms-enterprise .admin-module .admin-workflow-timeline>li::after{
+ content:'';display:block;position:absolute;z-index:-1;pointer-events:none;top:20px;left:calc(50% + 20px);width:calc(100% - 40px);height:1px;
+ background:color-mix(in srgb,var(--enterprise-primary,#0866e8) 24%,var(--enterprise-border,#dce4f1));
+}
+html body #root .lms-enterprise .admin-module .admin-workflow-timeline>li:last-child::after{content:none;display:none}
+html body #root .lms-enterprise .admin-module .admin-workflow-node{
+ display:grid;place-items:center;flex:none;box-sizing:border-box;width:40px;height:40px;border-radius:50%;color:var(--enterprise-primary,#0866e8);
+ border:1px solid color-mix(in srgb,currentColor 30%,transparent);background:color-mix(in srgb,currentColor 10%,var(--enterprise-card,#fff));
+}
+html body #root .lms-enterprise .admin-module .admin-workflow-node>svg{display:block;width:20px;height:20px}
+html body #root .lms-enterprise .admin-module .admin-workflow-caption{display:flex;flex-direction:column;gap:4px;min-width:0;max-width:100%}
+html body #root .lms-enterprise .admin-module .admin-workflow-label{display:block;min-height:36px;font-size:calc(12px * var(--ui-font-scale,1));line-height:1.5;color:var(--enterprise-text,#17253b);overflow-wrap:anywhere}
+html body #root .lms-enterprise .admin-module .admin-workflow-order{margin-right:5px;color:var(--enterprise-muted,var(--muted));font-size:11px;font-variant-numeric:tabular-nums}
+html body #root .lms-enterprise .admin-module .admin-workflow-count{font-size:calc(11px * var(--ui-font-scale,1));line-height:1.5;color:var(--enterprise-muted,var(--muted));font-variant-numeric:tabular-nums}
+@media(max-width:1000px){
+ html body #root .lms-enterprise .admin-module .admin-workflow-timeline{grid-template-columns:minmax(0,1fr);padding:8px 20px}
+ html body #root .lms-enterprise .admin-module .admin-workflow-timeline>li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:start;min-height:64px;box-sizing:border-box;padding:12px 0;text-align:left}
+ html body #root .lms-enterprise .admin-module .admin-workflow-timeline>li::after{top:52px;left:20px;width:1px;height:calc(100% - 40px)}
+ html body #root .lms-enterprise .admin-module .admin-workflow-caption{min-height:40px;justify-content:center}
+ html body #root .lms-enterprise .admin-module .admin-workflow-label{min-height:0;font-size:calc(13px * var(--ui-font-scale,1))}
+}
