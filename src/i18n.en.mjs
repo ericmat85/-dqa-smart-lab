@@ -1541,6 +1541,7 @@ export const ENGLISH_UI_ADDITIONS=Object.freeze({
  "共用工作區": "Shared workspace",
  "共用工作區不接受瀏覽器覆寫報告。": "Shared workspaces do not accept browser-overridden reports.",
  "共用目錄與設定": "Shared directory and settings",
+ "實驗室名稱、聯絡方式與主管資訊": "Laboratory name, contact details and managers",
  "共用抬頭與聯絡資料": "Shared header and contact details",
  "共用排程草稿：已簽核數量不變，樣品空間 U 由一階主管在此填寫。儲存會核對目前正式占用，但不保留設備；正式排程啟用前仍須重新檢查。": "Shared schedule draft: The number of approved units remains unchanged. The first-level supervisor enters the sample space U here. Saving checks current official occupancy but does not reserve equipment; a recheck is required before the official schedule is activated.",
  "共用排程草稿：先確認設備、人員與日期，再返回一階核對編定樣品編號及簽署委託單。": "Shared schedule draft: First confirm the equipment, personnel, and dates, then return to the first-level review to assign sample numbers and sign the test request.",
