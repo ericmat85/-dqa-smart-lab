@@ -8,8 +8,10 @@ export const TRIAL_TYPES=Object.freeze([
  {id:'OUTSOURCED',label:'委外試驗',description:'委託第三方進行，建立委託單時請選擇委外並填寫受託單位與預約條件。'},
  {id:'OTHER',label:'其他',description:'尚未歸類的試驗，請完整說明試驗手法、工時及資源需求。'},
 ]);
-export function inferredTrialType(profile){if(profile==='COMPOUND_ENVIRONMENT')return 'COMPOUND_CONTINUOUS';if(['VIBRATION_DURABILITY','WATER_INGRESS','ESD','TENSILE','INSPECTION','MECHANICAL_SHOCK','DROP','INSERTION','VOLTAGE','EMC'].includes(profile))return 'OPERATION';if(['HIGH_HUMIDITY','THERMAL_SHOCK','HUMIDITY_CYCLE','THERMAL_CYCLE','LOW_TEMPERATURE','HIGH_TEMPERATURE','SALT_SPRAY','WEATHERING','DUST'].includes(profile))return 'PLACEMENT';return 'OTHER';}
+export function inferredTrialType(profile){if(profile==='COMPOUND_ENVIRONMENT')return 'COMPOUND_CONTINUOUS';if(['VIBRATION_DURABILITY','WATER_INGRESS','ESD','TENSILE','INSPECTION','MECHANICAL_SHOCK','DROP','GENERAL_PERFORMANCE','INSERTION','VOLTAGE','EMC'].includes(profile))return 'OPERATION';if(['HIGH_HUMIDITY','THERMAL_SHOCK','HUMIDITY_CYCLE','THERMAL_CYCLE','LOW_TEMPERATURE','HIGH_TEMPERATURE','SALT_SPRAY','WEATHERING','DUST'].includes(profile))return 'PLACEMENT';return 'OTHER';}
 export function trialType(row){return row.trialType||row.test_type||inferredTrialType(row.profileId||row.profile_code);}
 export const trialTypeLabel=row=>TRIAL_TYPES.find(t=>t.id===trialType(row))?.label||'其他';
 
 export const isCompoundTrialType=value=>['COMPOUND_CONTINUOUS','COMPOUND_DISCONTINUOUS'].includes(value);
+
+export const isManualTrialProfile=profile=>profile==='DROP'||profile==='GENERAL_PERFORMANCE';

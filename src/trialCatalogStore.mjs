@@ -18,7 +18,7 @@ function validate(row){
  if(!row||typeof row!=='object'||Object.keys(row).some(k=>!fields.includes(k))||!/^TRIAL-(?:\d{3}|[a-f0-9]{32})$/.test(row.id)||!text(row.name,80)||row.name==='其他'||/[、,，;]/.test(row.name)||!Array.isArray(row.aliases)||row.aliases.length>20||row.aliases.some(x=>!text(x,80))||!text(row.specification,6000)||!text(row.acceptance,2000)||!text(row.equipment,300)||!text(row.version,80)||(!originalBusinessEnabled()&&row.synthetic!==true)||typeof row.builtin!=='boolean')error('TRIAL_CATALOG_INVALID','試驗目錄欄位不完整或格式無效。');
  if(row.profileId==='COMPOUND_ENVIRONMENT'){if(!originalBusinessEnabled()||row.builtin||row.durationHours!==0)error('TRIAL_CATALOG_INVALID','複合試驗須由專案階段提供工時。');return Object.fromEntries(fields.map(k=>[k,Array.isArray(row[k])?[...row[k]]:row[k]]));}
  const profile=data.profiles.find(p=>p.id===row.profileId);
- if((!profile&&row.profileId!=='UNVERIFIED')||!Number.isFinite(row.durationHours)||row.durationHours<=0||row.durationHours>24000||profile?.fixed_duration&&row.durationHours!==profile.hours)error('TRIAL_CATALOG_INVALID','試驗類型或工時無效；固定試驗工時不得變更。');
+ if((!profile&&!['UNVERIFIED','GENERAL_PERFORMANCE'].includes(row.profileId))||!Number.isFinite(row.durationHours)||row.durationHours<=0||row.durationHours>24000||profile?.fixed_duration&&row.durationHours!==profile.hours)error('TRIAL_CATALOG_INVALID','試驗類型或工時無效；固定試驗工時不得變更。');
  const hours=explicitHours({specification:row.specification});if(!row.definitionDetails)sourceConditions({specification:row.specification});if(hours===null||hours!==row.durationHours)error('TRIAL_CATALOG_INVALID','規範時長與試驗工時須一致。');
  return Object.fromEntries(fields.map(k=>[k,Array.isArray(row[k])?[...row[k]]:row[k]]));
 }

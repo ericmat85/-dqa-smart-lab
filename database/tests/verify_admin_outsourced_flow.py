@@ -58,6 +58,21 @@ class Tests(unittest.TestCase):
    PERFORM dqa_business.prepare_schedule_draft('{T}','{w['op'](11)}',c);
    PERFORM dqa_business.execute_schedule_draft('{T}','{w['op'](11)}',c);
   END $test$;"""
+ def test_general_performance_reserves_only_operator(self):
+  trial='a3000000-0000-0000-0000-000000000001'
+  setup=f"""RESET ROLE;UPDATE dqa_business.trial_definitions SET profile_code='GENERAL_PERFORMANCE',name='一般性能試驗' WHERE id='{trial}';
+    UPDATE dqa_business.requests SET form_details=form_details||jsonb_build_object('priority','一般','testItems',jsonb_build_array('一般性能試驗')),specification='試驗總工時：72 小時' WHERE id='{REQ}';"""
+  signed=setup+request('SUBMIT',1)+request('MANAGER_APPROVE',2)
+  check=f"""RESET ROLE;SELECT s.plan->>'equipment_mode',s.plan->>'profile_id',(s.plan->>'hours_per_batch')::int,
+    s.executor_member_id='{OWN}',NOT EXISTS(SELECT FROM dqa_business.schedule_equipment e WHERE e.schedule_id=s.id)
+    FROM dqa_business.schedules s WHERE s.request_id='{REQ}' AND s.status='PENDING_APPROVAL';"""
+  for kind in ['REAL','VIRTUAL']:
+   for route,command in [('manual',self.manual_plan().replace('execute_schedule_draft(', 'confirm_schedule(')),
+                         ('batch',batch().replace('execute_schedule_batch(', 'confirm_schedule_batch('))]:
+    with self.subTest(kind=kind,route=route):
+     self.ok(signed+command+check,'NONE|GENERAL_PERFORMANCE|72|t|t',kind=kind)
+  self.deny(signed+self.manual_plan(external=False),'PLANNING_EQUIPMENT_REQUIRED')
+  self.deny(signed.replace('試驗總工時：72 小時','依核准規範')+self.manual_plan(),'PLANNING_DURATION_REQUIRED')
  def test_catalog_outsourced_emc_revision_change_batch_and_manual(self):
   check=f"RESET ROLE;SELECT plan->>'equipment_mode'='OUTSOURCED' AND plan->'allocations'='[]'::jsonb AND (plan->>'hours_per_batch')::numeric=2 AND (plan->>'end_date')::date-(plan->>'start_date')::date=29 AND (plan->>'calendar_days')::int=30 AND (plan->>'reserve_until')::timestamptz=(plan->>'ends_at')::timestamptz FROM dqa_business.schedule_drafts WHERE request_id='{REQ}';"
   for route in [batch(),self.manual_plan()]:

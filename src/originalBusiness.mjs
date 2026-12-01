@@ -1,3 +1,4 @@
+import {isManualTrialProfile} from './trialTypes.mjs';
 import {configureBusinessTexts} from './businessText.mjs';
 import {configureParameterCatalog,emitParameterCatalog} from './specificationParameters.mjs';
 import {compoundProtocol} from './compoundSchedule.mjs';
@@ -52,7 +53,7 @@ function requestRow(r){
  const details=r.form_details||{},owner=(raw.members||[]).find(m=>m.id===r.owner_member_id),dept=(raw.departments||[]).find(d=>d.id===owner?.department_id),trial=(raw.trials||[]).find(t=>t.id===r.trial_id),full=signatureDetails.get(r.id);
  const trialSnapshot=r.trial_snapshot??(full?.revision===r.revision?full?.trial_snapshot:null);
  const recordedPlan=(raw.schedules||[]).find(s=>s.request_id===r.id&&!['CANCELLED','DRAFT'].includes(s.status))?.plan;
- const equipmentMode=recordedPlan?(recordedPlan.equipment_mode||(recordedPlan.outsourced?'OUTSOURCED':'REQUIRED')):details.priority==='委外'||trial?.test_type==='OUTSOURCED'||trial?.profile_code==='EMC'?'OUTSOURCED':trial?.profile_code==='DROP'?'NONE':'REQUIRED';
+ const equipmentMode=recordedPlan?(recordedPlan.equipment_mode||(recordedPlan.outsourced?'OUTSOURCED':'REQUIRED')):details.priority==='委外'||trial?.test_type==='OUTSOURCED'||trial?.profile_code==='EMC'?'OUTSOURCED':isManualTrialProfile(trial?.profile_code)?'NONE':'REQUIRED';
  const versions=(raw.workflow_versions||[]).filter(v=>v.request_id===r.id).sort((a,b)=>b.version-a.version),document=versions.find(v=>v.id===r.request_document_version_id);
  const records=(raw.workflow_events||[]).filter(e=>e.request_id===r.id&&e.request_document_version_id).sort((a,b)=>a.created_at.localeCompare(b.created_at)).map(e=>{const image=(raw.workflow_signatures||[]).find(v=>v.approval_event_id===e.id),doc=versions.find(v=>v.id===e.request_document_version_id);return {id:e.id,stage:({REQUESTER:'委託送出',REQUEST_MANAGER:'直屬主管簽核',LMS_1:1,LMS_2:2,LAB_PREPARE:'試驗前準備填寫',LAB_RECEIVE:'執行者接收確認',LAB_COMPLETE:'試驗完成確認'})[e.stage]||e.stage,actor:e.actor_label||(raw.members||[]).find(m=>m.id===e.actor_member_id)?.display_name||'',actorId:e.actor_member_id,decision:({SUBMIT:'送出',APPROVE:'核准',RETURN:'退回'})[e.decision]||e.decision,comment:e.comment||'',at:e.created_at,signatureId:image?.id,signatureSha256:image?.signature_sha256,documentVersion:doc?.version,documentSha256:doc?.document_sha256,documentVersionId:doc?.id};});
  const currentRecords=records.filter(e=>e.documentVersionId===r.request_document_version_id),submission=currentRecords.find(e=>e.stage==='委託送出'),manager=currentRecords.find(e=>e.stage==='直屬主管簽核');

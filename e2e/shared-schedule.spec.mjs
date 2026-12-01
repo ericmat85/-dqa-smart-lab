@@ -9,7 +9,7 @@ async function install(page,s,{admin=true}={}){
  await page.route('**/api/**',async route=>{const q=route.request(),p=new URL(q.url()).pathname,b=q.postDataJSON(),send=(v,status=200)=>route.fulfill({status,json:{...v,trace_id:'I-SYNTHETIC'}}),bad=(code,status=403)=>send({error:{code}},status);
  if(!p.startsWith('/api/business'))return bad('LIVE_PROVIDER_DISABLED');const path=p.slice('/api/business'.length);
  if(path==='/me')return send({user:{id:id(1),email:'synthetic@example.invalid'},member:{id:id(1),display_name:'合成管理者',role_name:admin?'系統管理員':'檢視者',is_admin:admin,permissions:admin?[]:['requests.read_all','equipment.read','catalog.read','schedules.read_all'],systems:['lms','lab','request'],pages:['dashboard','requests','schedule','equipment','maintenance','reports','settings','archive']}});
- if(path==='/snapshot')return send({data:{requests:[s.request],trials:defaultTrialCatalog().map((t,i)=>({...s.trial,id:t.profileId===s.trial.profile_code?s.trial.id:id(100+i),legacy_id:t.id,name:t.name,aliases:t.aliases,profile_code:t.profileId,specification:t.specification,acceptance:t.acceptance,equipment_reference:t.equipment,specification_version:t.version,duration_hours:t.durationHours})),members:[{id:id(1),display_name:'合成管理者',enabled:true},{id:id(2),display_name:'合成執行人',enabled:true}],roles:[],sites:[],departments:[],equipment:[{id:id(12),legacy_id:'EQ-SYNTHETIC',name:s.equipmentName||'恆溫恆濕機 合成',category:s.category||'溫濕度',space_units:s.capacity??6,daily_hours:24,operational_status:s.equipmentStatus||'IDLE',revision:2,specification:'-40~150°C；10~98%RH'}],materials:[],schedules:s.schedules||[],allocations:s.allocations||[],borrows:[],operations:[],reports:[],quality:[],qualifications:[],resource_events:[],workflow_versions:[{id:id(20),request_id:id(11),version:1,document_sha256:'a'.repeat(64)}],workflow_events:[],workflow_signatures:[],schedule_drafts:s.drafts,schedule_executors:[{id:id(2),display_name:'合成執行人',revision:3}],formal_booking_enabled:false,human_workflow_enabled:s.human===true}});
+ if(path==='/snapshot')return send({data:{requests:[s.request],trials:s.trials||defaultTrialCatalog().map((t,i)=>({...s.trial,id:t.profileId===s.trial.profile_code?s.trial.id:id(100+i),legacy_id:t.id,name:t.name,aliases:t.aliases,profile_code:t.profileId,specification:t.specification,acceptance:t.acceptance,equipment_reference:t.equipment,specification_version:t.version,duration_hours:t.durationHours})),members:[{id:id(1),display_name:'合成管理者',enabled:true},{id:id(2),display_name:'合成執行人',enabled:true}],roles:[],sites:[],departments:[],equipment:[{id:id(12),legacy_id:'EQ-SYNTHETIC',name:s.equipmentName||'恆溫恆濕機 合成',category:s.category||'溫濕度',space_units:s.capacity??6,daily_hours:24,operational_status:s.equipmentStatus||'IDLE',revision:2,specification:'-40~150°C；10~98%RH'}],materials:[],schedules:s.schedules||[],allocations:s.allocations||[],borrows:[],operations:[],reports:[],quality:[],qualifications:[],resource_events:[],workflow_versions:[{id:id(20),request_id:id(11),version:1,document_sha256:'a'.repeat(64)}],workflow_events:[],workflow_signatures:[],schedule_drafts:s.drafts,schedule_executors:[{id:id(2),display_name:'合成執行人',revision:3}],formal_booking_enabled:false,human_workflow_enabled:s.human===true}});
  if(path==='/planning/calendar'){
   (s.calendars??=[]).push(b);
   if(s.calendarError)return bad('PLANNING_ACCESS_DENIED',403);
@@ -131,4 +131,22 @@ test('resource calendar follows equipment, person, project and occupied dates',a
  await expect(calendar.getByRole('alert')).toBeVisible();
  await expect(calendar.getByText('當日沒有已登記的占用。')).toHaveCount(0);
  expect(s.writes).toHaveLength(0);
+});
+
+test('general performance can confirm a manual schedule with only an operator and date',async({page})=>{
+ const s=state();
+ s.trials=[{...s.trial,name:'一般性能試驗',legacy_id:'TRIAL-999',profile_code:'GENERAL_PERFORMANCE',duration_hours:72,specification:'試驗總工時：72 小時。',test_type:'OPERATION',equipment_reference:'人工操作，不需要設備'}];
+ s.request.form_details.testItems=['一般性能試驗'];
+ s.request.specification=s.trials[0].specification;
+ await install(page,s);
+ const d=await editor(page);
+ await expect(d.getByLabel('設備選擇')).toBeDisabled();
+ await expect(d).toContainText('記錄各項性能檢查結果');
+ await d.getByLabel(/^執行人/).selectOption(id(2));
+ await d.getByLabel(/^開始日期/).fill(START);
+ await expect(d.getByLabel(/^預計完成日期/)).toHaveValue(END);
+ await d.getByRole('button',{name:'確認排程',exact:true}).click();
+ await expect.poll(()=>s.writes.length).toBe(1);
+ expect(s.writes[0].command.data).toMatchObject({executor_id:id(2),equipment_ids:[],equipment_revisions:{}});
+ expect(s.errors).toEqual([]);
 });

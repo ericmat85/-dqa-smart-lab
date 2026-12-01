@@ -1,6 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {trialResourceMode,resourceFreeTrial,trialResourceLabel} from '../src/trialResourcePolicy.mjs';
-import {scheduleDraftCommand} from '../src/sharedScheduleDrafts.mjs';
+import {isManualTrialProfile,inferredTrialType} from '../src/trialTypes.mjs';
+import {prepareSharedDraftForm,scheduleDraftCommand} from '../src/sharedScheduleDrafts.mjs';
 import {batchDateDefaults,buildBatchCommand} from '../src/batchScheduling.mjs';
 import {equipmentMatches} from '../src/scheduleEquipment.mjs';
 import {capabilityCompatibility} from '../src/equipmentCapabilities.mjs';
@@ -29,4 +30,15 @@ test('an explicit total duration keeps detailed dwell and cycle times without ch
  assert.equal(explicitHours({specification:'項目名稱：\nTotal test duration: 20 hours\n1200 cycles, dwell 30 seconds.'}),20);
  assert.throws(()=>explicitHours({specification:'試驗總工時：48 小時。\n試驗總工時：24 小時。'}));
  assert.throws(()=>explicitHours({specification:'試驗時間48小時；停留30分鐘'}));
+});
+
+test('general performance uses signed hours and clears equipment for manual and batch scheduling',()=>{
+ const row={...editing,id:'general',requestId:'REQ',preapprovalWorkflow:true,title:'一般性能試驗',equipmentMode:'NONE',specification:'試驗總工時：72 小時'};
+ assert.equal(isManualTrialProfile('GENERAL_PERFORMANCE'),true);
+ assert.equal(isManualTrialProfile('UNVERIFIED'),false);
+ assert.equal(inferredTrialType('GENERAL_PERFORMANCE'),'OPERATION');
+ const form=prepareSharedDraftForm({editing:row,form:{equipmentId:'EQ-001',time:'2027-01-04',end:'2027-01-06',ownerId:operator.id},equipment:[]});
+ assert.equal(form.durationHours,72);
+ assert.deepEqual(scheduleDraftCommand(row,form,{equipment:[],executors:[operator]}).data.equipment_ids,[]);
+ assert.equal(buildBatchCommand(id(9),[row],{},batchDateDefaults()).selection[0].equipment_count,0);
 });
