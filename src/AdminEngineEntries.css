@@ -1,4 +1,4 @@
 /* Only the E1–E4 entry cards; engine settings and monitoring summaries keep their existing surfaces. */
 html body #root .lms-enterprise .admin-module .admin-engine-entry-grid>article{background:var(--enterprise-card,var(--surface,#fff))}
-html body #root .lms-enterprise .admin-module .admin-engine-entry-grid>article>.template-btn{align-self:stretch;justify-content:center;margin-top:auto}
+html body #root .lms-enterprise .admin-module .admin-engine-entry-grid>article>.template-btn{align-self:flex-start;inline-size:fit-content;min-inline-size:4rem;max-inline-size:100%;justify-content:center;margin-top:auto}
 html body #root .lms-enterprise .admin-module .admin-engine-entry-grid>article:focus-within{outline:2px solid var(--enterprise-primary,#0866e8);outline-offset:2px}
