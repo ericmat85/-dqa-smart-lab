@@ -3909,6 +3909,8 @@ export const ENGLISH_UI_ADDITIONS=Object.freeze({
  "搜尋設備、通訊協定或端口…": "Search equipment, communication protocol, or port…",
  "搜尋最晚完成日早於搜尋開始日；請確認搜尋範圍，原委託交期不會因此變更。": "The latest completion date searched is earlier than the search start date; check the search range. The original request due date will not change as a result.",
  "搜尋期間不足以容納目前試驗天數。": "The search period is too short to accommodate the current test duration.",
+ "委外預估期間為 30 個日曆天，含開始日。若試驗需時更長，依實際工期排程。": "Allow 30 calendar days for outsourced testing, including the start date. Longer tests keep their full duration.",
+ "日曆天": "calendar days",
  "搜尋期間內找不到同時符合設備、人員與日曆規則的時段。": "No time slots within the search period meet the equipment, personnel, and calendar rules.",
  "搜尋開始日必須是明日或之後的有效日期。": "The search start date must be a valid date on or after tomorrow.",
  "搜尋試驗名稱、版本或規範文字…": "Search test names, versions, or standard text…",
