@@ -43,10 +43,14 @@ export async function buildDemoReport({source,core,mapped,loadGeneral=()=>readFi
 export async function handleDemoReports({req,parsed,session,identity,rpc,bodyOf,fields,ApiError,reply,valid}){
  if(parsed.searchParams.size)throw new ApiError(422,'QUERY_INVALID');if(req.method!=='POST')throw new ApiError(405,'METHOD_DENIED');const b=await bodyOf(req,2048);fields(b,['request_id','request_revision','schedule_revision']);if(!UUID.test(b.request_id||'')||!Number.isSafeInteger(b.request_revision)||b.request_revision<1||!Number.isSafeInteger(b.schedule_revision)||b.schedule_revision<1)throw new ApiError(422,'DEMO_REPORT_FIELDS_INVALID');
  const call=(name,args={})=>rpc(name,{p_tenant:session.tenant,...args},session.access),context=await rpc('connection_context',{},session.access),member=context.memberships?.find(m=>m.tenant_id===session.tenant);if(context.user_id!==identity.id)throw new ApiError(401,'SESSION_REVOKED');
+ const readCore=()=>call('original_ui_snapshot').catch(error=>{
+  if(error.code!=='SNAPSHOT_PAGINATION_REQUIRED')throw error;
+  return call('paged_original_ui_snapshot');
+ });
  try{
-  const [core,human]=await Promise.all([call('original_ui_snapshot'),call('human_workflow_snapshot')]),source=demoReportSource(core,human,member,b.request_id);
+  const [core,human]=await Promise.all([readCore(),call('human_workflow_snapshot')]),source=demoReportSource(core,human,member,b.request_id);
   if(source.q.revision!==b.request_revision||source.s.revision!==b.schedule_revision)throw Error('REVISION_CONFLICT');
   const mapped=await call('document_mapping_report_context',{p_request:b.request_id}),data=await buildDemoReport({source,core,mapped});
-  const [next,nextHuman,nextContext]=await Promise.all([call('original_ui_snapshot'),call('human_workflow_snapshot'),rpc('connection_context',{},session.access)]);if(demoReportSource(next,nextHuman,nextContext.memberships?.find(m=>m.tenant_id===session.tenant),b.request_id).stamp!==source.stamp)throw Error('REVISION_CONFLICT');await valid(session);return reply(200,{data});
+  const [next,nextHuman,nextContext]=await Promise.all([readCore(),call('human_workflow_snapshot'),rpc('connection_context',{},session.access)]);if(demoReportSource(next,nextHuman,nextContext.memberships?.find(m=>m.tenant_id===session.tenant),b.request_id).stamp!==source.stamp)throw Error('REVISION_CONFLICT');await valid(session);return reply(200,{data});
  }catch(e){if(e instanceof ApiError)throw e;const code=['DEMO_REPORT_ACCESS_DENIED','VIRTUAL_TRIAL_REQUIRED','DEMO_REPORT_NOT_READY','DEMO_REPORT_TOO_LARGE','REVISION_CONFLICT','DOCUMENT_TEMPLATE_INVALID','DEMO_REPORT_CHECK_FAILED','HUMAN_REPORT_BINDING_INVALID','HUMAN_VIRTUAL_MARK_REQUIRED','DOCUMENT_MAPPING_REQUIRED'].includes(e.message)?e.message:'DEMO_REPORT_CHECK_FAILED';throw new ApiError(code==='DEMO_REPORT_ACCESS_DENIED'?403:code==='REVISION_CONFLICT'||code==='DEMO_REPORT_NOT_READY'?409:422,code);}
 }

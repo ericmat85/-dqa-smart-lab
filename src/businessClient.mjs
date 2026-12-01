@@ -1,3 +1,4 @@
+import {completeWorkflowSnapshot} from './workflowSnapshotPages.mjs';
 import {withRequestDeadline} from './requestDeadline.mjs';
 import {REPORT_FILE_MAX_MB} from './reportFilePolicy.mjs';
 import {beginPageLoading} from './pageLoading.mjs';
@@ -21,13 +22,27 @@ export function createBusinessClient(fetchImpl=globalThis.fetch,{readTimeoutMs=6
  async function perform(path,{method='GET',body,signal,retry=true,onDispatch}={}){
   path=path.replace(/^\/data\/requests\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/,'/data/requests?id=$1');
   if(signal?.aborted)throw signal.reason;
-  let response;try{onDispatch?.();response=await fetchImpl('/api/business'+path,{method,credentials:'same-origin',cache:'no-store',signal,...(body!==undefined?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});}catch(error){if(signal?.aborted)throw signal.reason;if(error.name==='AbortError'&&method==='GET')throw error;throw new BusinessError({error:{code:method==='GET'?'CONNECTION_FAILED':'WRITE_OUTCOME_UNKNOWN'},outcome_unknown:method!=='GET'},0);}
+  let response;try{onDispatch?.();response=await fetchImpl('/api/business'+path,{method,credentials:'same-origin',cache:'no-store',signal,...(path==='/snapshot'?{headers:{'X-DQA-Snapshot-Pages':'1'}}:{}),...(body!==undefined?{headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})});}catch(error){if(signal?.aborted)throw signal.reason;if(error.name==='AbortError'&&method==='GET')throw error;throw new BusinessError({error:{code:method==='GET'?'CONNECTION_FAILED':'WRITE_OUTCOME_UNKNOWN'},outcome_unknown:method!=='GET'},0);}
   let packet;try{packet=await response.json();}catch{throw new BusinessError({error:{code:'RESPONSE_INVALID'},outcome_unknown:method!=='GET',trace_id:response.headers?.get?.('x-trace-id')||response.headers?.get?.('x-vercel-id')},response.status);}
   if(signal?.aborted)throw signal.reason;
   if(response.status===401&&packet.error?.code==='SESSION_REFRESH_REQUIRED'&&!packet.outcome_unknown&&retry&&path!=='/refresh'){
    if(!refresh)refresh=bounded('/refresh',{method:'POST',body:{},retry:false}).finally(()=>{refresh=null;});await refresh;if(signal?.aborted)throw signal.reason;return perform(path,{method,body,signal,retry:false,onDispatch});
   }
-  if(!response.ok)throw new BusinessError(packet,response.status);return packet;
+  if(!response.ok)throw new BusinessError(packet,response.status);
+  if(path==='/snapshot'&&packet.data?.workflow_pages){
+   try{
+    packet.data=await completeWorkflowSnapshot(packet.data,async(collection,page)=>{
+     const params=new URLSearchParams({collection,...page});
+     const part=await perform('/snapshot/page?'+params,{method:'GET',signal,retry,onDispatch});
+     if(!packet.scope||part.scope!==packet.scope)throw new BusinessError({error:{code:'SESSION_REVOKED'}},401);
+     return part.data;
+    });
+   }catch(error){
+    if(error.code==='REVISION_CONFLICT'&&retry)return perform(path,{method,signal,retry:false,onDispatch});
+    throw error;
+   }
+  }
+  return packet;
  }
  return {request};
 }

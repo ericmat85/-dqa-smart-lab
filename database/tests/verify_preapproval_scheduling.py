@@ -1,4 +1,7 @@
-"""Rollback-only verification of schedule-before-signature and pre-start preparation on isolated local PostgreSQL."""
+"""Historical migration 047 contract, including its single sample-number RPC.
+For current releases run verify_sample_number_groups.py and verify_confirm_schedule.py.
+All mutations are rolled back on isolated local PostgreSQL.
+"""
 from pathlib import Path
 exec(compile(Path(__file__).with_name('verify_request_workflow.py').read_text().split('\nclass Tests',1)[0],str(Path(__file__)),'exec'))
 base_fixture=fixture

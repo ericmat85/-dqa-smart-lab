@@ -32,7 +32,10 @@ class Tests(unittest.TestCase):
   d=role();d['name']='Different';self.deny(auth()+newrole+save(data=d),'ACCESS_OPERATION_CONFLICT')
  def test_result_lookup(self):self.ok(auth()+newrole+f"SELECT dqa_business.access_operation_result('{T}','{OP}')->>'state'",'SAVED')
  def test_cannot_disable_self(self):
-  d=member(email='local-'+U.replace('-','')+'@example.invalid',role_id=R,enabled=False);self.deny(auth()+save('member','a2000000-0000-0000-0000-000000000001',2,d),'ACCESS_SELF_LOCKOUT')
+  member_id='a2000000-0000-0000-0000-000000000001'
+  revision=f"(SELECT revision FROM dqa_business.memberships WHERE tenant_id='{T}' AND id='{member_id}')"
+  data=member(email='local-'+U.replace('-','')+'@example.invalid',role_id=R,enabled=False)
+  self.deny(auth()+save('member',member_id,revision,data),'ACCESS_SELF_LOCKOUT')
  def test_cannot_demote_own_admin_role(self):self.deny(auth()+save(id=R,rev=1,data=role()),'ACCESS_SELF_LOCKOUT')
  def test_unverified_email_cannot_claim_pending_membership(self):
   seed=f"INSERT INTO auth.users(id,email) VALUES('{NU}','pending@example.invalid');";self.ok(seed+auth()+newrole+newmember+f"SET LOCAL request.jwt.claim.sub='{NU}';SELECT dqa_business.claim_pending_memberships()",'0')
