@@ -86,3 +86,23 @@ html body #root .lms-enterprise .admin-module-content .system-data-tabs{padding:
   align-items: center;
   gap: 8px;
 }
+
+.quality-record-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: 12px;
+}
+.quality-record-toolbar > .admin-record-actions {
+  margin: 0;
+  min-width: 0;
+  align-items: end;
+}
+html body #root .lms-enterprise .quality-record-toolbar > .catalog-search-toolbar {
+  display: contents !important;
+}
+html body #root .lms-enterprise .quality-record-toolbar .catalog-search-toggle {
+  height: var(--workspace-function-height) !important;
+  min-height: var(--workspace-function-height) !important;
+  margin: 0 !important;
+}
