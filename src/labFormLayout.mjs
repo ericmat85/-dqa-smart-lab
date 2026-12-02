@@ -1,3 +1,4 @@
+import {getRequestDate,isCalendarDate} from './requestDate.mjs';
 import {formatSampleSources} from './requestChoiceFields.mjs';
 import {assetBytes} from './assetBytes.mjs';
 // PDF-reference layout. Template signatures and measured results start empty.
@@ -31,6 +32,13 @@ function sheet(book,name,title,assets,orderNo){
  area(s,'A63:I64','合成 Demo 範本｜非核准正式規範｜照片非實拍；量測、判定與簽名均須另行填寫。',{size:7});area(s,'J63:L64',LAB_FORM_VERSION,{size:6,center:true});return s;
 }
 const list=value=>Array.isArray(value)?value.join('、'):value||'';
+function signatureDay(value){
+ const text=String(value||'');
+ if(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(text)&&Number.isFinite(Date.parse(text)))return getRequestDate(new Date(text));
+ const day=text.slice(0,10);
+ return isCalendarDate(day)?day:'';
+}
+
 export function addRequestForm(book,request={},row=null,assets){
  const s=sheet(book,'委託單','電子委託信賴性評價單\nElectronic Reliability Evaluation Request Form',assets,1);
  const pairs=[['產品代碼',request.productCode||request.product,'產品類型',request.productType],['客戶名稱',request.customer,'客戶品番',request.customerPartNo||request.customerPart],['需求日期',request.dueDate||request.requestedDate,'測試數量',request.quantity]];
@@ -41,7 +49,8 @@ export function addRequestForm(book,request={},row=null,assets){
  area(s,'A19:B34','試驗規範／\n試驗手法\nTest Specification\n/ Test Method',{fill:true,center:true});area(s,'C19:L21',`試驗項目 Test item：${list(request.testItems)||row?.name||''}`,{bold:true});area(s,'C22:L34',addEvidenceContinuations(book,request.specification||row?.specification||'',assets));
  area(s,'A35:B40','判定基準\nJudgment criteria',{fill:true,center:true});area(s,'C35:D40','□ 需作判定\n□ 不作判定',{center:true});area(s,'E35:L40',addEvidenceContinuations(book,request.judgementCriteria||request.judgment||row?.acceptance||'',assets,'判定續頁',250));
  area(s,'A41:B43','備註 Note',{fill:true});area(s,'C41:L43',request.notes||request.remarks||'');
- area(s,'A44:B50','簽核\nApproval',{fill:true,center:true});area(s,'C44:E50','');area(s,'F44:G50','委託者\nRequester',{fill:true,center:true});area(s,'H44:J50',request.requester||'');area(s,'K44:L50',request.requesterSignatureAt?`日期\n${String(request.requesterSignatureAt).slice(0,10)}`:'日期：');
+ const signedDay=signatureDay(request.requesterSignatureAt);
+ area(s,'A44:B50','簽核\nApproval',{fill:true,center:true});area(s,'C44:E50','');area(s,'F44:G50','委託者\nRequester',{fill:true,center:true});area(s,'H44:J50',request.requester||'');area(s,'K44:L50',signedDay?`日期\n${signedDay}`:'日期：');
  area(s,'A52:L54',`委託編號：${request.id||''}    範本：${row?.name||'空白委託單'}    規範版本：${row?.version||'待填'}`,{size:8});
  return s;
 }
