@@ -44,3 +44,12 @@ test('early completion displays the actual finish timestamp without changing the
 });
 
 test('virtual preflight never advertises acceleration before the receipt signature',()=>{const row={businessDatabase:true,executionKind:'VIRTUAL',preflightWorkflow:true,status:'已排程',time:'2026-11-25',end:'2026-12-01',virtualPercent:0};assert.equal(scheduleProgress(row,Date.now()).label,'請完成試驗前準備與確認簽名');assert.equal(scheduleProgress({...row,receivedAt:'2026-11-25T00:00:00Z'},Date.now()).label,'等待加速虛擬試驗');});
+
+test('a saved UTC reservation uses the same Taipei profile day as its calendar date',()=>{
+  const profiled={...row,trialProfileId:'HIGH_HUMIDITY',allocations:[{equipment_id:'EQ-1',quantity:1}],durationHours:250};
+  const start='2026-12-02T16:00:00Z';
+  const fromDate=scheduleProgress({...profiled,time:'2026-12-03',end:'2026-12-15'},Date.parse(start));
+  const fromInstant=scheduleProgress({...profiled,time:start,end:'2026-12-15'},Date.parse(start));
+  assert.equal(fromDate.start,Date.parse(start));
+  assert.deepEqual(fromInstant,fromDate);
+});
