@@ -29,7 +29,7 @@ for(const [theme,width,height] of [['light',1600,1000],['dark',1366,900],['light
  const box=await picker.boundingBox();expect(box.x).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(width+1);await expect(picker.getByRole('button',{name:'確認選擇',exact:true})).toBeVisible();
  await captureBrowserEvidence(page,{path:test.info().outputPath(`catalog-reference-${theme}-${width}.png`)});
  page.once('dialog',dialog=>dialog.accept());await picker.getByRole('button',{name:'確認選擇',exact:true}).click();await expect(specification).toHaveValue(buildSpecification(['振動試驗']));
- await page.getByPlaceholder('例如：VCU-2026-A01').fill('CATALOG-SYNTHETIC');await page.getByRole('button',{name:'儲存草稿',exact:true}).click();
+ await page.getByRole('textbox',{name:'產品代碼（送簽必填）',exact:true}).fill('CATALOG-SYNTHETIC');await page.getByRole('button',{name:'儲存草稿',exact:true}).click();
  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('dqa-request-demo-v2')).find(row=>row.productCode==='CATALOG-SYNTHETIC'));
  expect(saved.status).toBe('草稿');expect(saved.testItems).toEqual(['振動試驗']);expect(saved.specification).toBe(buildSpecification(['振動試驗']));
  await page.goto('/request/edit/'+saved.id);await page.reload();await expect(specification).toHaveValue(buildSpecification(['振動試驗']));expect(modelRequests).toEqual([]);

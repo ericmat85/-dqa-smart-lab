@@ -124,7 +124,7 @@ test('bulk E4 and E3 keep all 22 authorized sources in a compact signed model pa
   const b=aiBody(engine);b.input=engine==='E4'?{question:'目前委託狀態有幾筆？',language:'zh-TW'}:{source_kind:'requests',record_ids:rows.map(r=>r.legacy_id),title:'試驗進度追蹤',purpose:'整理狀態與待辦',section_titles:['狀態','待辦'],language:'zh-TW'};
   const result=await call(f.handler,'/ai/generate',{method:'POST',body:b,cookie});assert.equal(result.status,200,JSON.stringify(result.body));const packet=JSON.parse(providerCalls(f)[0].options.body),context=packet.context;
   assert.equal(context.record_count,22);assert.equal(context.record_tables.reduce((n,t)=>n+t.rows.length,0),22);assert.equal(context.references.length,23);assert.equal(result.body.data.source.record_count,22);assert.ok(Buffer.byteLength(JSON.stringify(context))<4200);assert.equal(f.operations.get(b.operation_id).source.record_count,22);
-  const budget=spawnSync('python',['-c',"import sys,json;sys.path.insert(0,'tests');from test_business_ai import Tests;t=Tests();t.setUp();p=json.load(sys.stdin)\ntry:\n t.generate(p);assert len(t.calls)==1;print('ACTUAL_BACKEND_INPUT_BOUND_ACCEPTED')\nfinally:t.tearDown()"],{cwd:new URL('../',import.meta.url),env:{...process.env,PYTHONDONTWRITEBYTECODE:'1'},input:JSON.stringify(packet),encoding:'utf8',timeout:20000});
+  const budget=spawnSync('python',['-X','utf8','tests/business_ai_packet_probe.py'],{cwd:new URL('../',import.meta.url),env:{...process.env,PYTHONDONTWRITEBYTECODE:'1'},input:JSON.stringify(packet),encoding:'utf8',timeout:20000});
   assert.equal(budget.status,0,budget.stderr);assert.match(budget.stdout,/ACTUAL_BACKEND_INPUT_BOUND_ACCEPTED/);
  }
 });

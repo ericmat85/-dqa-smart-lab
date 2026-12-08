@@ -1,4 +1,4 @@
-import {resetVisibleListFilters,revealListSearch} from './list-filter-controls.mjs';
+import {resetVisibleListFilters} from './list-filter-controls.mjs';
 import {captureBrowserEvidence} from '../scripts/ci/capture-evidence.mjs';
 import {test,expect} from '@playwright/test';
 import {INITIAL_ACCOUNTS} from '../src/demoAccounts.mjs';
@@ -9,8 +9,8 @@ async function seed(page,width,theme){
 }
 for(const width of [1366,390])for(const theme of ['light','dark']){
  for(const path of ['equipment','maintenance','requests','schedule','archive','accounts','requests/history','schedule/history'])test(`LMS unified search ${path} ${width} ${theme}`,async({page})=>{
-  await seed(page,width,theme);await page.goto(`/lms/${path}`);const toolbar=page.locator('.catalog-search-toolbar').filter({visible:true}).first(),input=toolbar.getByRole('searchbox'),toggle=toolbar.locator('.catalog-search-toggle');
-  await expect(toggle).toHaveAttribute('aria-expanded','false');await expect(input).not.toBeVisible();await revealListSearch(page);await expect(input).toBeVisible();await expect(input).toHaveCSS('height','36px');await expect(input).toHaveCSS('font-size','12px');await expect(toggle.locator('[data-search-icon=magnifier]')).toHaveCount(1);
+  await seed(page,width,theme);await page.goto(`/lms/${path}`);const toggle=page.locator('.catalog-search-toggle:visible').first(),input=toggle.locator('..').getByRole('searchbox');
+  await expect(toggle).toHaveAttribute('aria-expanded','false');await expect(input).not.toBeVisible();await toggle.click();await expect(input).toBeVisible();await expect(input).toHaveCSS('height',width<=900?'38px':'36px');await expect(input).toHaveCSS('font-size',width<=900?'16px':'12px');await expect(toggle.locator('[data-search-icon=magnifier]')).toHaveCount(1);
   await input.fill('SEARCH-NO-MATCH-TEST');await expect(input).toHaveValue('SEARCH-NO-MATCH-TEST');await resetVisibleListFilters(page);await expect(input).toHaveValue('');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   if(['requests','archive','accounts','requests/history'].includes(path))await captureBrowserEvidence(page,{animations:'disabled',path:test.info().outputPath(`search-${path.replace('/','-')}-${width}-${theme}.png`)});
   expect(await page.pageErrors()).toEqual([]);

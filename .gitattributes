@@ -1,0 +1,4 @@
+# Preserve the bytes used by the business AI policy and its pinned digests.
+render-backend/gateway/business_ai_policy.json text eol=lf
+render-backend/gateway/business_model_catalog.json text eol=lf
+render-backend/gateway/business_engine_controls.json text eol=lf

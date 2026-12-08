@@ -23,7 +23,7 @@ function fixture(kind='vibration',quantity=3){
 }
 function backend(f){
  const program="import json,sys; from gateway.e2_scheduling import evaluate; v=json.load(sys.stdin); print(json.dumps(evaluate(v['context'],v['now']/1000)))";
- const p=spawnSync('python',['-B','-c',program],{cwd:root,input:JSON.stringify({context:f.context,now:f.now}),encoding:'utf8',env:{PATH:process.env.PATH,PYTHONPATH:root+'/render-backend',LANG:'C.UTF-8'}});
+ const p=spawnSync('python',['-X','utf8','-B','-c',program],{cwd:root,input:JSON.stringify({context:f.context,now:f.now}),encoding:'utf8',env:{PATH:process.env.PATH,PYTHONPATH:root+'/render-backend',LANG:'C.UTF-8'}});
  assert.equal(p.status,0,p.stderr);return JSON.parse(p.stdout);
 }
 function packet(assessment){const trace='I-SYNTHETIC-PROFILE-TEST';return {scope:'SYNTHETIC_PREVIEW_ONLY',synthetic:true,trace_id:trace,data:{engine:'E2',trace_id:trace,writes:'NONE',requires_confirmation:true,summary:'離線確定性規則，未呼叫模型。',risks:[],assessment,execution_mode:'RULE_BASED_ONLY',real_ai:false,provider:'NONE',selected_candidate_id:assessment.candidates[0]?.id??null}};}

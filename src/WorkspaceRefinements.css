@@ -2,6 +2,10 @@
 :root{--workspace-heading-action-height:var(--workspace-function-height,32px)}
 html body #root :is(.lms-enterprise,.rq-enterprise,.lab-enterprise) :is(.template-heading,.account-page-heading,.rq-workspace-heading,.lab-workspace-heading,.lms-dashboard-heading,.workspace-subpage-panel>.request-modal-header):not(dialog *) :is(button,a,summary){height:var(--workspace-heading-action-height)!important;min-height:var(--workspace-heading-action-height)!important;max-height:var(--workspace-heading-action-height)!important;display:inline-flex!important;align-items:center!important;justify-content:center;padding-top:0!important;padding-bottom:0!important;box-sizing:border-box;line-height:1.3}
 html body #root :is(.lms-enterprise,.rq-enterprise,.lab-enterprise) :is(.template-heading,.account-page-heading,.rq-workspace-heading,.lab-workspace-heading) .lms-header-action-label{align-items:center;line-height:1.3}
+/* Keep the compact artwork inside a square heading action target. */
+html body #root .lms-enterprise .template-heading .help-tip .help-tip-trigger{
+  min-width:var(--workspace-heading-action-height);
+}
 /* Keep air between the breadcrumb header and the independent management tabs. */
 html body #root .lms-enterprise :is(.admin-account-workspace,.admin-module,.settings-management){margin-top:12px!important}
 html body #root .lms-enterprise :is(.settings-management,.settings-management>.template-page,.settings-management #admin-module-panel){background:transparent!important;border:0!important;box-shadow:none!important}

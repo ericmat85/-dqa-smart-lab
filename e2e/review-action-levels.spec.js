@@ -5,5 +5,8 @@ for(const theme of ['light','dark'])test(`desktop review actions identify all fo
  await page.goto('/lms/dashboard');await page.evaluate(async()=>{const {saveReport}=await import('/src/reportStore.mjs');for(const stage of ['level2','level3'])await saveReport({requestId:`REPORT-${stage}`,stage,revision:`revision-${stage}`,fileName:`DEMO-${stage}.xlsx`,submitter:'模擬工程師',submittedAt:'2026-11-04T00:00:00Z'});});await page.goto('/lms/requests');
  const rows=page.locator('.template-table tbody tr');for(const [id,label]of [['LEVEL-1','LV1審查'],['LEVEL-2','LV2審查'],['REPORT-level2','LV2審核'],['REPORT-level3','LV3審核']])await expect(rows.filter({hasText:id}).getByRole('button',{name:label,exact:true})).toBeVisible();
  await page.getByRole('tab',{name:/^待審核/}).click();await expect(page.getByRole('button',{name:'LV2審核',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'LV3審核',exact:true})).toBeVisible();await expect(page.getByRole('button',{name:'LV1審查',exact:true})).toHaveCount(0);
- await page.getByRole('tab',{name:/^待審查/}).click();await page.getByRole('button',{name:'LV2審查',exact:true}).click();await expect(page.locator('.request-modal')).toBeVisible();await expect(page.locator('.request-modal')).toContainText('1/2 階核准');expect(await page.pageErrors()).toEqual([]);
+ await page.getByRole('tab',{name:/^待審查/}).click();await page.getByRole('button',{name:'LV2審查',exact:true}).click();const modal=page.getByRole('dialog',{name:/LEVEL-2/});await expect(modal).toBeVisible();
+ const nextApproval=modal.getByRole('button',{name:'核准第 2 階',exact:true});
+ await expect(nextApproval).toBeVisible();await expect(nextApproval).toBeDisabled();
+ await expect(modal.getByRole('button',{name:'核准第 1 階',exact:true})).toHaveCount(0);expect(await page.pageErrors()).toEqual([]);
 });

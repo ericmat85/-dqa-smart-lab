@@ -10,11 +10,11 @@ from gateway.business_ai import BusinessAI,POLICY
 from gateway.e4_preview_provider import E4Service,Settings,E4Error
 from gateway.e4_preview_ledger import Ledger
 class Tests(unittest.TestCase):
- def setUp(self):
+ def setUp(self, ledger_factory=Ledger):
   self.tmp=tempfile.TemporaryDirectory();self.now=[1795449600.0];self.calls=[];self.mode='ok';self.metadata_calls=[];self.key='FAKE_TEST_CREDENTIAL_NOT_REAL';self.services=[];self.states=[]
   for group in ['E4','E2']:
    cfg=Settings('gpt-6-luna',Decimal('.10'),Decimal('.50'),Decimal('.05'),Decimal('1'),1809187140.0,group,max_output=768,max_input=16384 if group=='E2' else 8192,request_timeout=.15)
-   p=Path(self.tmp.name)/(group+'.sqlite');Ledger.initialize_local_or_operator(p,cfg.identity(),cfg.total_cap,cfg.expires);ledger=Ledger(p,cfg.identity());ledger.require_unknown_reconciliation=True
+   p=Path(self.tmp.name)/(group+'.sqlite');Ledger.initialize_local_or_operator(p,cfg.identity(),cfg.total_cap,cfg.expires);ledger=ledger_factory(p,cfg.identity());ledger.require_unknown_reconciliation=True
    service=E4Service(cfg,ledger,lambda:self.key,client=httpx.Client(transport=httpx.MockTransport(self.provider)),clock=lambda:self.now[0]);self.services.append(service);self.states.append(SimpleNamespace(service=service,ledger=ledger,code='TEST_TRANSPORT'))
   self.secret='FAKE_BUSINESS_GATEWAY_TEST_ONLY_'+'a'*32
   self.app=BusinessAI({'BUSINESS_AI_ENABLED':'1','BUSINESS_AI_POLICY_SHA256':hashlib.sha256(POLICY.read_bytes()).hexdigest(),'BUSINESS_AI_GATEWAY_SECRET':self.secret},self.states[0],self.states[1],clock=lambda:self.now[0])

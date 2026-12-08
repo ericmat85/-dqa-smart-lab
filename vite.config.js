@@ -7,6 +7,8 @@ let defaultEnglish=false
 
 // https://vite.dev/config/
 export default defineConfig({
+  // Transform the shell entry points before the first browser worker navigates to them.
+  server:process.env.BROWSER_MODE ? {warmup:{clientFiles:['./src/main.jsx','./src/LmsApp.jsx','./src/LabApp.jsx','./src/RequestApp.jsx']}} : {},
   // Keep existing external-font imports out of dynamic CSS preloads: a font outage must not block app bootstrap.
   build:{cssCodeSplit:false},
   optimizeDeps:{exclude:['@dqa/i18n/jsx-runtime','@dqa/i18n/jsx-dev-runtime']},

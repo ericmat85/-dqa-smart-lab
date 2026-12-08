@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {trialResourceMode,resourceFreeTrial,trialResourceLabel} from '../src/trialResourcePolicy.mjs';
 import {scheduleDraftCommand} from '../src/sharedScheduleDrafts.mjs';
-import {buildBatchCommand} from '../src/batchScheduling.mjs';
+import {batchDateDefaults,buildBatchCommand} from '../src/batchScheduling.mjs';
 import {equipmentMatches} from '../src/scheduleEquipment.mjs';
 import {capabilityCompatibility} from '../src/equipmentCapabilities.mjs';
 const id=n=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
@@ -14,7 +14,7 @@ test('manual and outsourced native draft commands never carry stale device selec
  for(const row of [editing,{...editing,title:'EMC 電磁相容',outsourced:true}]){const c=scheduleDraftCommand(row,form,{equipment:[],executors:[operator]});assert.deepEqual(c.data.equipment_ids,[]);assert.deepEqual(c.data.equipment_revisions,{});assert.equal(c.data.sample_space_units,1);assert.equal(c.data.executor_id,operator.id);}
  assert.throws(()=>scheduleDraftCommand({...editing,title:'高溫試驗'},form,{equipment:[],executors:[operator]}));
 });
-test('batch drop does not require a machine count or quota',()=>{const c=buildBatchCommand(id(9),[{...editing,id:'drop',requestId:'REQ',preapprovalWorkflow:true}],{}, {earliest:'2026-12-01',latest:'2026-12-02'});assert.equal(c.selection[0].equipment_count,0);assert.equal(c.selection[0].sample_space_units,1);});
+test('batch drop does not require a machine count or quota',()=>{const c=buildBatchCommand(id(9),[{...editing,id:'drop',requestId:'REQ',preapprovalWorkflow:true}],{}, batchDateDefaults());assert.equal(c.selection[0].equipment_count,0);assert.equal(c.selection[0].sample_space_units,1);});
 test('renamed bound machine is accepted only inside its complete condition range',()=>{
  const tid=id(3),mid=id(4),conditions=[{kind:'TEMPERATURE',unit:'°C',lower:98,upper:102}],sources=[{trial_id:tid,equipment_ids:[mid],conditions}];
  const m={id:'EQ-001',databaseId:mid,name:'複合式環境試驗機 A',capabilities:[{kind:'TEMPERATURE',unit:'°C',lower:-40,upper:150}]};

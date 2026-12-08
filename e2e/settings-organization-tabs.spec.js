@@ -50,8 +50,8 @@ test('home diagnostics move to the relevant modules and keep live source navigat
  for(const title of ['資料來源健檢','待處理工作提醒','系統規則與資料說明'])await expect(home.getByText(title,{exact:true})).toHaveCount(0);
  await home.getByRole('button',{name:'開啟系統監控',exact:true}).click();const health=page.getByRole('region',{name:'資料來源健檢',exact:true});await expect(health).toBeVisible();await expect(health.getByRole('columnheader',{name:'資料大小'})).toBeVisible();await expect(health.locator('tbody tr')).toHaveCount(10);await expect(health.locator('tbody')).toContainText('KB');await health.getByText('資料來源與計算方式',{exact:false}).click();await expect(health).toContainText('重疊時段不重複計算');
  await page.goto('/lms/settings/notifications');const reminders=page.getByRole('region',{name:'待處理工作提醒清單',exact:true});const row=reminders.getByRole('row').filter({hasText:'校驗到期'}).filter({hasText:'EQ-001'});await expect(row).toBeVisible();await row.getByRole('button',{name:'前往處理',exact:true}).click();await expect(page).toHaveURL(/\/lms\/equipment/);
- await page.goto('/lms/settings/backup');await expect(page.getByRole('region',{name:'資料儲存說明'})).toContainText('IndexedDB');
- await page.goto('/lms/settings/workflow');await expect(page.getByRole('region',{name:'日期與排程規則'})).toContainText('Asia / Taipei');await expect(page.locator('.admin-workflow-rules>article')).toHaveCount(9);
+ await page.goto('/lms/settings/backup');await page.getByRole('tab',{name:'備份管理',exact:true}).click();await expect(page.getByRole('region',{name:'資料儲存說明'})).toContainText('IndexedDB');
+ await page.goto('/lms/settings/workflow');await expect(page.getByRole('region',{name:'日期與排程規則'})).toContainText('Asia / Taipei');await expect(page.getByRole('table',{name:'工作流程規則',exact:true}).locator('tbody tr')).toHaveCount(9);
  await page.goto('/lms/settings/interface');await expect(page.getByRole('region',{name:'列表設定',exact:true})).toContainText('不受目前頁碼影響');
  expect(await business(page)).toEqual(before);expect(await page.pageErrors()).toEqual([]);
 });

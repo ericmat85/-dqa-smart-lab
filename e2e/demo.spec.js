@@ -1,3 +1,4 @@
+import {mockExternalFonts} from './fixtures/offline-fonts.mjs';
 import {runDemoCommand} from './assistantDemoCommand.mjs';
 import {uploadDemoReport} from './manualDemoReport.mjs';
 import {installMockE2Transport} from './mockE2Transport.mjs';
@@ -11,6 +12,8 @@ import {INITIAL_ACCOUNTS} from '../src/demoAccounts.mjs';
 import {DEMO_EQUIPMENT} from '../src/demoEquipment.mjs';
 const signature='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==';
 test.beforeEach(async({page})=>{
+ await mockExternalFonts(page);
+
  await installMockE2Transport(page);
  await page.addInitScript(({accounts,equipment,signature})=>{
   if(localStorage.getItem('e2e-seeded'))return;
@@ -184,12 +187,12 @@ test('report is returned, revised, signed by two supervisors and archived with r
  await requestLogin(page,true);await page.goto('/request/reviews?tab=read');await page.getByRole('button',{name:'查看',exact:true}).first().click();
  await page.locator('.report-case-panel .help-tip-trigger').first().focus();await expect(page.getByRole('tooltip')).toContainText('Demo 圖片簽名，不具正式電子簽章效力；結案 PDF 順序：委託單 → 試驗報告。');await page.keyboard.press('Escape');
  await expect(page.getByRole('button',{name:'下載簽核 Excel',exact:true})).toHaveCount(0);
- await expect(page.getByRole('button',{name:'下載結案 PDF（委託單＋報告）',exact:true})).toHaveCount(0);
+ await expect(page.getByRole('button',{name:'下載結案 PDF',exact:true})).toHaveCount(0);
  expect(await page.evaluate(async id=>{const {getReport}=await import('/src/reportStore.mjs');return Boolean((await getReport(id)).pdf);},id)).toBe(false);
  await page.getByRole('button',{name:'確認查閱並封存',exact:true}).click();
- await expect(page.getByRole('button',{name:'下載結案 PDF（委託單＋報告）',exact:true})).toBeVisible({timeout:30000});
+ await expect(page.getByRole('button',{name:'下載結案 PDF',exact:true})).toBeVisible({timeout:30000});
  await expect(page.getByRole('button',{name:'下載簽核 Excel',exact:true})).toHaveCount(0);
- const downloadEvent=page.waitForEvent('download');await page.getByRole('button',{name:'下載結案 PDF（委託單＋報告）',exact:true}).click();
+ const downloadEvent=page.waitForEvent('download');await page.getByRole('button',{name:'下載結案 PDF',exact:true}).click();
  const download=await downloadEvent;await download.saveAs(test.info().outputPath('closure-demo.pdf'));expect(download.suggestedFilename()).toBe(`${id}-結案文件-DEMO.pdf`);
  const info=await page.evaluate(async id=>{
   const {getReport}=await import('/src/reportStore.mjs');const report=await getReport(id);return {stage:report.stage,sections:report.pdfSections,history:report.history,revision:report.revisionNumber};
@@ -207,12 +210,13 @@ test('report is returned, revised, signed by two supervisors and archived with r
 });
 
 test('two-machine scheduling checks space and buffers and saves a sample allocation',async({page})=>{
- await page.setViewportSize({width:1366,height:900});await page.goto('/');await page.evaluate(()=>{
-  localStorage.setItem('dqa-request-demo-v2',JSON.stringify([{id:'MULTI',productCode:'MULTI',testItems:['低溫試驗'],quantity:5,status:'待排程',lmsReview:{approval:2}}]));
-  localStorage.setItem('dqa-equipment-demo-v1',JSON.stringify(['A','B'].map(id=>({id,name:`環境試驗箱 ${id}`,status:'待機中',capacity:3,usableVolumeLitres:30,specification:'-40～150°C'}))));
- });
+ const requestId='REQ-2026-00aabb12',deadline=new Date(Date.now()+20*86400000).toISOString().slice(0,10);
+ await page.setViewportSize({width:1366,height:900});await page.goto('/');
+ await page.evaluate(({requestId,deadline})=>{
+  localStorage.setItem('dqa-request-demo-v2',JSON.stringify([{id:requestId,ownerId:'DEMO-REQUESTER',supervisorId:'DEMO-SUPERVISOR',synthetic:true,productCode:'MULTI',testItems:['高溫高濕'],specification:'85°C, 85%RH, 250h',dueDate:deadline,quantity:5,status:'待排程',lmsReview:{approval:2}}]));
+ },{requestId,deadline});
  await lmsLogin(page);await page.locator('.sidebar').getByRole('button',{name:/排程管理/}).click();await showAllSchedules(page);await page.getByRole('button',{name:'編輯排程',exact:true}).click();
- await page.getByLabel('設備選擇').selectOption('A');await page.getByLabel('設備台數',{exact:true}).fill('2');await page.getByRole('checkbox',{name:/B · 環境試驗箱 B/}).check();await expect(page.getByRole('group',{name:'附加設備（可複選）'})).toContainText('已選 2／需 2 台');await expect(page.getByRole('button',{name:'儲存排程',exact:true})).toBeInViewport();const modal=await page.locator('.schedule-edit-modal').boundingBox();expect(modal.width).toBeGreaterThan(1300);await captureBrowserEvidence(page,{path:test.info().outputPath('multi-equipment-checkboxes.png')});await page.getByLabel('每件樣品使用空間 U *').fill('1');
+ await page.getByLabel('設備選擇').selectOption('EQ-008');await page.getByLabel('設備台數',{exact:true}).fill('2');await page.getByRole('checkbox',{name:/EQ-006 · 恆溫恆濕機 B/}).check();await expect(page.getByRole('group',{name:'附加設備（可複選）'})).toContainText('已選 2／需 2 台');await expect(page.getByRole('button',{name:'儲存排程',exact:true})).toBeInViewport();const modal=await page.locator('.schedule-edit-modal').boundingBox();expect(modal.width).toBeGreaterThan(1300);await captureBrowserEvidence(page,{path:test.info().outputPath('multi-equipment-checkboxes.png')});await page.getByLabel('每件樣品使用空間 U *').fill('4');
  await expect(page.getByLabel('準備時間（分鐘）')).toHaveCount(0);await expect(page.getByLabel('清理時間（分鐘）')).toHaveCount(0);
  await page.getByRole('button',{name:/AI 自動化排程/}).click();await expect(page.getByRole('dialog',{name:'正在準備排程建議'})).not.toBeVisible({timeout:10000});await page.getByRole('button',{name:'儲存排程',exact:true}).click();
  await expect.poll(()=>page.evaluate(()=>JSON.parse(localStorage.getItem('dqa-schedules-demo-v1'))[0].status)).toBe('已排程');
@@ -271,7 +275,12 @@ test('general performance upload recognizes the supplied blank template and subm
   await lmsLogin(page,email);await page.locator('.sidebar').getByRole('button',{name:/試驗委託/}).click();
   await page.getByRole('button',{name:id,exact:true}).click();
   await expect(page.getByRole('dialog',{name:id+'｜委託單資訊'})).toBeVisible();
-  await expect(page.getByText('試驗執行結果',{exact:true})).toBeVisible();await expect(page.getByRole('list',{name:'簽核流程',exact:true})).toBeVisible();
+  const details=page.getByRole('dialog',{name:id+'｜委託單資訊'});
+  await expect(details.getByRole('heading',{name:'執行確認',exact:true})).toBeVisible();
+  for(const [label,value] of [['狀態','已完成'],['執行人','陳工程師'],['樣品編號','SAMPLE-DEMO-FLOW-001']]){
+   await expect(details.locator('dt').filter({hasText:new RegExp('^'+label+'$')}).locator('+ dd').filter({hasText:value})).toHaveCount(1);
+  }
+  await expect(page.getByRole('list',{name:'簽核流程',exact:true})).toBeVisible();
   await expect(page.locator('.report-review-dialog')).toHaveCount(0);await page.getByRole('button',{name:'關閉委託單資訊',exact:true}).click();
   await page.getByRole('button',{name:/^LV[23]審核$/,exact:true}).click();
   const workbook=page.getByRole('region',{name:'Excel 報告唯讀檢視',exact:true});
@@ -297,8 +306,8 @@ test('general performance upload recognizes the supplied blank template and subm
  }
  await requestLogin(page,true);await page.locator('.rq-sidebar').getByRole('button',{name:'資料庫',exact:true}).click();await expect(page.getByText('目前沒有您可查閱的已封存報告。')).toBeVisible();
  await page.locator('.rq-sidebar').getByRole('button',{name:/待簽核\/查閱/}).click();await page.getByRole('tab',{name:'查閱清單',exact:true}).click();await page.getByRole('button',{name:'查看',exact:true}).first().click();
- await expect(page.getByRole('button',{name:'下載結案 PDF（委託單＋報告）',exact:true})).toHaveCount(0);
- await page.getByRole('button',{name:'確認查閱並封存',exact:true}).click();await expect(page.getByRole('button',{name:'下載結案 PDF（委託單＋報告）',exact:true})).toBeVisible({timeout:30000});
+ await expect(page.getByRole('button',{name:'下載結案 PDF',exact:true})).toHaveCount(0);
+ await page.getByRole('button',{name:'確認查閱並封存',exact:true}).click();await expect(page.getByRole('button',{name:'下載結案 PDF',exact:true})).toBeVisible({timeout:30000});
  const archived=await page.evaluate(async id=>{const {getReport}=await import('/src/reportStore.mjs');const report=await getReport(id);return {stage:report.stage,sections:report.pdfSections};},id);expect(archived.stage).toBe('archived');expect(archived.sections.find(row=>row.kind==='report').pageCount).toBe(7);
  await page.getByRole('button',{name:'← 返回清單',exact:true}).click();await page.locator('.rq-sidebar').getByRole('button',{name:'資料庫',exact:true}).click();await expect(page.locator('.archive-page')).toContainText(id);expect(errors).toEqual([]);
  await page.locator('.archive-page').getByRole('button',{name:id,exact:true}).click();await expect(page.getByRole('dialog',{name:id+'｜委託單資訊'})).toBeVisible();await expect(page.getByRole('list',{name:'簽核流程',exact:true})).toBeVisible();await page.getByRole('button',{name:'關閉委託單資訊',exact:true}).click();
@@ -358,17 +367,17 @@ test('Demo accelerator reaches halfway, equipment can be viewed, pause survives 
  await page.locator('.lab-table-wrap').getByRole('button',{name:'設備狀態',exact:true}).click();await expect(page.locator('.eq-profile[role=dialog]')).toBeVisible();
  await expect(page.locator('.eq-profile-fields')).toContainText('預估結束時間');
  await lmsLogin(page);await page.locator('.sidebar').getByRole('button',{name:'排程管理',exact:true}).click();await showAllSchedules(page);await page.locator('.schedule-table tbody tr').filter({hasText:id}).getByRole('button',{name:'編輯排程',exact:true}).click();await expect(page.getByRole('button',{name:'暫停試驗',exact:true})).toBeDisabled();await expect(page.locator('.schedule-edit-modal header .schedule-edit-status')).toHaveText('試驗中');await expect(page.locator('#trial-pause-hint')).toHaveCount(0);await expect(page.getByRole('button',{name:'中止排程',exact:true})).toBeDisabled();await expect(page.getByRole('button',{name:'儲存排程',exact:true})).toBeDisabled();
- await page.goto('/lms/login');await lmsLogin(page,'level1@example.com');await page.locator('.sidebar').getByRole('button',{name:'排程管理',exact:true}).click();await showAllSchedules(page);
+ await lmsLogin(page,'level1@example.com');await page.locator('.sidebar').getByRole('button',{name:'排程管理',exact:true}).click();await showAllSchedules(page);
  await page.locator('.schedule-table tbody tr').filter({hasText:id}).getByRole('button',{name:'編輯排程',exact:true}).click();
  page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'暫停試驗',exact:true}).click();
  await expect(page.locator('.schedule-table tbody tr').filter({hasText:id})).toContainText('暫停中');
  await page.reload();await page.locator('.sidebar').getByRole('button',{name:'排程管理',exact:true}).click();await showAllSchedules(page);
  await expect(page.locator('.schedule-table tbody tr').filter({hasText:id})).toContainText('暫停中');
  await page.goto('/lab/dashboard');await expect(page.locator('.lab-table-wrap tbody')).toContainText('暫停中');await expect(page.getByRole('button',{name:'試驗完成',exact:true})).toHaveCount(0);
- await page.goto('/lms/dashboard');await page.locator('.sidebar').getByRole('button',{name:'排程管理',exact:true}).click();await showAllSchedules(page);await page.locator('.schedule-table tbody tr').filter({hasText:id}).getByRole('button',{name:'編輯排程',exact:true}).click();
+ await page.goto('/lms/schedule');await showAllSchedules(page);await page.locator('.schedule-table tbody tr').filter({hasText:id}).getByRole('button',{name:'編輯排程',exact:true}).click();
  page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'恢復試驗',exact:true}).click();
  await page.goto('/lab/dashboard');await expect(page.locator('.lab-table-wrap tbody')).toContainText('試驗中');await advanceDemo(page);await expect(page.getByRole('button',{name:'提交報告',exact:true})).toBeVisible();
- await page.goto('/lms/dashboard');await page.locator('.sidebar').getByRole('button',{name:'排程管理',exact:true}).click();await showAllSchedules(page);const completedRow=page.locator('.schedule-table tbody tr').filter({hasText:id});await expect(completedRow).toHaveCount(0);await expect(page.getByRole('button',{name:'已完成',exact:false})).toHaveCount(0);expect(await page.evaluate(id=>JSON.parse(localStorage.getItem('dqa-schedules-demo-v1')).find(r=>r.requestId===id).status,id)).toBe('已完成');expect(await page.evaluate(id=>JSON.parse(localStorage.getItem('dqa-request-demo-v2')).find(r=>r.id===id).status,id)).toBe('已完成');
+ await page.goto('/lms/schedule');await showAllSchedules(page);const completedRow=page.locator('.schedule-table tbody tr').filter({hasText:id});await expect(completedRow).toHaveCount(0);await expect(page.getByRole('button',{name:'已完成',exact:false})).toHaveCount(0);expect(await page.evaluate(id=>JSON.parse(localStorage.getItem('dqa-schedules-demo-v1')).find(r=>r.requestId===id).status,id)).toBe('已完成');expect(await page.evaluate(id=>JSON.parse(localStorage.getItem('dqa-request-demo-v2')).find(r=>r.id===id).status,id)).toBe('已完成');
 });
 
 test('orphaned completed LMS case offers a complete Demo workflow and can submit the new linked report',async({page})=>{

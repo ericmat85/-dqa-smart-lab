@@ -1,10 +1,13 @@
+import {mockExternalFonts} from './fixtures/offline-fonts.mjs';
 import {resetVisibleListFilters,revealListSearch} from './list-filter-controls.mjs';
 import {captureBrowserEvidence} from '../scripts/ci/capture-evidence.mjs';
 import {test,expect} from '@playwright/test';
 import {INITIAL_ACCOUNTS} from '../src/demoAccounts.mjs';
 import {DEMO_EQUIPMENT} from '../src/demoEquipment.mjs';
 
-async function seed(page,theme){await page.addInitScript(({accounts,equipment,theme})=>{
+async function seed(page,theme){
+ await mockExternalFonts(page);
+await page.addInitScript(({accounts,equipment,theme})=>{
  localStorage.setItem('dqa-shared-demo-accounts-v1',JSON.stringify(accounts));localStorage.setItem('dqa-global-theme',theme);localStorage.setItem('dqa-completed-flow-provisioned-v1',JSON.stringify({created:false}));localStorage.setItem('dqa-equipment-demo-v1',JSON.stringify(equipment));
  for(const key of ['dqa-request-demo-v2','dqa-lms-reviews-v1','dqa_lab_demo_requests_v1','dqa-lab-operations-v1'])localStorage.setItem(key,'[]');
  localStorage.setItem('dqa-schedules-demo-v1',JSON.stringify(Array.from({length:25},(_,i)=>({id:`REPORT-DOMAIN-${i}`,requestId:`REQ-REPORT-${i}`,title:'低溫試驗',equipmentId:equipment[0].id,eq:equipment[0].name,owner:'陳工程師',ownerId:'U003',time:'2099-11-07',end:'2099-11-08',status:'已排程'}))));sessionStorage.setItem('dqa-lms-account-id','U001');

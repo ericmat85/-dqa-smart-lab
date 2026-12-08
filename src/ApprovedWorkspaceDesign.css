@@ -144,6 +144,10 @@ html body #root :is(.lms-enterprise,.rq-enterprise,.lab-enterprise) :is(table[cl
  background:var(--workspace-table-head)!important;color:var(--workspace-table-label)!important;border-bottom:1px solid var(--workspace-table-rule)!important;border-radius:0!important;font-weight:600;vertical-align:middle
 }
 html body #root :is(.lms-enterprise.theme-dark,.rq-enterprise.rq-theme-dark,.lab-enterprise.lab-theme-dark) :is(table[class],.archive-page table,.lab-panel table,.finance-table table) thead tr>th{background:var(--workspace-table-head)!important;color:var(--workspace-table-label)!important}
+/* Keep the active sort distinguishable from the configured dark header. */
+html body #root .lms-enterprise.theme-dark .schedule-table thead tr>th[aria-sort]{
+ background:var(--tab-tint)!important;color:var(--tab-accent)!important;
+}
 html body #root :is(.lms-enterprise,.rq-enterprise,.lab-enterprise) .workspace-primary-tabs[role=tablist]{height:var(--workspace-tab-height)!important;min-height:var(--workspace-tab-height)!important;max-height:var(--workspace-tab-height)!important;box-sizing:border-box;scrollbar-width:none;gap:0!important;align-items:stretch!important}
 html body #root :is(.lms-enterprise,.rq-enterprise,.lab-enterprise) .workspace-primary-tabs[role=tablist]::-webkit-scrollbar{display:none}
 html body #root :is(.lms-enterprise,.rq-enterprise,.lab-enterprise) .workspace-primary-tabs[role=tablist]>[role=tab]{height:var(--workspace-tab-height)!important;min-height:var(--workspace-tab-height)!important;max-height:var(--workspace-tab-height)!important;margin:0!important;padding:0 16px!important;box-sizing:border-box;display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:1.4!important}

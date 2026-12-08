@@ -94,7 +94,7 @@ test('virtual booking uses explicit wording and hands the native request to the 
 test('one-hour trial becomes completable only when its saved day deadline arrives',async({page},info)=>{
  const s=state();booked(s,'RUNNING');s.request.status='RUNNING';s.schedule.plan.hours_per_batch=1;
  const now=Date.parse('2026-12-10T12:00:00+08:00');s.schedule.starts_at=new Date(now-86400000+120000).toISOString();s.schedule.ends_at=new Date(now+120000).toISOString();
- await page.clock.install({time:now});await page.clock.pauseAt(now);await install(page,s,{who:'lab'});await page.goto('/lab/dashboard');await expect(page.getByText('試驗中',{exact:true}).last()).toBeVisible();await expect(page.getByRole('button',{name:'確認完成試驗'})).toHaveCount(0);
+ await page.clock.install({time:new Date(now-5000)});await page.clock.pauseAt(now);await install(page,s,{who:'lab'});await page.goto('/lab/dashboard');await expect(page.getByText('試驗中',{exact:true}).last()).toBeVisible();await expect(page.getByRole('button',{name:'確認完成試驗'})).toHaveCount(0);
  await page.clock.runFor(119000);await expect(page.getByRole('button',{name:'確認完成試驗'})).toHaveCount(0);await page.clock.runFor(2000);await expect(page.getByRole('button',{name:'確認完成試驗'})).toBeVisible();await captureBrowserEvidence(page,{path:info.outputPath('deadline-arrived.png'),fullPage:true});expect(s.writes).toHaveLength(0);expect(s.errors).toEqual([]);
 });
 async function runningEditor(page,s,who='planner'){booked(s,'RUNNING');s.request.status='RUNNING';await install(page,s,{who});await page.goto('/lms/schedule');await showAllSchedules(page);await page.getByRole('button',{name:'編輯排程',exact:true}).click();return page.getByRole('dialog',{name:'編輯試驗排程｜REQ-SHARED-SYNTHETIC'});}

@@ -282,7 +282,7 @@ export const ENGLISH_UI_ADDITIONS=Object.freeze({
  "校驗完成並確認合格後才可使用。": "The equipment may only be used after calibration is complete and it has been confirmed to pass.",
  "海外廠": "Overseas site",
  "追蹤資訊": "Tracking information",
- "送出問題": "Submit an issue",
+ "送出問題": "Send question",
  "高溫高濕試驗": "High-temperature, high-humidity test",
  "高溫試驗": "High-temperature test",
  "參數名稱已存在。": "Parameter name already exists.",

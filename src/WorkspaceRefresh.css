@@ -1,5 +1,6 @@
 /* Shared rhythm and breadcrumb palette. */
-html body #root :is(.rq-enterprise .rq-main,.lab-enterprise .lab-main,.lms-enterprise .dashboard-content){padding-top:0!important}
+/* Keep the frame flush on administration and report pages. Other workspace pages use the shared header spacing. */
+html body #root .lms-enterprise .dashboard-content:has(.admin-center-index, #admin-module-panel, .reports-management){padding-top:0}
 html body #root :is(.lms-enterprise,.rq-enterprise,.lab-enterprise) :is(.rq-topbar,.lab-global-header,.dashboard-topbar){background:var(--workspace-color-header-light,#DCE7F1)!important;color:var(--workspace-color-headerText-light,#30465F)!important}
 html body #root :is(.theme-dark,.rq-theme-dark,.lab-theme-dark) :is(.rq-topbar,.lab-global-header,.dashboard-topbar){background:var(--workspace-color-header-dark,#344352)!important;color:var(--workspace-color-headerText-dark,#FFFFFF)!important}
 html body #root :is(.rq-topbar,.lab-global-header,.dashboard-topbar) :is(.workspace-breadcrumbs,.rq-breadcrumbs,.lab-breadcrumbs,.lms-breadcrumbs){color:inherit!important}

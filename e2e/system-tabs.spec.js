@@ -7,9 +7,15 @@ test('request tabs stay transparent and use enterprise blue selection in both th
  const tabs=page.getByRole('tablist',{name:'我的委託與借用'}),selected=tabs.locator('[aria-selected=true]');
  for(const dark of [false,true]){
   if(dark)await page.locator('.system-header-actions .theme-toggle').click();
-  await expect(selected).toHaveCSS('color',dark?'rgb(133, 189, 255)':'rgb(8, 102, 232)');
-  for(const tab of await tabs.getByRole('tab').all()){await tab.hover();await expect(tab).toHaveCSS('background-color','rgba(0, 0, 0, 0)');}
-  await expect(selected.locator('span')).toHaveCSS('background-color',dark?'rgb(22, 58, 97)':'rgb(233, 242, 255)');
+  await expect(selected).toHaveCSS('color',dark?'rgb(230, 237, 247)':'rgb(23, 37, 59)');
+  for(const tab of await tabs.getByRole('tab').all()){
+   const active=await tab.getAttribute('aria-selected')==='true';
+   await tab.hover();await expect(tab).toHaveCSS('background-color',active?(dark?'rgb(16, 38, 61)':'rgb(255, 255, 255)'):'rgba(0, 0, 0, 0)');
+  }
+  const soft=await tabs.evaluate(el=>getComputedStyle(el).getPropertyValue('--soft').trim());
+  expect(soft).toMatch(/^#[a-f0-9]{6}$/i);
+  const rgb=[1,3,5].map(offset=>parseInt(soft.slice(offset,offset+2),16));
+  await expect(selected.locator('span')).toHaveCSS('background-color',`rgb(${rgb.join(', ')})`);
  }
  await page.setViewportSize({width:375,height:812});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });

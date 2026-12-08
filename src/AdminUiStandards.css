@@ -46,7 +46,6 @@ html body #root .lms-enterprise .settings-management .admin-workspace-hero{paddi
 html body #root .lms-enterprise .settings-management .admin-workspace-hero h3{font-size:24px;margin:8px 0}
 html body #root .lms-enterprise .settings-management .admin-hero-decoration{width:68px;height:68px}
 html body #root .lms-enterprise .settings-management .admin-module-card{gap:6px 12px!important;align-content:start}
-html body #root .lms-enterprise .settings-management .admin-card-open{margin-top:6px!important}
 @media(max-width:1050px){html body #root .lms-enterprise .admin-module-content .admin-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}html body #root .lms-enterprise .settings-management .admin-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){html body #root .lms-enterprise .settings-management .admin-card-grid{grid-template-columns:1fr}.admin-module-category{font-size:10px}html body #root .lms-enterprise .admin-module-content :is(.admin-section-top,.trial-catalog-heading){flex-wrap:wrap}html body #root .lms-enterprise .admin-module-content .admin-engine-grid{grid-template-columns:1fr}}
 html body #root .lms-enterprise .admin-module-content .admin-interface-settings{display:grid;gap:16px}
@@ -63,6 +62,9 @@ html body #root .lms-enterprise .admin-module-content :is(.trial-parameter-tabs,
 html body #root .lms-enterprise .admin-module-content .trial-parameter-tabs button>span{display:inline-flex;align-items:center;justify-content:center;height:20px;min-width:20px;padding:0 5px;border-radius:4px;background:var(--soft);font-size:11px;line-height:20px}
 html body #root .lms-enterprise .admin-module-content .system-data-tabs{padding:0 16px!important;margin-bottom:0!important}
 
-@media(max-width:650px){html body #root .lms-enterprise .settings-management .admin-card-open{position:absolute;inset:0;grid-column:auto;width:100%;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;font-size:0!important}html body #root .lms-enterprise .settings-management .admin-module-card{grid-template-columns:32px minmax(0,1fr) 24px}}
+@media(max-width:900px){
+  html body #root .lms-enterprise .settings-management .admin-card-open{position:absolute;inset:0;grid-column:auto;width:100%;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;font-size:0!important}
+}
+@media(max-width:650px){html body #root .lms-enterprise .settings-management .admin-module-card{grid-template-columns:32px minmax(0,1fr) 24px}}
 /* Phones keep the title centered; category remains available in the navigation tooltip. */
 @media(max-width:650px){html body #root .lms-enterprise .admin-module-category{display:none}}

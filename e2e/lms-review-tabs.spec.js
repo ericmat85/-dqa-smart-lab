@@ -48,13 +48,18 @@ test('LMS tabs use enterprise blue selection with transparent hover in either th
  await page.setViewportSize({width:1366,height:768});
  await page.addInitScript(accounts=>{localStorage.setItem('dqa-shared-demo-accounts-v1',JSON.stringify(accounts));sessionStorage.setItem('dqa-lms-account-id','U001');},INITIAL_ACCOUNTS);
  await page.goto('/lms/dashboard');
- async function checkTabs(tablist,dark,owner=page){
+ async function checkTabs(tablist,dark,owner=page,primary=true){
   const selected=tablist.locator('[role=tab][aria-selected=true]');
   const selectedId=await selected.evaluate(el=>el.id||el.textContent);
   for(const tab of (await tablist.getByRole('tab').all()).slice(0,2)){
    await owner.mouse.move(600,30);const initialColor=await tab.evaluate(el=>getComputedStyle(el).color);
-   await tab.hover();await expect(tab).toHaveCSS('color',dark?'rgb(133, 189, 255)':'rgb(8, 102, 232)');
-   await expect(tab).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+   const active=await tab.getAttribute('aria-selected')==='true';
+   const accent=dark?'rgb(133, 189, 255)':'rgb(8, 102, 232)';
+   const selectedText=dark?'rgb(230, 237, 247)':'rgb(23, 37, 59)';
+   const selectedSurface=dark?'rgb(16, 38, 61)':'rgb(255, 255, 255)';
+   await tab.hover();
+   await expect(tab).toHaveCSS('color',primary?(active?selectedText:'rgb(212, 226, 239)'):accent);
+   await expect(tab).toHaveCSS('background-color',primary&&active?selectedSurface:'rgba(0, 0, 0, 0)');
    await expect(tab).toHaveCSS('box-shadow','none');await expect(tab).toHaveCSS('border-top-width','0px');
    await expect.poll(()=>selected.evaluate(el=>el.id||el.textContent)).toBe(selectedId);
    await owner.mouse.move(600,30);await expect(tab).toHaveCSS('color',initialColor);
@@ -71,7 +76,7 @@ test('LMS tabs use enterprise blue selection with transparent hover in either th
    }
    if(name==='設備管理'||name==='物料管理'){
     const kind=name==='設備管理'?'設備':'物料';
-    await page.getByRole('button',{name:`${kind}資訊`,exact:true}).first().click();await checkTabs(page.getByRole('tablist',{name:`${kind}資訊分類`}),dark);
+    await page.getByRole('button',{name:`${kind}資訊`,exact:true}).first().click();await checkTabs(page.getByRole('tablist',{name:`${kind}資訊分類`}),dark,page,false);
     await page.getByRole('dialog').getByRole('button',{name:/關閉/}).first().click();
    }
   }
@@ -84,19 +89,19 @@ for(const [width,height] of [[1920,1080],[1366,768],[1280,720]])test(`LMS enterp
  await page.goto('/lms/dashboard');
  await expect(page.locator('.live-dashboard-meta')).toHaveCount(0);
  const content=page.locator('.dashboard-content'),launcher=page.getByRole('button',{name:'展開AI智能助理'});
- await expect(content).toHaveCSS('background-color','rgb(245, 247, 250)');
+ await expect(content).toHaveCSS('background-color','rgb(232, 237, 243)');
  await expect(launcher).toHaveCSS('background-color','rgb(8, 102, 232)');
  const icons=page.locator('.sidebar .lms-sidebar-icon');expect(await icons.count()).toBeGreaterThanOrEqual(9);
  for(const icon of await icons.all()){await expect(icon).toHaveCSS('stroke','rgb(255, 255, 255)');await expect(icon).toHaveAttribute('fill','none');}
  await captureBrowserEvidence(page,{path:test.info().outputPath(`dashboard-${width}x${height}.png`)});
  await page.locator('.sidebar').getByRole('button',{name:'試驗委託',exact:true}).click();
- await expect(content).toHaveCSS('background-color','rgb(245, 247, 250)');
+ await expect(content).toHaveCSS('background-color','rgb(232, 237, 243)');
  await page.getByRole('tab',{name:/待審查/}).click();
  await captureBrowserEvidence(page,{path:test.info().outputPath(`request-tabs-${width}x${height}.png`)});
  await page.locator('.system-header-actions .theme-toggle').click();
  await expect(launcher).toHaveCSS('background-color','rgb(8, 102, 232)');
- await expect(content).not.toHaveCSS('background-color','rgb(245, 247, 250)');
- await expect(page.getByRole('tab',{name:/待審查/})).toHaveCSS('color','rgb(133, 189, 255)');
+ await expect(content).not.toHaveCSS('background-color','rgb(232, 237, 243)');
+ await expect(page.getByRole('tab',{name:/待審查/})).toHaveCSS('color','rgb(230, 237, 247)');
  await expect(icons.first()).toHaveCSS('stroke','rgb(255, 255, 255)');
  expect(await page.pageErrors()).toEqual([]);
 });

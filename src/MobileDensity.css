@@ -81,7 +81,7 @@
   html body #root .dashboard-shell.lms-enterprise .live-dashboard .live-bar-slot{height:126px!important}
   html body #root .dashboard-shell.lms-enterprise .live-dashboard .live-composition{min-height:174px;gap:12px}
   html body #root :is(.dashboard-shell.lms-enterprise,.rq-app.rq-enterprise,.lab-shell.lab-enterprise) :is(.live-metric-grid,.summary-tiles,.lab-dashboard-stats,.rq-kpis){gap:10px;margin-bottom:12px}
-  html body #root :is(.dashboard-shell.lms-enterprise,.rq-app.rq-enterprise,.lab-shell.lab-enterprise) :is(.live-metric-grid>.live-metric,.summary-tiles>.summary-tile,.lab-dashboard-stats>.lab-stat-card,.rq-kpis>button){
+  html body #root :is(.dashboard-shell.lms-enterprise,.rq-app.rq-enterprise,.lab-shell.lab-enterprise) :is(.live-metric-grid>.live-metric,.summary-tiles>.summary-tile,.schedule-kpis>.equipment-activity-kpi,.lab-dashboard-stats>.lab-stat-card,.rq-kpis>button){
     min-height:60px!important;padding:8px 10px!important;box-shadow:none;border-radius:8px;gap:2px 8px;
   }
   html body #root :is(.dashboard-shell.lms-enterprise,.rq-app.rq-enterprise,.lab-shell.lab-enterprise) :is(.live-metric-icon,.lab-stat-icon,.rq-kpi-icon){
@@ -145,6 +145,7 @@
   }
   html body #root :is(.dashboard-shell.lms-enterprise,.rq-app.rq-enterprise,.lab-shell.lab-enterprise) :is(.dashboard-content,.rq-main,.lab-main){padding-top:10px}
   html body #root :is(.dashboard-shell.lms-enterprise,.rq-app.rq-enterprise,.lab-shell.lab-enterprise) :is(.live-metric-grid,.lab-dashboard-stats){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html body #root .dashboard-shell.lms-enterprise .schedule-kpis>:last-child:nth-child(odd){grid-column:1/-1}
   html body #root :is(.dashboard-shell.lms-enterprise,.lab-shell.lab-enterprise) :is(.live-metric-grid,.lab-dashboard-stats)>:last-child:nth-child(odd){grid-column:1/-1;min-height:48px!important}
   html body #root .rq-app.rq-enterprise .rq-editor-page .rq-entry-grid>label:has(>input[readonly]),
   html body #root .rq-app.rq-enterprise .rq-editor-page .rq-entry-card:first-child>.rq-entry-grid>label:last-child:nth-child(odd){grid-column:1/-1}

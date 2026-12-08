@@ -30,8 +30,11 @@ for(const theme of ['light','dark'])test(`lab information layout ${theme}: compa
  await expect(modal.getByRole('button',{name:'關閉委託單資訊',exact:true})).toBeFocused();
  expect(await modal.locator('.rq-request-detail-body').evaluate(el=>el.scrollTop)).toBe(0);
  await expect(page.getByRole('tooltip')).toHaveCount(0);
- expect(await modal.locator('.rq-demo-flow-section').evaluate(el=>parseFloat(getComputedStyle(el).paddingLeft))).toBeGreaterThanOrEqual(14);
- const history=modal.locator('.dqa-signature-history').first();
+ const demo=modal.getByText('Demo 流程歷程',{exact:true});
+ expect(await demo.evaluate(el=>parseFloat(getComputedStyle(el).paddingLeft))).toBeGreaterThanOrEqual(14);
+ await demo.click();await expect(modal.getByText(/測試流程完成/)).toBeVisible();
+ const history=modal.locator('details').filter({has:page.locator('summary',{hasText:'簽核歷程與送簽版本'})});
+ await history.locator('summary').click();await expect(history.locator('.dqa-signature-history').first()).toBeVisible();
  expect(await history.evaluate(el=>parseFloat(getComputedStyle(el).paddingLeft))).toBeGreaterThanOrEqual(12);
  await captureBrowserEvidence(modal,{path:test.info().outputPath(`request-information-${theme}.png`)});
  await page.keyboard.press('Escape');await expect(modal).toHaveCount(0);
