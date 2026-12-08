@@ -2,8 +2,9 @@
 import json
 import sqlite3
 import sys
+from concurrent.futures import wait
 from contextlib import closing, contextmanager
-from unittest.mock import create_autospec
+from unittest.mock import create_autospec, patch
 
 from test_business_ai import Ledger, Tests
 from gateway.e4_preview_ledger import nanos
@@ -51,7 +52,18 @@ def main():
     else:
         fixture.setUp()
     try:
-        result = fixture.generate(packet)
+        executor = fixture.app.states[packet["engine"]].service.executor
+        submit = executor.submit
+
+        def submit_packet(dispatch):
+            # Exercise the real ledger and mock HTTP worker before inspecting its packet.
+            # The separate deadline test uses the unmodified asynchronous executor.
+            future = submit(dispatch)
+            wait([future])
+            return future
+
+        with patch.object(executor, "submit", submit_packet):
+            result = fixture.generate(packet)
         assert result["execution_mode"] == "MOCK"
         assert result["operation_id"] == packet["operation_id"]
         assert len(fixture.calls) == 1
