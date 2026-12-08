@@ -7,15 +7,6 @@
 .schedule-table-region{width:100%;max-width:100%;min-width:0;overflow:visible}
 .schedule-table-region .schedule-table{width:100%;min-width:0;table-layout:fixed}
 .schedule-table-region .schedule-table th,.schedule-table-region .schedule-table td{white-space:normal;overflow-wrap:anywhere;padding:12px 6px}
-.schedule-table th:nth-child(1){width:14%}
-.schedule-table th:nth-child(2){width:10%}
-.schedule-table th:nth-child(3){width:13%}
-.schedule-table th:nth-child(4){width:13%}
-.schedule-table th:nth-child(5){width:8%}
-.schedule-table th:nth-child(6){width:12%}
-.schedule-table th:nth-child(7){width:14%}
-.schedule-table th:nth-child(8){width:7%}
-.schedule-table th:nth-child(9){width:9%}
 .schedule-table-region .schedule-timeline{min-width:0;max-width:100%;width:100%}
 .schedule-table-region .schedule-timeline-dates{flex-wrap:wrap;gap:3px}
 .schedule-table-region .schedule-timeline-dates>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
@@ -64,4 +55,38 @@
  #root .lms-enterprise.is-schedule-page .schedule-table .schedule-timeline-dates{gap:2px}
  #root .lms-enterprise.is-schedule-page .schedule-table .schedule-timeline-dates>span[aria-hidden=true]{display:none}
  #root .lms-enterprise.is-schedule-page .schedule-table-region>.data-pagination{max-width:100%;padding:12px 6px;box-sizing:border-box;border-top:1px solid var(--enterprise-border,var(--line))}
+}
+
+/* Fixed control columns and an automatic timeline share the remaining width.
+   Percentage calculations on table columns are not supported consistently. */
+.schedule-table .schedule-col-select{width:40px}
+.schedule-table .schedule-col-request{width:18%}
+.schedule-table .schedule-col-product{width:7%}
+.schedule-table .schedule-col-trial{width:15%}
+.schedule-table .schedule-col-equipment{width:11%}
+.schedule-table .schedule-col-operator{width:9%}
+.schedule-table .schedule-col-sample{width:11%}
+.schedule-table .schedule-col-timeline{width:auto}
+.schedule-table .schedule-col-status{width:9%}
+.schedule-table .schedule-col-actions{width:64px}
+#root .lms-enterprise.is-schedule-page .schedule-table-scroll{width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+#root .lms-enterprise.is-schedule-page .schedule-table.has-batch-selection{min-width:940px}
+#root .lms-enterprise.is-schedule-page .schedule-table :is(th,td){padding:7px 10px!important;line-height:1.4;vertical-align:middle}
+#root .lms-enterprise.is-schedule-page .schedule-table th{font-size:12px!important;line-height:1.35!important}
+#root .lms-enterprise.is-schedule-page .schedule-table .schedule-selection-cell{width:auto;min-width:0;padding:7px 4px!important;text-align:center!important}
+#root .lms-enterprise.is-schedule-page .schedule-table .schedule-edit-btn{width:36px;min-width:36px;min-height:36px;height:36px;padding:6px!important}
+#root .lms-enterprise.is-schedule-page .schedule-table .request-identifier{line-height:1.4}
+#root .lms-enterprise.is-schedule-page .schedule-table .template-status{font-size:11px;line-height:1.35;padding:3px 7px;min-height:22px}
+#root .lms-enterprise.is-schedule-page .schedule-page-heading{margin-bottom:12px!important}
+#root .lms-enterprise.is-schedule-page .schedule-heading-actions{gap:8px}
+#root .lms-enterprise.is-schedule-page .schedule-kpis{gap:10px;margin-bottom:12px!important}
+#root .lms-enterprise.is-schedule-page .schedule-kpis .summary-tile{min-height:60px;padding-block:10px!important}
+#root .lms-enterprise.is-schedule-page .schedule-batch-selection-bar{margin:10px 0;padding:7px 12px;gap:8px;min-height:40px;box-sizing:border-box}
+#root .lms-enterprise.is-schedule-page .schedule-batch-selection-bar>div{gap:10px}
+#root .lms-enterprise.is-schedule-page .schedule-batch-selection-bar .template-btn{min-height:28px;padding:4px 10px;font-size:12px}
+#root .lms-enterprise.is-schedule-page .schedule-views{margin-top:10px}
+#root .lms-enterprise.is-schedule-page .schedule-view-summary{padding:7px 12px}
+#root .lms-enterprise.is-schedule-page .template-page>.template-info{margin-top:10px;padding:8px 12px;line-height:1.5}
+@media(max-width:900px){
+ #root .lms-enterprise.is-schedule-page .schedule-table.has-batch-selection{min-width:1120px}
 }

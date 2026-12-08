@@ -13,7 +13,8 @@ test('compact help follows the request title and dashboard uses three distinct v
  for(const width of [1440,390]){
   await page.setViewportSize({width,height:900});
   const heading=page.getByRole('heading',{name:'試驗委託管理',exact:true});await expect(heading).toBeVisible();
-  const row=heading.locator('..'),button=row.getByRole('button',{name:'說明',exact:true});await expect(button).toHaveCSS('width','16px');await expect(button).toHaveCSS('height','16px');
+  const row=heading.locator('..'),button=row.getByRole('button',{name:'說明',exact:true});const art=button.locator('svg.help-tip-icon');await expect(art).toHaveCSS('width','16px');await expect(art).toHaveCSS('height','16px');
+  const hit=await button.boundingBox();expect(Math.min(hit.width,hit.height)).toBeGreaterThanOrEqual(32);
   const titleBox=await heading.boundingBox(),iconBox=await button.boundingBox();
   expect(Math.abs(titleBox.y+titleBox.height/2-iconBox.y-iconBox.height/2)).toBeLessThan(1);
   expect(iconBox.x).toBeGreaterThanOrEqual(titleBox.x+titleBox.width);
@@ -36,9 +37,14 @@ test('every schedule status tile filters, toggles off and uses enterprise blue s
 test('management summary tiles share schedule styling and help artwork is centered',async({page})=>{
  for(const name of ['排程管理','設備管理','物料管理','報表分析']){
   await page.locator('.sidebar').getByRole('button',{name,exact:true}).click();
+  if(name==='報表分析'){
+   const tabs=page.getByRole('tablist',{name:'報表分類'});await expect(tabs.getByRole('tab')).toHaveCount(6);
+   const equipment=tabs.getByRole('tab',{name:'設備概況'});await equipment.click();await expect(equipment).toHaveAttribute('aria-selected','true');
+  }else{
   const tile=page.locator('.summary-tiles > .summary-tile').first();await expect(tile).toBeVisible();
   await expect(tile).toHaveCSS('flex-direction','row');await expect(tile).toHaveCSS('border-radius','8px');
   if(await tile.getAttribute('aria-pressed')!=='true')await tile.click();await expect(tile).toHaveAttribute('aria-pressed','true');await expect(tile).toHaveCSS('border-top-color','rgb(8, 102, 232)');
+  }
   const icon=page.locator('.template-heading .help-tip-icon').first();
   const centers=await icon.evaluate(svg=>{const mark=svg.querySelector('.help-tip-mark').getBoundingClientRect(),circle=svg.getBoundingClientRect(),button=svg.closest('button').getBoundingClientRect();return [Math.abs(mark.x+mark.width/2-circle.x-circle.width/2),Math.abs(mark.y+mark.height/2-circle.y-circle.height/2),Math.abs(button.x+button.width/2-circle.x-circle.width/2),Math.abs(button.y+button.height/2-circle.y-circle.height/2)];});
   for(const delta of centers)expect(delta).toBeLessThan(.1);
@@ -52,7 +58,7 @@ test('lighter actions, export icon, larger brand and list-based settings retain 
  await expect(page.locator('.intelligent-launcher')).toHaveCSS('background-color','rgb(8, 102, 232)');
  await page.locator('.sidebar').getByRole('button',{name:'試驗委託',exact:true}).click();await expect(page.getByRole('link',{name:'歷史委託',exact:true})).toHaveCSS('background-color','rgb(255, 255, 255)');
  await page.locator('.sidebar').getByRole('button',{name:'報表分析',exact:true}).click();const exportButton=page.locator('.management-export-menu>summary');await expect(exportButton).toHaveCSS('background-color','rgb(8, 102, 232)');await expect(exportButton.locator('.report-export-icon')).toBeVisible();
- await page.locator('.sidebar').getByRole('button',{name:'系統管理',exact:true}).click();const settings=page.locator('.settings-management');await expect(settings.locator('.management-summary,.lab-system-rules')).toHaveCount(0);await expect(settings.locator('.settings-health-list>div')).toHaveCount(4);await expect(settings.getByRole('button',{name:'重新檢查',exact:true})).toHaveCSS('background-color','rgb(8, 102, 232)');await settings.getByRole('button',{name:'重新檢查',exact:true}).click();await expect(settings.getByRole('status')).toContainText('重新讀取本機資料');
+ await page.locator('.sidebar').getByRole('button',{name:'系統管理',exact:true}).click();const settings=page.locator('.settings-management');await expect(settings.locator('.management-summary,.lab-system-rules')).toHaveCount(0);await expect(settings.locator('.settings-health-list>div')).toHaveCount(0);await expect(settings.getByRole('button',{name:'重新檢查',exact:true})).toHaveCSS('background-color','rgb(8, 102, 232)');await settings.getByRole('button',{name:'重新檢查',exact:true}).click();await expect(settings.getByRole('region',{name:'工作區主題',exact:true}).getByRole('status')).toContainText('資料已重新讀取');
 });
 
 test('dashboard cards retain neutral surfaces and report filters keep their borders',async({page})=>{

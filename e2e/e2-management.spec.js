@@ -20,7 +20,7 @@ async function seed(page,{theme='light',actor='DEMO-LEVEL2',paused=false}={}){
 }
 const management=page=>page.getByRole('region',{name:'AI 排程設定與運行監控'});
 async function go(page,name){await page.locator('.sidebar').getByRole('button',{name,exact:true}).click();}
-async function goAI(page){await go(page,'系統管理');await page.getByRole('button',{name:'開啟AI 引擎管理',exact:true}).click();await page.getByRole('button',{name:'開啟AI 排程智慧化',exact:true}).click();}
+async function goAI(page){await go(page,'系統管理');await page.getByRole('button',{name:'開啟AI 引擎管理',exact:true}).click();await page.getByRole('button',{name:'AI 排程智慧化設定',exact:true}).click();}
 async function openSchedule(page){await go(page,'排程管理');await page.locator('tbody tr').filter({hasText:CASE}).getByRole('button',{name:'編輯排程',exact:true}).click();return page.getByRole('dialog',{name:new RegExp('編輯試驗排程.*'+CASE)});}
 
 for(const theme of ['light','dark'])test(`E2 management settings drive the original scheduler and monitor a verified Mock response ${theme}`,async({page,context})=>{
@@ -30,7 +30,7 @@ for(const theme of ['light','dark'])test(`E2 management settings drive the origi
   if(url.pathname==='/api/preview/session'){sessionCalls++;return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({authenticated:true,session_created:true,conversation_id:'a'.repeat(32)})});}
   if(url.pathname==='/api/preview/ui/live/E2'){
    apiCalls++;const body=route.request().postDataJSON(),req=body.schedule_context.request;expect(req.preparation_minutes).toBe(30);expect(req.cleanup_minutes).toBe(15);expect(Date.parse(req.deadline)-Date.parse(req.earliest)).toBeLessThanOrEqual(6*86400000);
-   const p=spawnSync('python',['-B','-c',"import json,sys;from gateway.e2_scheduling import evaluate;v=json.load(sys.stdin);print(json.dumps(evaluate(v['context'],v['now']/1000)))"],{input:JSON.stringify({context:body.schedule_context,now:Date.now()}),encoding:'utf8',env:{PATH:process.env.PATH,PYTHONPATH:process.cwd()+'/render-backend',LANG:'C.UTF-8'}});expect(p.status,p.stderr).toBe(0);const assessment=JSON.parse(p.stdout);expect(assessment.status).toBe('PROPOSAL_AVAILABLE');
+   const p=spawnSync('python',['-X','utf8','-B','-c',"import json,sys;from gateway.e2_scheduling import evaluate;v=json.load(sys.stdin);print(json.dumps(evaluate(v['context'],v['now']/1000)))"],{input:JSON.stringify({context:body.schedule_context,now:Date.now()}),encoding:'utf8',env:{PATH:process.env.PATH,PYTHONPATH:process.cwd()+'/render-backend',LANG:'C.UTF-8'}});expect(p.status,p.stderr).toBe(0);const assessment=JSON.parse(p.stdout);expect(assessment.status).toBe('PROPOSAL_AVAILABLE');
    await new Promise(resolve=>setTimeout(resolve,180));const trace='I-LOCAL-E2-MANAGEMENT';
    return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({synthetic:true,trace_id:trace,data:{engine:'E2',trace_id:trace,request_id:'O-'+'a'.repeat(64),writes:'NONE',requires_confirmation:true,summary:'本機 Mock：未呼叫真實模型。',risks:[],assessment,execution_mode:'MOCK',real_ai:false,provider:'MOCK_HTTP_TRANSPORT',model:'MOCK_ONLY',provider_request_id:'req_MOCK_E2_MANAGEMENT',provider_response_id:'resp_MOCK_E2_MANAGEMENT',usage:{input_tokens:80,output_tokens:40},estimated_cost_usd:'0.000028',selected_candidate_id:assessment.candidates[0].id}})});
   }

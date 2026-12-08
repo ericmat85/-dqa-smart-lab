@@ -607,7 +607,7 @@ tbody tr:hover { background:var(--soft); }
 .theme-dark .request-modal-close { color: #e8eef8; background: #17263d; border-color: #34445c; }
 .theme-dark .request-modal-body .approval-steps .approved { background: #123d2a; border-color: #216a43; }
 @keyframes requestModalFadeIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes requestModalRiseIn { from { opacity: .7; transform: translateY(10px) scale(.99); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes requestModalRiseIn { from { opacity: .7; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 650px) {
   .request-modal-backdrop { align-items: flex-end; padding: 0; }
   .request-modal { width: 100%; max-height: 92vh; border-radius: 16px 16px 0 0; }

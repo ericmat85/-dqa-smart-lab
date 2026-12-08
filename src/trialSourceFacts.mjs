@@ -31,6 +31,8 @@ export function explicitHours(source){
  if(present(source.durationMinutes)){const v=numeric(source.durationMinutes);if(!Number.isFinite(v)||v<=0)throw new TrialInputError('原始試驗分鐘數無效。');return v/60;}
  if(present(source.durationDays)){const v=numeric(source.durationDays);if(!Number.isFinite(v)||v<=0)throw new TrialInputError('原始試驗天數無效，請先確認試驗資料。');return v*24;}
  const text=[source.specification,source.testSpec].filter(x=>typeof x==='string').join('\n'),values=[];
+ const totals=[...text.matchAll(/^(?:試驗總工時|Total test duration)\s*[:：]\s*(\d+(?:\.\d+)?)\s*(?:小時|hours?)\s*[。.]?\s*$/gim)].map(m=>Number(m[1]));
+ if(totals.length){if(totals.some(n=>!Number.isFinite(n)||n<=0||n>24000)||new Set(totals).size!==1)throw new TrialInputError('原始試驗時長不一致，請先確認試驗規範。');return totals[0];}
  for(const m of text.matchAll(/(?:持續|時長|試驗時間|duration)\s*[:：=]?\s*(\d+(?:\.\d+)?)\s*(小時|hours?|hrs?|h|天|days?)/gi))values.push(Number(m[1])*(/^(?:天|day)/i.test(m[2])?24:1));
  for(const m of text.matchAll(/(-?\d+(?:\.\d+)?)\s*(?:小時|hours?\b|hrs?\b|h\b)/gi)){if(Number(m[1])<=0)throw new TrialInputError('原始試驗時長無效，請先確認試驗資料。');values.push(Number(m[1]));}
  for(const m of text.matchAll(/(-?\d+(?:\.\d+)?)\s*(分鐘|minutes?\b|mins?\b|秒|seconds?\b|secs?\b)/gi)){if(Number(m[1])<=0)throw new TrialInputError('原始試驗時長無效。');values.push(Number(m[1])/( /^(?:秒|second|sec)/i.test(m[2])?3600:60));}
