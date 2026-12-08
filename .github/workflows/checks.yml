@@ -9,6 +9,8 @@ jobs:
   demo:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    outputs:
+      playwright_version: ${{ steps.playwright.outputs.version }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -16,6 +18,9 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Read installed Playwright version for the browser image
+        id: playwright
+        run: node -p "'version=' + require('playwright/package.json').version" >> "$GITHUB_OUTPUT"
       - run: npm run lint
       - uses: actions/setup-python@v5
         with:
@@ -27,7 +32,9 @@ jobs:
       - run: npm run build
   browser:
     needs: demo
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v${{ needs.demo.outputs.playwright_version }}-noble
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -59,7 +66,13 @@ jobs:
           cache: pip
           cache-dependency-path: render-backend/e4-mock.requirements.txt
       - run: python -m pip install --requirement render-backend/e4-mock.requirements.txt
-      - run: npx playwright install --with-deps chromium
+      - name: Build the offline signature preview for both browser projects
+        if: matrix.mode == 'business-ai'
+        run: |
+          node scripts/build-signature-port-preview.mjs "$RUNNER_TEMP/signature-preview"
+          preview="$RUNNER_TEMP/signature-preview/digital-signature-port-preview.html"
+          test -s "$preview"
+          echo "SIGNATURE_PORT_PREVIEW_FILE=$preview" >> "$GITHUB_ENV"
       - id: browser_tests
         run: npm run test:e2e -- --shard=${{ matrix.shard }} --reporter=line,json
         env:
