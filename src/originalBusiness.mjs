@@ -46,16 +46,22 @@ const facade={
 export function appStorage(){return enabled?facade:globalThis.localStorage;}
 function emit(){listeners.forEach(fn=>fn());if(typeof window!=='undefined')for(const name of ['dqa:request-updated','dqa:review-updated','dqa:schedules-updated','dqa:equipment-updated','dqa:roles-updated','dqa:trial-catalog-updated','dqa:business-change','dqa:management-preferences'])window.dispatchEvent(new Event(name));}
 export function subscribeOriginalBusiness(fn){listeners.add(fn);return()=>listeners.delete(fn);}
+function matchingDraftDetails(row){
+ if(row?.revision==null)return null;
+ const cached=signatureDetails.get(row.id);
+ return cached?.revision===row.revision?cached:null;
+}
 function requestRow(r){
  const preapproval=(raw.preapproval_requests||[]).find(p=>p.request_id===r.id);
- const details=r.form_details||{},owner=(raw.members||[]).find(m=>m.id===r.owner_member_id),dept=(raw.departments||[]).find(d=>d.id===owner?.department_id),trial=(raw.trials||[]).find(t=>t.id===r.trial_id),full=signatureDetails.get(r.id);
+ const details=r.form_details||{},owner=(raw.members||[]).find(m=>m.id===r.owner_member_id),dept=(raw.departments||[]).find(d=>d.id===owner?.department_id),trial=(raw.trials||[]).find(t=>t.id===r.trial_id),full=matchingDraftDetails(r);
  const recordedPlan=(raw.schedules||[]).find(s=>s.request_id===r.id&&!['CANCELLED','DRAFT'].includes(s.status))?.plan;
  const equipmentMode=recordedPlan?(recordedPlan.equipment_mode||(recordedPlan.outsourced?'OUTSOURCED':'REQUIRED')):details.priority==='委外'||trial?.test_type==='OUTSOURCED'||trial?.profile_code==='EMC'?'OUTSOURCED':trial?.profile_code==='DROP'?'NONE':'REQUIRED';
  const versions=(raw.workflow_versions||[]).filter(v=>v.request_id===r.id).sort((a,b)=>b.version-a.version),document=versions.find(v=>v.id===r.request_document_version_id);
  const records=(raw.workflow_events||[]).filter(e=>e.request_id===r.id&&e.request_document_version_id).sort((a,b)=>a.created_at.localeCompare(b.created_at)).map(e=>{const image=(raw.workflow_signatures||[]).find(v=>v.approval_event_id===e.id),doc=versions.find(v=>v.id===e.request_document_version_id);return {id:e.id,stage:({REQUESTER:'委託送出',REQUEST_MANAGER:'直屬主管簽核',LMS_1:1,LMS_2:2,LAB_PREPARE:'試驗前準備填寫',LAB_RECEIVE:'執行者接收確認',LAB_COMPLETE:'試驗完成確認'})[e.stage]||e.stage,actor:e.actor_label||(raw.members||[]).find(m=>m.id===e.actor_member_id)?.display_name||'',actorId:e.actor_member_id,decision:({SUBMIT:'送出',APPROVE:'核准',RETURN:'退回'})[e.decision]||e.decision,comment:e.comment||'',at:e.created_at,signatureId:image?.id,signatureSha256:image?.signature_sha256,documentVersion:doc?.version,documentSha256:doc?.document_sha256,documentVersionId:doc?.id};});
+ const trialSnapshot=r.trial_snapshot??full?.trial_snapshot;
  const currentRecords=records.filter(e=>e.documentVersionId===r.request_document_version_id),submission=currentRecords.find(e=>e.stage==='委託送出'),manager=currentRecords.find(e=>e.stage==='直屬主管簽核');
  const status=({DRAFT:'草稿',AWAITING_REQUEST_MANAGER:'待主管簽核',AWAITING_LMS_REVIEW:'待審查',AWAITING_SCHEDULING:'待排程',AWAITING_LAB_RECEIPT:'待確認',RUNNING:'執行中',COMPLETED:'已完成',AWAITING_REPORT_REVIEW:'待審核',AWAITING_VIEW_CONFIRMATION:'待查閱',CLOSED:'已結案',RETURNED:'退件',CANCELLED:'取消'})[r.status]||r.status;
- return {...details,preapprovalWorkflow:preapproval?.flow_version==='PREAPPROVAL_V2',preflightWorkflow:preapproval?.preflight_required===true,sampleCode:preapproval?.sample_code||'',preparationReady:preapproval?.preparation_ready===true,hasPreparation:preapproval?.has_preparation===true,equipmentMode,outsourced:equipmentMode==='OUTSOURCED',projectGroupId:r.project_group_id||null,projectItemIndex:r.project_item_index||null,projectCode:r.project_group_id?'PRJ-'+r.project_group_id.replaceAll('-','').toUpperCase():'',executionKind:r.execution_kind||'REAL',id:r.legacy_id,databaseId:r.id,trialDatabaseId:r.trial_id,sourceRevision:r.revision,businessDatabase:true,databaseStatus:r.status,ownerId:r.owner_member_id,requester:owner?.display_name||records.find(e=>e.stage==='委託送出')?.actor||'',department:dept?.name||'',product:details.product??r.product_code??'',productCode:r.product_code||'',customer:r.customer_name||'',quantity:r.quantity===null?'':String(r.quantity),dueDate:r.requested_date||'',sampleSpaceUnits:r.sample_space_units??'',purpose:Array.isArray(details.purpose)?details.purpose:r.purpose?[r.purpose]:[],testItems:Array.isArray(details.testItems)&&details.testItems.length?details.testItems:trial?[trial.name]:[],specification:r.specification||'',judgementCriteria:r.acceptance||'',draftSignature:full&&full.revision===r.revision?full.draft_signature_data||'':'',status,createdAt:r.created_at||'',updatedAt:r.updated_at||'',supervisorId:r.supervisor_member_id||'',signatureRecords:records,history:records.map(e=>[e.at,e.actor,e.stage,e.decision,e.comment].join(' ')),requesterSignatureAt:submission?.at||'',supervisorSignatureAt:manager?.at||'',approvalDate:manager?.at||'',approvalNote:(r.status==='RETURNED'?currentRecords.filter(e=>e.decision==='退回').at(-1)?.comment:manager?.comment)||'',approver:manager?.actor||'',reviewLevel:r.request_review_level||0,documentVersionId:document?.id,documentVersion:document?.version,documentSha256:document?.document_sha256,documentVersions:versions};
+ return {...details,preapprovalWorkflow:preapproval?.flow_version==='PREAPPROVAL_V2',preflightWorkflow:preapproval?.preflight_required===true,sampleCode:preapproval?.sample_code||'',preparationReady:preapproval?.preparation_ready===true,hasPreparation:preapproval?.has_preparation===true,equipmentMode,outsourced:equipmentMode==='OUTSOURCED',projectGroupId:r.project_group_id||null,projectItemIndex:r.project_item_index||null,projectCode:r.project_group_id?'PRJ-'+r.project_group_id.replaceAll('-','').toUpperCase():'',executionKind:r.execution_kind||'REAL',id:r.legacy_id,databaseId:r.id,trialDatabaseId:r.trial_id,savedTrialVersion:trialSnapshot?.version||'',sourceRevision:r.revision,businessDatabase:true,databaseStatus:r.status,ownerId:r.owner_member_id,requester:owner?.display_name||records.find(e=>e.stage==='委託送出')?.actor||'',department:dept?.name||'',product:details.product??r.product_code??'',productCode:r.product_code||'',customer:r.customer_name||'',quantity:r.quantity===null?'':String(r.quantity),dueDate:r.requested_date||'',sampleSpaceUnits:r.sample_space_units??'',purpose:Array.isArray(details.purpose)?details.purpose:r.purpose?[r.purpose]:[],testItems:Array.isArray(details.testItems)&&details.testItems.length?details.testItems:trial?[trial.name]:[],specification:r.specification||'',judgementCriteria:r.acceptance||'',draftSignature:full?.draft_signature_data||'',status,createdAt:r.created_at||'',updatedAt:r.updated_at||'',supervisorId:r.supervisor_member_id||'',signatureRecords:records,history:records.map(e=>[e.at,e.actor,e.stage,e.decision,e.comment].join(' ')),requesterSignatureAt:submission?.at||'',supervisorSignatureAt:manager?.at||'',approvalDate:manager?.at||'',approvalNote:(r.status==='RETURNED'?currentRecords.filter(e=>e.decision==='退回').at(-1)?.comment:manager?.comment)||'',approver:manager?.actor||'',reviewLevel:r.request_review_level||0,documentVersionId:document?.id,documentVersion:document?.version,documentSha256:document?.document_sha256,documentVersions:versions};
 }
 
 function project(){
@@ -100,17 +106,45 @@ export function clearOriginalIdentity(){identityEpoch++;me=null;raw={};signature
 export async function logoutOriginalBusiness(){const result=businessClient.request('/logout',{method:'POST',body:{}});clearOriginalIdentity();return result;}
 export function startOriginalBusinessSync(){if(!enabled)return()=>{};let stopped=false;const update=()=>{if(stopped||!me||globalThis.document?.visibilityState==='hidden')return;refreshOriginalBusiness({background:true}).catch(error=>{if(error.status===401)clearOriginalIdentity();});};const timer=setInterval(update,15000);globalThis.addEventListener?.('focus',update);return()=>{stopped=true;clearInterval(timer);globalThis.removeEventListener?.('focus',update);};}
 
-export function hasOriginalDraftDetails(id){const row=(raw.requests||[]).find(r=>r.legacy_id===id);return !!row&&signatureDetails.get(row.id)?.revision===row.revision;}
+export function hasOriginalDraftDetails(id){const row=(raw.requests||[]).find(r=>r.legacy_id===id);return Boolean(matchingDraftDetails(row));}
 async function fetchOriginalDraft(id){const epoch=identityEpoch;const row=(raw.requests||[]).find(r=>r.legacy_id===id);if(!row)throw Error('委託草稿不存在或沒有權限。');const result=await businessClient.request('/data/requests/'+row.id);if(!result.data.length)throw Error('委託草稿不存在或沒有權限。');if(!me||identityEpoch!==epoch)throw Object.assign(Error('SESSION_REVOKED'),{code:'SESSION_REVOKED'});const full=result.data[0];projectionVersion++;signatureDetails.set(full.id,full);raw.requests=raw.requests.map(r=>r.id===full.id?full:r);project();emit();return requestRow(full);}
 export function loadOriginalDraft(id){if(!detailLoads.has(id))detailLoads.set(id,fetchOriginalDraft(id).finally(()=>detailLoads.delete(id)));return detailLoads.get(id);}
+function originalTrialForSelection(source, selectedName) {
+ if (!source || !selectedName) return null;
+ const trial=(raw.trials||[]).find(item=>item.id===source.trial_id);
+ if (!trial) return null;
+ const names=[trial.name,...(trial.aliases||[]),source.form_details?.testItems?.[0],source.trial_snapshot?.name];
+ return names.includes(selectedName) ? trial : null;
+}
+export function draftTrialReview(form) {
+ const source=(raw.requests||[]).find(request=>request.id===form.databaseId);
+ const trial=originalTrialForSelection(source,form.testItems?.[0]);
+ const stages=[];
+ const savedStages=Array.isArray(form.compoundStages)?form.compoundStages:[];
+ for (const [index,stage] of savedStages.entries()) {
+  const current=(raw.trials||[]).find(item=>item.id===stage.trial_id && item.enabled);
+  if (current && (stage.trial_revision!==current.revision || stage.name!==current.name || stage.profile_id!==current.profile_code)) {
+   stages.push({stage,index,current});
+  }
+ }
+ return {trial:trial?.enabled && form.savedTrialVersion!==trial.specification_version ? trial : null,stages};
+}
 export async function saveOriginalDraft({id,form,signature='',existingId=null,expectedRevision}){
  const source=existingId?(raw.requests||[]).find(r=>r.legacy_id===existingId):null;if(existingId&&!source)throw Error('委託草稿不存在或沒有權限。');
- const trial=(raw.trials||[]).find(t=>[t.name,...(t.aliases||[])].includes(form.testItems?.[0]));
+ const keepTrial=originalTrialForSelection(source,form.testItems?.[0]);
+ const trial=keepTrial||(raw.trials||[]).find(t=>t.enabled&&[t.name,...(t.aliases||[])].includes(form.testItems?.[0]));
  const details=Object.fromEntries(['product','productType','project','customerPartNo','priority','testItems','purpose','purposeOther','sampleSource','sampleSourceOther','sourceInHouseContent','sourceOverseasContent','sourceCustomerContent','sourceSupplierContent','sourceCompetitorContent','productVersion','pcbaVersion','softwareVersion','manufactureDate','sampleDescription','judgementRequired','notes','compoundStages','compoundVersion'].filter(k=>(!k.endsWith('Content')&&!['compoundStages','compoundVersion'].includes(k))||Object.hasOwn(form,k)).map(k=>[k,form[k]??(['testItems','purpose','sampleSource'].includes(k)?[]:'')]));
  if(Array.isArray(form.compoundStages)&&form.compoundMode)details.compoundMode=form.compoundMode;
  if(Array.isArray(form.compoundStages)&&form.compoundLabel)details.compoundLabel=form.compoundLabel;
- if(Array.isArray(form.compoundStages))details.compoundStages=compoundProtocol(form.compoundStages.map(r=>({...r,quantity:form.quantity,durationHours:r.duration_minutes/60,judgementCriteria:r.acceptance})),raw.trials);
+ if(Array.isArray(form.compoundStages)&&(!source||JSON.stringify(form.compoundStages)!==JSON.stringify(source.form_details?.compoundStages))){
+  if(draftTrialReview(form).stages.length)throw Object.assign(Error('COMPOUND_CATALOG_CHANGED'),{code:'COMPOUND_CATALOG_CHANGED'});
+  details.compoundStages=compoundProtocol(form.compoundStages.map(r=>({...r,quantity:form.quantity,durationHours:r.duration_minutes/60,judgementCriteria:r.acceptance})),raw.trials);
+ }
  const data={trial_id:trial?.id||null,product_code:form.productCode||form.product||'',customer_name:form.customer||'',purpose:(form.purpose||[]).join('、'),quantity:String(form.quantity??'').trim()===''?null:Number(form.quantity),requested_date:form.dueDate||null,specification:form.specification||'',acceptance:form.judgementCriteria||'',form_details:details,draft_signature_data:signature};
+ if(keepTrial){
+  if(form.reviewedTrial?.id===trial.id)data.reviewed_trial_version=form.reviewedTrial.version;
+  else delete data.trial_id;
+ }
  const epoch=identityEpoch;
  const result=await businessClient.request('/data/requests'+(source?'/'+source.id:''),{method:source?'PATCH':'POST',body:source?{expected_revision:expectedRevision??source.revision,data}:{id,data,execution_kind:form.executionKind==='VIRTUAL'?'VIRTUAL':'REAL'}});
  if(!me||identityEpoch!==epoch)throw Object.assign(Error('SESSION_REVOKED'),{code:'SESSION_REVOKED'});projectionVersion++;signatureDetails.set(result.data.id,result.data);raw.requests=[...(raw.requests||[]).filter(r=>r.id!==result.data.id),result.data];project();emit();return requestRow(result.data);

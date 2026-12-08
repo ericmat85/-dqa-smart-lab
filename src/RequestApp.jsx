@@ -16,7 +16,7 @@ import useResourceMutation from './useResourceMutation.js';
 import ResourceOperationNotice from './ResourceOperationNotice.jsx';
 import {canCreateFormalRequest,requestAction,submitErrors} from './requestWorkflowClient.mjs';
 import {resourceCan,requestWorkflowEnabled,businessIdentity} from './originalBusiness.mjs';
-import {originalBusinessEnabled,originalBusinessAccount,loginOriginalBusiness,logoutOriginalBusiness,originalBusinessError,subscribeOriginalBusiness,loadOriginalDraft,hasOriginalDraftDetails,saveOriginalDraft,saveOriginalProject} from './originalBusiness.mjs';
+import {originalBusinessEnabled,originalBusinessAccount,loginOriginalBusiness,logoutOriginalBusiness,originalBusinessError,subscribeOriginalBusiness,loadOriginalDraft,hasOriginalDraftDetails,draftTrialReview,saveOriginalDraft,saveOriginalProject} from './originalBusiness.mjs';
 import {appStorage} from './originalBusiness.mjs';
 import MobileSearchInput from './MobileSearchInput.jsx';
 import useTrialCatalog from './useTrialCatalog.js';
@@ -129,6 +129,7 @@ export default function RequestApp() {
   const testReference=getTestReference(testCandidate);
   const [form, setForm] = useState(emptyForm);
   const [editingDraftId, setEditingDraftId] = useState(null);
+  const versionReview=editingDraftId&&originalBusinessEnabled()?draftTrialReview(form):null;
   const editingSnapshot=useRef(null),draftOperation=useRef(null),draftSaving=useRef(false);
   const [search, setSearch] = useState(()=>route.query.get('q')||'');
   const [reviewTab, setReviewTab] = useState(()=>route.query.get('tab')==='read'?'read':'approval');
@@ -431,6 +432,14 @@ export default function RequestApp() {
 <section className="rq-entry-card">
   <div className="rq-entry-card-title"><span className="rq-entry-number">2</span><div><b>試驗項目與試驗規範</b><small>Test Items & Specifications</small></div></div>
   {isProjectEntry(form)?<ProjectTrialsEditor form={form} onChange={setForm} catalog={testOptions} error={formErrors.projectItems}/>:<>
+  {versionReview?.trial&&form.reviewedTrial?.version!==versionReview.trial.specification_version&&<section className="template-info" aria-label="核對試驗版本">
+    <strong>試驗目錄已改版</strong><p>{form.savedTrialVersion||'版本未記錄'} → {versionReview.trial.specification_version}</p>
+    <details><summary>查看現行規範與判定條件</summary><pre>{versionReview.trial.specification}</pre><p>{versionReview.trial.acceptance}</p></details>
+    <button type="button" className="rq-btn rq-btn-light" onClick={()=>{const t=versionReview.trial;setForm({...form,testItems:[t.name],reviewedTrial:{id:t.id,version:t.specification_version},specification:t.specification,judgementCriteria:t.acceptance});}}>套用現行規範與判定條件</button>
+  </section>}
+  {versionReview?.stages.map(({stage,index,current})=><section key={index} className="template-info"><strong>{stage.label} · 階段目錄已改版</strong><p>{stage.trial_revision} → {current.revision}</p>
+    <details><summary>查看現行規範與判定條件</summary><pre>{current.specification}</pre><p>{current.acceptance}</p></details>
+    <button type="button" className="rq-btn rq-btn-light" onClick={()=>setForm({...form,compoundStages:form.compoundStages.map((s,i)=>i===index?{...s,name:current.name,trial_revision:current.revision,profile_id:current.profile_code,specification:current.specification,acceptance:current.acceptance}:s)})}>套用此階段規範與判定條件</button></section>)}
   <div className="rq-test-edit-wrap"><table className="rq-test-edit-table"><thead><tr><th>試驗項目</th><th>試驗規範／試驗手法</th></tr></thead><tbody><tr><td>  <div className="rq-entry-field"><label className="rq-label">試驗項目（單選／送簽必填）</label><button type="button" data-field="testItems" aria-invalid={Boolean(formErrors.testItems)} className="rq-test-picker-trigger" disabled={Array.isArray(form.compoundStages)} onClick={()=>{setTestSearch('');setTestCandidate(form.testItems[0]||'');setTestPickerOpen(true);}}><span>{form.testItems.length ? `已選擇：${form.testItems.join('、')}` : '請搜尋並選擇試驗項目'}</span><b>⌕　搜尋試驗名稱</b></button></div>
 </td><td>  <div className="rq-entry-grid rq-entry-grid-one"><label htmlFor="rq-specification"><span className="rq-field-heading">試驗規範／試驗手法（送簽必填，可修改參考內容）<HelpTip>已依所選試驗項目帶入參考內容。此版本為前端示範目錄，正式使用時需串接 LMS 核准規範資料庫。</HelpTip></span><textarea id="rq-specification" className="rq-input rq-textarea" data-field="specification" aria-invalid={Boolean(formErrors.specification)} value={form.specification} onChange={e=>setForm({...form,specification:e.target.value})} placeholder="選取試驗項目後自動帶入參考規範；請依核准版本確認並可直接修改…"/></label></div></td></tr></tbody></table></div>
 </>}

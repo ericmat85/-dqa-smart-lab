@@ -34,6 +34,9 @@ async function install(page,s,who='owner'){
   const handler=createBusinessHandler({env:{BUSINESS_ENABLED:'true',BUSINESS_ORIGIN:origin,BUSINESS_COOKIE_KEY:key,BUSINESS_SUPABASE_URL:'https://mmazbwzdiizabikmiily.supabase.co',BUSINESS_SUPABASE_ANON_KEY:'x.'+Buffer.from(JSON.stringify({role:'anon',ref:'mmazbwzdiizabikmiily'})).toString('base64url')+'.synthetic'},fetchImpl:async(raw,options)=>{
    expect(options.headers.Authorization).toBe('Bearer SYNTHETIC_ACCESS');const name=new URL(raw).pathname;if(name==='/auth/v1/user')return Response.json({id:user,email:who+'@example.invalid',email_confirmed_at:new Date().toISOString()});const args=JSON.parse(options.body);if(name.endsWith('/check_browser_session'))return Response.json(tenant);expect(args.p_tenant).toBe(tenant);(s.bffCalls||=[]).push(name.split('/').at(-1));
    if((name.endsWith('/prepare_request_operation')||name.endsWith('/prepare_request_template_operation')))return Response.json({state:'PLANNED',id:args.p_operation});
+   if(name.endsWith('/execute_request_operation')&&s.staleSignedTrial&&args.p_command.action==='MANAGER_APPROVE'){
+    return Response.json({code:'PT409',message:'SIGNED_TRIAL_VERSION_REVIEW_REQUIRED'},{status:409});
+   }
    if((name.endsWith('/execute_request_operation')||name.endsWith('/execute_request_template_operation'))){s.writes.push({operation_id:args.p_operation,command:args.p_command,who});try{return Response.json(apply(s,args.p_command,who,args.p_operation));}catch([code,status]){return Response.json({message:code},{status});}}
    if(name.endsWith('/request_operation_result'))return Response.json(s.receipts.get(args.p_operation)||{state:'PLANNED'});throw Error('Unexpected synthetic BFF RPC');
   }});let packet,status;const cookie=COOKIE+'='+sealSession({id:session,tenant,nonce:'synthetic',access:'SYNTHETIC_ACCESS',refresh:'SYNTHETIC_REFRESH',expires:Date.now()+3600000,absolute:Date.now()+3600000},key);
@@ -88,3 +91,82 @@ test('project 70 independently edited items submit once through original request
 test('project lost save acknowledgement reconciles automatically without duplicate batch',async({page})=>{test.setTimeout(60000);const s=state();s.projectLost=true;await newProject(page,s);await page.getByRole('button',{name:/^送出主管簽核/}).click();await expect(page).toHaveURL(/\/request\/requests\?q=PRJ-/);expect(s.projectWrites).toHaveLength(1);expect(s.signatures).toHaveLength(70);expect(s.errors).toEqual([]);});
 test('mapped first-level review requires checklist and sends inputs with the actual signature',async({page},info)=>{const s=state();preLms(s);s.stageMapping=['lms1AllowedYesCheck','lms1CriteriaClearNoCheck','lms1SampleCode','lms1Signature'].map((field,i)=>({field,sheet:'合成',cell:'A'+(i+1)}));await install(page,s,'lms1');await lmsOpen(page);const d=page.getByRole('dialog'),form=d.getByRole('region',{name:'一階主管委託單填寫'});await expect(form.getByLabel('委託需求是否被許可',{exact:true})).toHaveValue('');await upload(page);await d.getByRole('button',{name:'核准第 1 階',exact:true}).click();await expect(d.getByRole('status').filter({hasText:'請填寫'})).toBeVisible();expect(s.writes).toHaveLength(0);await form.getByLabel('委託需求是否被許可',{exact:true}).selectOption('yes');await form.getByLabel('測試項目規範與判定基準是否清楚',{exact:true}).selectOption('no');await form.getByLabel('測試件編號',{exact:true}).fill('SYN-001');await form.screenshot({path:info.outputPath('first-review-checklist.png')});await d.getByRole('button',{name:'核准第 1 階',exact:true}).click();await expect.poll(()=>s.rows[0].request_review_level).toBe(1);expect(s.writes).toHaveLength(1);expect(s.writes[0].command.template_fields).toEqual({allowed:'yes',criteriaClear:'no',sampleCode:'SYN-001'});expect(s.writes[0].command.signature_data).toBe(SIG);expect(s.errors).toEqual([]);});
 test('unavailable checklist blocks approval while return remains available',async({page})=>{const s=state();preLms(s);s.stageError=true;await install(page,s,'lms1');await lmsOpen(page);await upload(page);await page.getByRole('button',{name:'核准第 1 階',exact:true}).click();expect(s.writes).toHaveLength(0);await page.getByRole('textbox',{name:'審查意見（退回時請填寫）',exact:true}).fill('合成退回原因');await page.getByRole('button',{name:'退回委託',exact:true}).click();await expect.poll(()=>s.rows[0].status).toBe('RETURNED');expect(s.writes[0].command.template_fields).toBeUndefined();});
+
+test('a compound draft retains historical stages until each changed stage is reviewed',async({page})=>{
+ const s=state(),row=s.rows[0];
+ const parent={...s.trials[0],id:id(300),name:'複合式環境試驗',aliases:[],profile_code:'COMPOUND_ENVIRONMENT'};
+ s.trials.push(parent);
+ row.trial_id=parent.id;
+ row.trial_snapshot={trial_id:parent.id,name:parent.name,version:parent.specification_version};
+ const components=s.trials.slice(0,2);
+ const savedStages=components.map((trial,index)=>({
+  trial_id:trial.id,trial_revision:1,profile_id:trial.profile_code,name:trial.name,label:'合成階段 '+(index+1),
+  duration_minutes:trial.duration_hours*60,operation:'continuous',specification:'原始階段規範',acceptance:'原始階段判定',judgementRequired:true,
+ }));
+ row.form_details={...row.form_details,testItems:[parent.name],compoundMode:'CONTINUOUS',compoundStages:savedStages};
+ for(const trial of components)trial.revision=2;
+ await install(page,s);
+ await ownerEditor(page);
+ const adopt=page.getByRole('button',{name:'套用此階段規範與判定條件'});
+ await expect(adopt).toHaveCount(2);
+ await page.getByLabel(/產品代碼/).first().fill('UPDATED');
+ await page.getByRole('button',{name:'儲存草稿',exact:true}).first().click();
+ await expect.poll(()=>s.draftWrites.length).toBe(1);
+ expect(s.draftWrites[0].data.form_details.compoundStages).toEqual(savedStages);
+ await page.goto('/request/edit/REQ-SYNTHETIC-1');
+ await adopt.first().click();
+ await expect(adopt).toHaveCount(1);
+ await adopt.click();
+ await expect(adopt).toHaveCount(0);
+ await page.getByRole('button',{name:'儲存草稿',exact:true}).first().click();
+ await expect.poll(()=>s.draftWrites.length).toBe(2);
+ expect(s.draftWrites[1].data.form_details.compoundStages).toEqual(savedStages.map((stage,i)=>({
+  ...stage,trial_revision:2,specification:components[i].specification,acceptance:components[i].acceptance,
+ })));
+ expect(s.errors).toEqual([]);
+});
+
+test('a signed trial conflict returns HTTP 409 and the manager can return the original version for correction',async({page})=>{
+ const s=state();
+ preSubmit(s);
+ s.throughBff=true;
+ s.staleSignedTrial=true;
+ const signedHash=s.versions[0].document_sha256;
+ await install(page,s,'manager');
+ await page.goto('/request/cases/REQ-SYNTHETIC-1');
+ await upload(page);
+ const response=page.waitForResponse(r=>new URL(r.url()).pathname==='/api/business/workflow/execute');
+ await page.getByRole('button',{name:'✓ 核准委託單',exact:true}).click();
+ expect((await response).status()).toBe(409);
+ await expect(page.getByText(/送簽後試驗目錄已改版。請退回補正/).first()).toBeVisible();
+ expect(s.rows[0].status).toBe('AWAITING_REQUEST_MANAGER');
+ expect(s.writes).toHaveLength(0);
+ expect(s.signatures).toHaveLength(1);
+ await page.getByPlaceholder('請輸入核准說明或退件補正事項…').fill('請核對新版試驗規範後重新送簽');
+ await page.getByRole('button',{name:'退回補正',exact:true}).click();
+ await expect.poll(()=>s.rows[0].status).toBe('RETURNED');
+ expect(s.versions).toHaveLength(1);
+ expect(s.versions[0].document_sha256).toBe(signedHash);
+ expect(s.writes.map(w=>w.command.action)).toEqual(['RETURN']);
+ expect(s.bffCalls.filter(call=>call==='execute_request_operation')).toHaveLength(2);
+ expect(s.errors).toEqual([]);
+});
+
+test('legacy draft keeps its signed reference on routine edits and requires explicit adoption',async({page})=>{
+ const s=state(),r=s.rows[0],trial=s.trials.find(t=>t.id===r.trial_id);
+ r.trial_snapshot={trial_id:trial.id,name:trial.name,version:'OLD-CATALOG'};
+ r.specification='舊版測試規範';r.acceptance='舊版判定';
+ await install(page,s);await ownerEditor(page);
+ const review=page.getByRole('region',{name:'核對試驗版本'});
+ await expect(review).toContainText('OLD-CATALOG');
+ await page.getByLabel(/產品代碼/).first().fill('UPDATED');
+ await page.getByRole('button',{name:'儲存草稿',exact:true}).first().click();
+ await expect.poll(()=>s.draftWrites.length).toBe(1);
+ expect(s.draftWrites[0].data).not.toHaveProperty('trial_id');
+ expect(s.draftWrites[0].data.specification).toBe('舊版測試規範');
+ await page.goto('/request/edit/REQ-SYNTHETIC-1');
+ await review.getByRole('button',{name:'套用現行規範與判定條件'}).click();
+ await page.getByRole('button',{name:'儲存草稿',exact:true}).first().click();
+ await expect.poll(()=>s.draftWrites.length).toBe(2);
+ expect(s.draftWrites[1].data).toMatchObject({trial_id:trial.id,reviewed_trial_version:trial.specification_version,specification:trial.specification,acceptance:trial.acceptance});
+});
