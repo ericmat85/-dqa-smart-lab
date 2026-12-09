@@ -15,10 +15,10 @@ export async function install(page,s,{admin=true}={}){
  }
  if(path.startsWith('/execution/')){(s.executions??=[]).push(b);return bad('HUMAN_ACCESS_DENIED');}
  if(path==='/planning/prepare'){if(!admin)return bad('PLANNING_ACCESS_DENIED');return send({data:{state:'PLANNED',id:b.operation_id}});}
- if(path==='/planning/execute'){
+ if(path==='/planning/confirm'){
   if(!admin)return bad('PLANNING_ACCESS_DENIED');s.writes.push(b);const c=b.command;if(c.expected_request_revision!==s.request.revision)return bad('REVISION_CONFLICT',409);if(s.conflict)return bad('PLANNING_RESOURCE_CONFLICT',409);
   const revision=(s.drafts[0]?.revision||0)+1;if(c.expected_draft_revision!==revision-1)return bad('REVISION_CONFLICT',409);
-  s.drafts=[{id:id(30),request_id:s.request.id,request_revision:s.request.revision,document_version_id:id(20),revision,plan:{sample_space_units:c.data.sample_space_units,executor_id:c.data.executor_id,executor_label:'合成執行人',allocations:[{equipment_id:id(12),quantity:3,space_units:3*c.data.sample_space_units}],start_date:c.data.start_date,end_date:c.data.end_date,hours_per_batch:250,sample_code:c.data.sample_code,note:c.data.note,preparation_minutes:0,cleanup_minutes:0}}];s.receipts.set(b.operation_id,{state:'SAVED',revision,reserved:false});if(s.delay)await new Promise(resolve=>s.release=resolve);if(s.unknown)return send({error:{code:'WRITE_OUTCOME_UNKNOWN'},outcome_unknown:true},503);return send({data:s.receipts.get(b.operation_id)});
+  s.drafts=[{id:id(30),request_id:s.request.id,request_revision:s.request.revision,document_version_id:id(20),revision,plan:{sample_space_units:c.data.sample_space_units,executor_id:c.data.executor_id,executor_label:'合成執行人',allocations:[{equipment_id:id(12),quantity:3,space_units:3*c.data.sample_space_units}],start_date:c.data.start_date,end_date:c.data.end_date,hours_per_batch:250,sample_code:c.data.sample_code,note:c.data.note,preparation_minutes:0,cleanup_minutes:0}}];s.receipts.set(b.operation_id,{state:'SAVED',revision,scope:'CONFIRMED',reserved:true,schedule_id:id(941)});if(s.delay)await new Promise(resolve=>s.release=resolve);if(s.unknown)return send({error:{code:'WRITE_OUTCOME_UNKNOWN'},outcome_unknown:true},503);return send({data:s.receipts.get(b.operation_id)});
  }
  if(path.startsWith('/planning/result/'))return send({data:s.receipts.get(path.split('/').at(-1))||{state:'PLANNED'}});return bad('ROUTE_NOT_FOUND',404);
  });

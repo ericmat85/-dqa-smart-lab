@@ -20,6 +20,7 @@ export function translateText(value,language=locale,depth=0){
  if(ENGLISH_UI[text])return value.replace(text,ENGLISH_UI[text]);
  // Translate known generated paragraphs line by line before applying dynamic templates.
  if(depth<4&&text.includes('\n'))return value.replace(text,text.split('\n').map(line=>translateText(line,language,depth+1)).join('\n'));
+ const confirmedCount=text.match(/^確認排程（(\d+)）$/);if(confirmedCount)return `Confirm schedule (${confirmedCount[1]})`;
  const requestCount=text.match(/^共 (\d+) 筆(借用)? · 每頁最多 (\d+) 筆(.*)$/);if(requestCount)return `${requestCount[1]} ${requestCount[2]?'loans':'records'} · Up to ${requestCount[3]} per page${requestCount[4]?' · Due dates and workflow status are shown separately':''}`;
  const page=text.match(/^第\s*(\d+)\s*頁$/);if(page)return `Page ${page[1]}`;
  const version=text.match(/^第\s*(\d+)\s*版$/);if(version)return `Version ${version[1]}`;

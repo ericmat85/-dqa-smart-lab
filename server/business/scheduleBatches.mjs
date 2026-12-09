@@ -6,8 +6,8 @@ export async function handleScheduleBatches({path,req,parsed,session,rpc,bodyOf,
  if(parsed.searchParams.size)throw new ApiError(422,'QUERY_INVALID');
  const result=path.match(/^\/schedule-batches\/result\/([a-f0-9-]{36})$/);
  if(result&&UUID.test(result[1])&&req.method==='GET')return reply(200,{data:await rpc('schedule_batch_result',{p_tenant:session.tenant,p_operation:result[1]},session.access)});
- if(req.method!=='POST'||!['/schedule-batches/prepare','/schedule-batches/execute'].includes(path))throw new ApiError(405,'METHOD_DENIED');
+ if(req.method!=='POST'||!['/schedule-batches/prepare','/schedule-batches/execute','/schedule-batches/confirm'].includes(path))throw new ApiError(405,'METHOD_DENIED');
  const body=await bodyOf(req,18000);fields(body,path.endsWith('/prepare')?['operation_id','command']:['operation_id']);if(!UUID.test(body.operation_id||''))throw new ApiError(422,'BATCH_FIELDS_INVALID');
  if(path.endsWith('/prepare')&&!validBatchCommand(body.command))throw new ApiError(422,'BATCH_FIELDS_INVALID');
- markWrite();return reply(200,{data:await rpc(path.endsWith('/prepare')?'prepare_schedule_batch':'execute_schedule_batch',{p_tenant:session.tenant,p_operation:body.operation_id,...(path.endsWith('/prepare')?{p_command:body.command}:{})},session.access)});
+ markWrite();return reply(200,{data:await rpc(path.endsWith('/prepare')?'prepare_schedule_batch':path.endsWith('/confirm')?'confirm_schedule_batch':'execute_schedule_batch',{p_tenant:session.tenant,p_operation:body.operation_id,...(path.endsWith('/prepare')?{p_command:body.command}:{})},session.access)});
 }
