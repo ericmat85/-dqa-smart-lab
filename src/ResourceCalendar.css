@@ -1,0 +1,26 @@
+.resource-calendar-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,340px);gap:16px;align-items:start}
+.resource-calendar-fields{min-width:0}
+.reservation-calendar{box-sizing:border-box;min-width:0;padding:16px;display:grid;gap:12px;border:1px solid var(--enterprise-border,#dce4f1);border-radius:8px;background:var(--enterprise-card,#fff);color:var(--enterprise-text,#17253b)}
+.reservation-calendar :is(header,nav){display:flex;align-items:center;justify-content:space-between;gap:8px}
+.reservation-calendar :is(h4,p){margin:0}
+.reservation-calendar small{color:var(--enterprise-muted,#65738a)}
+.reservation-calendar button{font:inherit;color:inherit;background:transparent;border:1px solid transparent;border-radius:5px;cursor:pointer;padding:4px 8px}
+.reservation-calendar button:focus-visible,.reservation-calendar .day[aria-pressed=true]{outline:2px solid var(--enterprise-primary,#405fe0);outline-offset:-2px}
+.reservation-calendar button:disabled{opacity:.5;cursor:default}
+.reservation-tabs{display:flex;background:var(--enterprise-soft,#edf2f8);padding:3px;border-radius:6px}
+.reservation-tabs button{flex:1}
+.reservation-tabs button[aria-pressed=true]{background:var(--enterprise-card,#fff);font-weight:700;box-shadow:0 1px 3px #14253a22}
+.reservation-calendar select{width:100%;min-width:0}
+.reservation-name,.reservation-agenda{overflow-wrap:anywhere}
+.reservation-calendar nav button,.reservation-agenda header button{border-color:var(--enterprise-border,#dce4f1)}
+.reservation-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+.reservation-grid small{padding-bottom:4px}
+.reservation-grid .day{min-height:32px;padding:2px;font-variant-numeric:tabular-nums}
+.reservation-legend{display:flex;flex-wrap:wrap;gap:8px;font-size:.84em}
+.reservation-legend span::before{content:'';display:inline-block;margin-right:4px;width:.65em;height:.65em;border-radius:50%}
+.reservation-grid .proposed,.reservation-legend span:nth-child(1)::before{background:#dbeafe;color:#1e40af}
+.reservation-grid .busy,.reservation-legend span:nth-child(2)::before{background:#ffebbf;color:#75450a}
+.reservation-grid .conflict,.reservation-legend span:nth-child(3)::before{background:#fbd2cd;color:#8e251b}
+.reservation-agenda{display:grid;gap:8px;padding-top:12px;border-top:1px solid var(--enterprise-border,#dce4f1)}
+.reservation-agenda article{display:grid;gap:3px}
+@media(max-width:1050px){.resource-calendar-layout{grid-template-columns:minmax(0,1fr)}}

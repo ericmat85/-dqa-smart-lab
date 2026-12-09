@@ -14,7 +14,17 @@ import AiScheduleButton from './AiScheduleButton.jsx';
 import NativeScheduleAutomation from './NativeScheduleAutomation.jsx';
 import {equipmentMatches,enabledExecutors,equipmentConditionFit} from './scheduleEquipment.mjs';
 
-export default function ScheduleArrangement({editing,form,onChange,equipment,accounts,onRecommend,onAutomationSaved,message,onRefresh,modelCandidates,onApplyCandidate,applyingCandidate=false,planningPreview}) {
+import ResourceCalendar from './ResourceCalendar.jsx';
+
+export default function ScheduleArrangement(props) {
+  if (!props.editing.businessDatabase) return <ArrangementFields {...props}/>;
+  return <div className="resource-calendar-layout">
+    <div className="resource-calendar-fields"><ArrangementFields {...props}/></div>
+    <ResourceCalendar key={props.editing.requestDatabaseId} {...props}/>
+  </div>;
+}
+
+function ArrangementFields({editing,form,onChange,equipment,accounts,onRecommend,onAutomationSaved,message,onRefresh,modelCandidates,onApplyCandidate,applyingCandidate=false,planningPreview}) {
   const outsourced=resourceFreeTrial(editing),manual=trialResourceMode(editing)==='NONE';
   const selected=equipment.find(row=>row.id===form.equipmentId);
   const executors=enabledExecutors(accounts);

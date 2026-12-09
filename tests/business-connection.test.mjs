@@ -21,6 +21,7 @@ function fixture(){const sessions=new Map(),calls=[];let failWrite=false,failRev
  if(['maintenance_overview','preview_case_cleanup','execute_case_cleanup','restore_case_cleanup','case_cleanup_result'].includes(rpc)){assert.equal(body.p_tenant,A);if(maintenanceError)return json({message:maintenanceError},400);if(failWrite&&rpc==='execute_case_cleanup')throw Error('synthetic lost acknowledgement');return json({source:'DATABASE',state:rpc==='restore_case_cleanup'?'RESTORED':'RECYCLED'});}
  if(rpc==='human_workflow_snapshot'){assert.equal(body.p_tenant,A);return json({human_reports:[],human_report_events:[],human_schedules:[],human_workflow_enabled:false});}
  if(rpc==='schedule_draft_snapshot'){assert.equal(body.p_tenant,A);return json({schedule_drafts:[],schedule_executors:[],schedule_draft_scope:'DRAFT_ONLY',formal_booking_enabled:false});}
+ if(rpc==='schedule_resource_calendar')return json([]);
  if(rpc==='preview_schedule_draft'){if(maintenanceError)return json({message:maintenanceError},400);return json({scope:'DRAFT_ONLY',reserved:false,end_date:'2027-01-11'});}
  if(rpc==='confirm_schedule'){
   if(maintenanceError)return json({message:maintenanceError},400);
@@ -341,4 +342,19 @@ test('trial version conflicts give the signer an actionable conflict response', 
   assert.equal(response.body.error.code,code);
   assert.ok(!response.body.outcome_unknown);
  }
+});
+
+test('resource calendar reads one month through the authenticated tenant session',async()=>{
+ const f=fixture(),cookie=await login(f);
+ const body={request_id:A,resource_id:U,kind:'equipment',month:'2027-01-01'};
+ const read=(fields,session)=>call(f.handler,'/planning/calendar',{method:'POST',cookie:session,body:fields});
+ assert.equal((await read(body)).status,401);
+ for(const invalid of [{month:'2027-01-02'},{kind:'all'},{p_tenant:A}]){
+  assert.equal((await read({...body,...invalid},cookie)).status,422);
+ }
+ const result=await read(body,cookie);
+ assert.equal(result.status,200);assert.deepEqual(result.body.data,[]);
+ const calls=f.calls.filter(c=>c.url.pathname.endsWith('/schedule_resource_calendar'));
+ assert.equal(calls.length,1);assert.equal(calls[0].options.headers.Authorization,'Bearer ACCESS_TOKEN');
+ assert.deepEqual(JSON.parse(calls[0].options.body),{p_tenant:A,p_request:A,p_kind:'equipment',p_resource:U,p_month:'2027-01-01'});
 });

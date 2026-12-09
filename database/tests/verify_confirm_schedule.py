@@ -18,6 +18,17 @@ def internal(sql):
         sql = sql.replace(w['auth'](n), w['auth'](2))
     return execute(setup + request('SUBMIT',1) + request('MANAGER_APPROVE',2) + sql, 'REAL')
 
+def confirm_pair(other):
+    return f"""RESET ROLE;{w['auth'](2)}
+            SELECT dqa_business.prepare_schedule_batch('{T}','{BATCH}', jsonb_build_object(
+                'expected_member','{OWN}', 'options',jsonb_build_object(
+                    'earliest','{p["START"]}', 'latest',('{p["START"]}'::date+31)::text),
+                'selection',jsonb_agg(jsonb_build_object(
+                    'request_id',q.id,'expected_request_revision',q.revision,'expected_draft_revision',0,
+                    'sample_space_units',1,'equipment_count',1,'sample_code','') ORDER BY q.id)))
+            FROM dqa_business.requests q WHERE q.tenant_id='{T}' AND q.id IN ('{REQ}','{other}');
+            SELECT dqa_business.confirm_schedule_batch('{T}','{BATCH}');"""
+
 class Tests(unittest.TestCase):
     def check(self, result, expected):
         self.assertEqual(result.returncode, 0, result.stderr[-3500:])
@@ -77,15 +88,7 @@ class Tests(unittest.TestCase):
     def test_two_selected_internal_requests_reserve_once_in_a_batch(self):
         other = 'ed000000-0000-4000-8000-000000000001'
         setup = p['other_request']().split('SELECT dqa_business.save_preapproval_sample_number', 1)[0]
-        sql = setup + f"""RESET ROLE;{w['auth'](2)}
-            SELECT dqa_business.prepare_schedule_batch('{T}','{BATCH}', jsonb_build_object(
-                'expected_member','{OWN}', 'options',jsonb_build_object(
-                    'earliest','{p["START"]}', 'latest',('{p["START"]}'::date+31)::text),
-                'selection',jsonb_agg(jsonb_build_object(
-                    'request_id',q.id,'expected_request_revision',q.revision,'expected_draft_revision',0,
-                    'sample_space_units',1,'equipment_count',1,'sample_code','') ORDER BY q.id)))
-            FROM dqa_business.requests q WHERE q.tenant_id='{T}' AND q.id IN ('{REQ}','{other}');
-            SELECT dqa_business.confirm_schedule_batch('{T}','{BATCH}');
+        sql = setup + confirm_pair(other) + f"""
             SELECT dqa_business.confirm_schedule_batch('{T}','{BATCH}');
             RESET ROLE;
             SELECT count(*), count(DISTINCT s.request_id), count(DISTINCT s.id),
