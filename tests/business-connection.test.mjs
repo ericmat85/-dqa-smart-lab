@@ -22,6 +22,11 @@ function fixture(){const sessions=new Map(),calls=[];let failWrite=false,failRev
  if(rpc==='human_workflow_snapshot'){assert.equal(body.p_tenant,A);return json({human_reports:[],human_report_events:[],human_schedules:[],human_workflow_enabled:false});}
  if(rpc==='schedule_draft_snapshot'){assert.equal(body.p_tenant,A);return json({schedule_drafts:[],schedule_executors:[],schedule_draft_scope:'DRAFT_ONLY',formal_booking_enabled:false});}
  if(rpc==='preview_schedule_draft'){if(maintenanceError)return json({message:maintenanceError},400);return json({scope:'DRAFT_ONLY',reserved:false,end_date:'2027-01-11'});}
+ if(rpc==='confirm_schedule'){
+  if(maintenanceError)return json({message:maintenanceError},400);
+  if(failWrite)throw Error('synthetic lost acknowledgement');
+  return json({state:'SAVED',scope:'CONFIRMED',operation_id:body.p_operation,request_id:body.p_command.request_id,schedule_id:U,reserved:true});
+ }
  if(['prepare_schedule_draft','execute_schedule_draft','schedule_draft_result'].includes(rpc)){assert.equal(body.p_tenant,A);if(maintenanceError)return json({message:maintenanceError},400);if(failWrite&&rpc==='execute_schedule_draft')throw Error('synthetic lost acknowledgement');return json({state:rpc==='prepare_schedule_draft'?'PLANNED':'SAVED',id:body.p_operation,reserved:false});}
  if(['preview_flow_test','execute_flow_test','flow_test_run','flow_test_result'].includes(rpc)){assert.equal(body.p_tenant,A);assert.equal(options.headers.Authorization,'Bearer ACCESS_TOKEN');if(maintenanceError)return json({message:maintenanceError},400);if(failWrite&&rpc==='execute_flow_test')throw Error('synthetic lost acknowledgement');return json({id:'ab100000-0000-4000-8000-000000000001',purpose:'FLOW_TEST',state:'SAVED',percent:50,source:{legacy_id:'REQ-SYNTHETIC',starts_at:'2026-12-01T00:00:00+08:00',ends_at:'2026-12-02T00:00:00+08:00',nominal_hours:1,trial_name:'<script>bad</script>'},events:[],production_mutations:false});}
  if(['prepare_project_request','execute_project_request','project_request_result'].includes(rpc)){assert.equal(body.p_tenant,A);assert.equal(options.headers.Authorization,'Bearer ACCESS_TOKEN');if(maintenanceError)return json({message:maintenanceError},400);if(failWrite&&rpc==='execute_project_request')throw Error('synthetic lost acknowledgement');return json({state:rpc==='prepare_project_request'?'PLANNED':'SAVED',id:body.p_operation});}
@@ -101,6 +106,20 @@ test('workflow image/document endpoints reject query tenant overrides',async()=>
 
 const planningBody={operation_id:'ef200000-0000-4000-8000-000000000001',command:{request_id:'ef000000-0000-4000-8000-000000000001',expected_request_revision:6,expected_draft_revision:0,data:{sample_space_units:2,equipment_ids:['ef100000-0000-4000-8000-000000000001'],equipment_revisions:{'ef100000-0000-4000-8000-000000000001':1},executor_id:U,executor_revision:1,start_date:'2027-01-01',end_date:'2027-01-11',sample_code:'SYNTHETIC',note:'',preparation_minutes:0,cleanup_minutes:0}}};
 test('schedule draft commands use actor tenant and never call booking RPCs',async()=>{const f=fixture(),cookie=await login(f);for(const path of ['/planning/prepare','/planning/execute'])assert.equal((await call(f.handler,path,{method:'POST',body:planningBody,cookie})).status,200);const calls=f.calls.filter(c=>c.url.pathname.endsWith('_schedule_draft'));assert.equal(calls.length,2);assert.ok(calls.every(c=>JSON.parse(c.options.body).p_tenant===A));assert.equal((await call(f.handler,'/planning/result/'+planningBody.operation_id,{cookie})).status,200);});
+test('single schedule confirmation uses the signed session and propagates resource conflicts',async()=>{
+ const f=fixture(),cookie=await login(f);
+ const confirm=()=>call(f.handler,'/planning/confirm',{method:'POST',body:planningBody,cookie});
+ const accepted=await confirm();
+ assert.equal(accepted.status,200);
+ assert.equal(accepted.body.data.scope,'CONFIRMED');
+ const rpc=f.calls.find(c=>c.url.pathname.endsWith('/confirm_schedule'));
+ assert.deepEqual(JSON.parse(rpc.options.body),{p_tenant:A,p_operation:planningBody.operation_id,p_command:planningBody.command});
+ assert.equal(rpc.options.headers.Authorization,'Bearer ACCESS_TOKEN');
+ f.setMaintenanceError('PLANNING_RESOURCE_CONFLICT');
+ const blocked=await confirm();
+ assert.equal(blocked.status,409);
+ assert.equal(blocked.body.error.code,'PLANNING_RESOURCE_CONFLICT');
+});
 test('schedule command cannot inject booking state or actor',async()=>{const f=fixture(),cookie=await login(f),body=structuredClone(planningBody);body.command.status='BOOKED';assert.equal((await call(f.handler,'/planning/execute',{method:'POST',body,cookie})).status,422);body.command=structuredClone(planningBody.command);body.command.data.executor_member_id=U;assert.equal((await call(f.handler,'/planning/execute',{method:'POST',body,cookie})).status,422);assert.equal(f.calls.filter(c=>c.url.pathname.endsWith('/execute_schedule_draft')).length,0);});
 test('lost schedule draft acknowledgement is unknown and never retried',async()=>{const f=fixture(),cookie=await login(f);f.setFailWrite(true);const r=await call(f.handler,'/planning/execute',{method:'POST',body:planningBody,cookie});assert.equal(r.status,503);assert.equal(r.body.outcome_unknown,true);assert.equal(f.calls.filter(c=>c.url.pathname.endsWith('/execute_schedule_draft')).length,1);});
 test('schedule conflicts and read-only permission are distinct errors',async()=>{const f=fixture(),cookie=await login(f);for(const [code,status] of [['PLANNING_RESOURCE_CONFLICT',409],['PLANNING_ACCESS_DENIED',403]]){f.setMaintenanceError(code);const r=await call(f.handler,'/planning/execute',{method:'POST',body:planningBody,cookie});assert.equal(r.status,status);assert.equal(r.body.error.code,code);}});
