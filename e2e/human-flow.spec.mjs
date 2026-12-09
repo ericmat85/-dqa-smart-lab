@@ -23,6 +23,7 @@ async function install(page,s,{admin=true,who='planner'}={}){
  if(path==='/trial-templates/inbox')return send({data:{rows:[]}});
  if(path==='/trial-templates')return send({data:{trials:[],files:[],hidden_builtin_template_ids:[]}});
  if(path==='/templates/blank')return send({data:{rows:[],builtin_visible:true,default_template_id:'BLANK',revision:0,can_manage:who==='planner'}});
+ if(path==='/planning/calendar')return send({data:[]});
  if(path==='/planning/preview'){const c=b.command;return send({data:{scope:'DRAFT_ONLY',reserved:false,scheduling_unit:'DAY',scheduling_days:11,hours_per_batch:250,start_date:c.data.start_date,end_date:END,sample_space_units:c.data.sample_space_units}});}
  if(path==='/planning/prepare'){if(!admin)return bad('PLANNING_ACCESS_DENIED');return send({data:{state:'PLANNED',id:b.operation_id}});}
  if(path==='/planning/execute'){
