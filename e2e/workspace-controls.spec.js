@@ -46,11 +46,12 @@ for(const width of [1920,1366,390])for(const theme of ['light','dark'])test(`sum
  const labCards=page.locator('.lab-dashboard-stats>.lab-stat-card');
  await expect(labCards).toHaveCount(5);
  await expect(labCards.locator(':scope > div > span')).toHaveText(['待確認','已排程','試驗中','已完成','已逾期']);
- for(const card of await labCards.all()){
+ if(width===390)await expect(labCards.last()).toHaveCSS('grid-column','1 / -1');
+ for(const [index,card] of (await labCards.all()).entries()){
   await expect(card).toBeVisible();
   if(width===390){
-   // The compact design specifies a 60px minimum and a 60px rendered card in whole CSS pixels.
-   await expect(card).toHaveCSS('min-height','60px');
+   // The last card spans the row with a smaller minimum. Measure all five rendered heights.
+   await expect(card).toHaveCSS('min-height',index===4?'48px':'60px');
    expect(await card.evaluate(element=>element.offsetHeight)).toBe(60);
   }else{
    expect((await card.boundingBox()).height).toBe(68);
