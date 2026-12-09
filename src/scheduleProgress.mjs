@@ -1,5 +1,5 @@
 import {isVirtualRequest} from './requestExecutionKind.mjs';
-import {profileById,trialExecution,executionFraction} from './trialProfiles.mjs';
+import {profileById,trialExecution,executionFraction,taipeiDay} from './trialProfiles.mjs';
 export function scheduleTimestamp(value,end=false) {
   if(!value)return null;
   const text=String(value);
@@ -13,12 +13,14 @@ export function scheduleTimestamp(value,end=false) {
 }
 export function scheduleProgress(row,now) {
   if(!row.time||!row.end||!['已排程','試驗中','進行中','暫停中','已完成'].includes(row.status))return {phase:'unscheduled',label:'尚未排程'};
+  const savedStart=scheduleTimestamp(row.time);
+  if(savedStart===null)return {phase:'invalid',label:'日期待確認'};
   let plan=null;
   if(row.trialProfileId&&!row.demoAccelerator){
-   try{const profile=profileById(row.trialProfileId);plan=trialExecution(profile,String(row.time).slice(0,10),(row.allocations||[]).map(a=>({...a,capacity:profile.id==='VIBRATION_DURABILITY'?1:a.quantity})),profile.fixed_duration?profile.hours:Number(row.durationHours));}
+   try{const profile=profileById(row.trialProfileId);plan=trialExecution(profile,taipeiDay(savedStart),(row.allocations||[]).map(a=>({...a,capacity:profile.id==='VIBRATION_DURABILITY'?1:a.quantity})),profile.fixed_duration?profile.hours:Number(row.durationHours));}
    catch{return {phase:'invalid',label:'試驗資料待確認'};}
   }
-  const start=plan?.start_ms??scheduleTimestamp(row.time),baseEnd=plan?.end_ms??scheduleTimestamp(row.end,true);
+  const start=plan?.start_ms??savedStart,baseEnd=plan?.end_ms??scheduleTimestamp(row.end,true);
   const paused=Number.isFinite(Date.parse(row.pauseStartedAt));
   const held=paused?Math.max(0,now-Date.parse(row.pauseStartedAt)):0;
   const end=baseEnd===null?null:baseEnd+Number(row.pauseTotalMs||0)+held;

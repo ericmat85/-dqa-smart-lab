@@ -13,5 +13,11 @@ const projects=modes.flatMap(([name,mode])=>{
 export default defineConfig({
  testDir:'./e2e',outputDir:'./test-results',fullyParallel:false,workers:2,retries:0,timeout:45000,expect:{timeout:10000},projects,
  use:{timezoneId:'Asia/Taipei',actionTimeout:10000,trace:'retain-on-failure',screenshot:'only-on-failure',launchOptions:{...(executablePath?{executablePath}:{}),args:['--disable-dev-shm-usage']}},
- webServer:modes.map(([name,mode])=>({command:'npm run dev -- --host 127.0.0.1 --port '+browserModePort(name,offset)+' --strictPort',url:'http://127.0.0.1:'+browserModePort(name,offset),env:browserModeEnvironment(name),reuseExistingServer:false})),
+ webServer:modes.map(([name])=>{
+  const port=browserModePort(name,offset);
+  const command=name==='demo'||name==='business'
+   ? 'node scripts/ci/serve-browser-build.mjs '+port
+   : 'npm run dev -- --host 127.0.0.1 --port '+port+' --strictPort';
+  return {command,url:'http://127.0.0.1:'+port,env:browserModeEnvironment(name),reuseExistingServer:false};
+ }),
 });

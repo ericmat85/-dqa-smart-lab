@@ -24,10 +24,24 @@ test('executor signing preserves virtual markers and report binding',async()=>{
  const bytes=await workbook(),signature='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aJ1kAAAAASUVORK5CYII=';
  const stamped=Buffer.from(await stampReport(bytes,{sheetName:'試驗報告',level:'executor',signature,actor:'Synthetic executor',at:'2026-11-23T00:00:00Z'}));await validateHumanFile(stamped,intent(stamped));
 });
-test('trial-specific virtual dossier marks every generated PDF page',async()=>{
+test('trial-specific virtual dossier marks every generated PDF page',async t=>{
  const {readFile}=await import('node:fs/promises'),{buildCasePdf}=await import('../src/casePdf.mjs');const q={...request,testItems:['IPX6 防水'],specification:'試驗時間：1 小時。',purpose:['合成驗證'],requester:'Synthetic',customer:'Synthetic'};
  const reportBytes=await createReportTemplate(q,true),check=await inspectReport(reportBytes,q.id,'virtual.xlsx',q);assert.ok(check.ok,JSON.stringify(check));
- const fontBytes=await readFile('public/fonts/NotoSansCJKtc-Regular.otf'),{reportToPdf}=await import('../src/reportPdf.mjs'),pdfBytes=await reportToPdf(reportBytes,{fontBytes,fontSubset:true,requestId:q.id});const result=await buildCasePdf({request:q,reportBytes:pdfBytes,fontBytes,fontSubset:true});await validateHumanFile(Buffer.from(result.bytes),intent(Buffer.from(result.bytes),'ARCHIVE'));assert.ok(result.sections.length===2);assert.ok((await PDFDocument.load(result.bytes)).getPageCount()>=2);
+ const assetRequests=[];
+ t.mock.method(globalThis,'fetch',async url=>{
+  assetRequests.push(url);
+  assert.equal(url,'/fonts/DQAArchiveSans-Regular.ttf');
+  return new Response(await readFile(new URL('../public/fonts/DQAArchiveSans-Regular.ttf',import.meta.url)));
+ });
+ const {reportToPdf}=await import('../src/reportPdf.mjs');
+ const pdfBytes=await reportToPdf(reportBytes,{fontSubset:true,requestId:q.id});
+ const result=await buildCasePdf({request:q,reportBytes:pdfBytes,fontSubset:true});
+ await validateHumanFile(Buffer.from(result.bytes),intent(Buffer.from(result.bytes),'ARCHIVE'));
+ assert.ok(assetRequests.length>0);
+ assert.equal(result.sections.length,2);
+ const archived=await PDFDocument.load(result.bytes);
+ assert.ok(archived.getPageCount()>=2);
+ assert.ok(archived.context.enumerateIndirectObjects().some(([,object])=>object.has?.(PDFName.of('FontFile2'))));
 });
 test('general-performance report accepts its purpose sheet without weakening fixed template checks',async()=>{
  const {readFile}=await import('node:fs/promises');const q={...request,testItems:['一般性能試驗'],customer:'Synthetic',purpose:['新產品'],sampleSource:['社內'],execution:{plannedStart:'2026-11-23T00:00:00+08:00',completedAt:'2026-11-24T00:00:00+08:00'}};

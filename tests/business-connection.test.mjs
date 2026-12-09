@@ -310,3 +310,16 @@ test('public experience credentials are exposed only with explicit server config
  const configured={BUSINESS_PUBLIC_DEMO_EMAIL:'experience@example.invalid',BUSINESS_PUBLIC_DEMO_PASSWORD:'Public-demo-password12'};
  for(const enabled of [false,true]){const f=recoveryFixture({publicDemoEnv:{...configured,BUSINESS_PUBLIC_DEMO_LOGIN:String(enabled)}}),r=await call(f.handler,'/config');assert.equal(r.status,200);assert.equal(r.headers['cache-control'],'no-store');if(enabled)assert.deepEqual(r.body.public_demo_login,{email:configured.BUSINESS_PUBLIC_DEMO_EMAIL,password:configured.BUSINESS_PUBLIC_DEMO_PASSWORD});else assert.ok(!Object.hasOwn(r.body,'public_demo_login'));assert.ok(!JSON.stringify(r.body).includes(env.BUSINESS_SUPABASE_SERVICE_ROLE_KEY));assert.deepEqual(f.events,['entry']);}
 });
+
+test('trial version conflicts give the signer an actionable conflict response', async () => {
+ const f=fixture();
+ const cookie=await login(f);
+ for (const [action,code] of [['SUBMIT','DRAFT_TRIAL_VERSION_REVIEW_REQUIRED'],['MANAGER_APPROVE','SIGNED_TRIAL_VERSION_REVIEW_REQUIRED']]) {
+  f.setMaintenanceError(code);
+  const body={...workflowWrite,command:{...workflowWrite.command,action}};
+  const response=await call(f.handler,'/workflow/execute',{method:'POST',cookie,body});
+  assert.equal(response.status,409);
+  assert.equal(response.body.error.code,code);
+  assert.ok(!response.body.outcome_unknown);
+ }
+});

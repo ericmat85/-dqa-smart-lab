@@ -39,4 +39,49 @@ test('delete one generated reference after confirmation, persist across systems 
 test('an uncertain deletion is recovered without a second delete request',async({page})=>{const {state,effects}=await fixture(page,{lost:true});const list=await library(page);await deleteButton(list).click();const d=page.getByRole('dialog',{name:'刪除內建試驗參考範本',exact:true});await d.getByRole('button',{name:'確認刪除',exact:true}).click();await expect(d.getByRole('button',{name:'查詢操作結果',exact:true})).toBeVisible();expect(state.writes).toHaveLength(1);await d.getByRole('button',{name:'查詢操作結果',exact:true}).click();await expect(d).toHaveCount(0);await expect(deleteButton(list)).toHaveCount(0);expect(state.writes).toHaveLength(1);expect(effects.errors).toEqual([]);});
 test('read-only catalog permissions hide delete actions',async({page})=>{const {state}=await fixture(page,{readonly:true});const list=await library(page);await expect(list.getByRole('button',{name:/刪除.*內建範本/})).toHaveCount(0);await expect(list.getByRole('button',{name:'預覽'+trials[0].name+'範本',exact:true})).toBeVisible();expect(state.writes).toHaveLength(0);});
 test('a stale revision preserves the reference and shows the server rejection',async({page})=>{const {state}=await fixture(page,{stale:true});const list=await library(page);await deleteButton(list).click();const d=page.getByRole('dialog',{name:'刪除內建試驗參考範本',exact:true});await d.getByRole('button',{name:'確認刪除',exact:true}).click();await expect(d.getByRole('alert')).toContainText('已被更新');await d.getByRole('button',{name:'取消',exact:true}).click();await expect(deleteButton(list)).toBeVisible();expect(state.hidden).toEqual([]);expect(state.writes).toHaveLength(1);});
-test('archive and review controls use a single centered close icon and matching compact toolbar heights',async({page},info)=>{const code='REQ-CONTROL-001',pending='REQ-CONTROL-002',q={id:id(11),legacy_id:code,owner_member_id:id(1),supervisor_member_id:id(1),status:'CLOSED',request_document_version_id:id(20),revision:1,product_code:'A08',quantity:2,form_details:{testItems:['高溫高濕']},created_at:'2026-11-24T00:00:00Z'},q2={...q,id:id(12),legacy_id:pending,status:'AWAITING_LMS_REVIEW',request_document_version_id:id(21)};const effects=await workspaceFixture(page,{dark:info.project.name.includes('dark'),snapshotPatch:{requests:[q,q2],workflow_versions:[{id:id(20),request_id:q.id,version:1,document_sha256:'a'.repeat(64)},{id:id(21),request_id:q2.id,version:1,document_sha256:'b'.repeat(64)}],human_reports:[{id:id(40),request_id:q.id,current_version_id:id(41),version_number:1,status:'ARCHIVED',revision:2,submitter_id:id(1),file_id:id(42),file_name:'SYNTHETIC.xlsx',file_sha256:'a'.repeat(64),confirmed_at:'2026-11-24T00:19:00Z',archived_artifact_version_id:id(44)}]}});for(const path of ['/lms/archive','/lms/requests']){await page.goto(path);await page.getByRole('button',{name:path.endsWith('archive')?code:pending,exact:true}).first().click();const dialog=page.getByRole('dialog').filter({has:page.locator('.unified-request-information')}).last(),preview=dialog.getByRole('button',{name:'查閱委託單',exact:true}),status=dialog.locator('.request-information-status');await expect(preview).toBeVisible();const a=await preview.boundingBox(),b=await status.boundingBox();expect(a.width).toBeCloseTo(32,0);expect(a.height).toBeCloseTo(32,0);expect(b.height).toBeCloseTo(32,0);expect(Math.abs(a.y+a.height/2-b.y-b.height/2)).toBeLessThanOrEqual(1);const close=dialog.getByRole('button',{name:path.endsWith('archive')?'關閉委託單資訊':'關閉視窗',exact:true});await expect(close.locator('svg')).toHaveCount(1);await expect(close.locator('svg')).toBeVisible();expect((await close.textContent()).trim()).toBe('');const c=await close.boundingBox(),s=await close.locator('svg').boundingBox();expect(Math.abs(c.x+c.width/2-s.x-s.width/2)).toBeLessThanOrEqual(1);expect(Math.abs(c.y+c.height/2-s.y-s.height/2)).toBeLessThanOrEqual(1);await dialog.screenshot({path:info.outputPath(path.endsWith('archive')?'archive-controls.png':'review-controls.png')});await close.click();await expect(dialog).toHaveCount(0);}await page.goto('/lms/settings/accounts');await page.getByRole('tab',{name:/角色與權限/}).click();await page.getByRole('button',{name:'建立新角色',exact:true}).click();const role=page.getByRole('dialog',{name:'建立角色',exact:true}),exit=role.locator(':scope>header>button');await expect(exit.locator('svg')).toHaveCount(1);const geometry=await exit.evaluate(b=>{const r=b.getBoundingClientRect(),s=b.querySelector('svg').getBoundingClientRect();return {x:Math.abs(r.x+r.width/2-s.x-s.width/2),y:Math.abs(r.y+r.height/2-s.y-s.height/2),before:getComputedStyle(b,'::before').content,after:getComputedStyle(b,'::after').content};});expect(geometry.x).toBeLessThanOrEqual(1);expect(geometry.y).toBeLessThanOrEqual(1);expect(['none','normal']).toContain(geometry.before);expect(['none','normal']).toContain(geometry.after);await exit.click();await expect(role).toHaveCount(0);expect(effects.errors).toEqual([]);expect(effects.writes).toEqual([]);});
+test('archive and review controls use a single centered close icon and matching compact toolbar heights',async({page},info)=>{
+ const code='REQ-CONTROL-001',pending='REQ-CONTROL-002',q={id:id(11),legacy_id:code,owner_member_id:id(1),supervisor_member_id:id(1),status:'CLOSED',request_document_version_id:id(20),revision:1,product_code:'A08',quantity:2,form_details:{testItems:['高溫高濕']},created_at:'2026-11-24T00:00:00Z'},q2={...q,id:id(12),legacy_id:pending,status:'AWAITING_LMS_REVIEW',request_document_version_id:id(21)};
+ const effects=await workspaceFixture(page,{dark:info.project.name.includes('dark'),snapshotPatch:{requests:[q,q2],workflow_versions:[{id:id(20),request_id:q.id,version:1,document_sha256:'a'.repeat(64)},{id:id(21),request_id:q2.id,version:1,document_sha256:'b'.repeat(64)}],human_reports:[{id:id(40),request_id:q.id,current_version_id:id(41),version_number:1,status:'ARCHIVED',revision:2,submitter_id:id(1),file_id:id(42),file_name:'SYNTHETIC.xlsx',file_sha256:'a'.repeat(64),confirmed_at:'2026-11-24T00:19:00Z',archived_artifact_version_id:id(44)}]}});
+ for(const path of ['/lms/archive','/lms/requests']){
+  await page.goto(path);
+  await page.getByRole('button',{name:path.endsWith('archive')?code:pending,exact:true}).first().click();
+  const dialog=page.getByRole('dialog').filter({has:page.locator('.unified-request-information')}).last(),preview=dialog.getByRole('button',{name:'查閱委託單',exact:true}),status=dialog.locator('.request-information-status');
+  await expect(preview).toBeVisible();
+  await expect(status).toBeVisible();
+  // The review dialog translates during entry. Compare both controls in one frame.
+  const [a,b]=await preview.evaluate(button=>{
+    const badge=button.closest('.request-information-toolbar').querySelector('.request-information-status');
+    return [button.getBoundingClientRect().toJSON(),badge.getBoundingClientRect().toJSON()];
+  });
+  expect(a.width).toBeCloseTo(32,0);
+  expect(a.height).toBeCloseTo(32,0);
+  expect(b.height).toBeCloseTo(32,0);
+  expect(Math.abs(a.y+a.height/2-b.y-b.height/2)).toBeLessThanOrEqual(1);
+  const close=dialog.getByRole('button',{name:path.endsWith('archive')?'關閉委託單資訊':'關閉視窗',exact:true});
+  await expect(close.locator('svg')).toHaveCount(1);
+  await expect(close.locator('svg')).toBeVisible();
+  expect((await close.textContent()).trim()).toBe('');
+  const [c,s]=await close.evaluate(button=>[
+    button.getBoundingClientRect().toJSON(),button.querySelector('svg').getBoundingClientRect().toJSON(),
+  ]);
+  expect(Math.abs(c.x+c.width/2-s.x-s.width/2)).toBeLessThanOrEqual(1);
+  expect(Math.abs(c.y+c.height/2-s.y-s.height/2)).toBeLessThanOrEqual(1);
+  await dialog.screenshot({path:info.outputPath(path.endsWith('archive')?'archive-controls.png':'review-controls.png')});
+  await close.click();
+  await expect(dialog).toHaveCount(0);
+ }
+ await page.goto('/lms/settings/accounts');
+ await page.getByRole('tab',{name:/角色與權限/}).click();
+ await page.getByRole('button',{name:'建立新角色',exact:true}).click();
+ const role=page.getByRole('dialog',{name:'建立角色',exact:true}),exit=role.locator(':scope>header>button');
+ await expect(exit.locator('svg')).toHaveCount(1);
+ const geometry=await exit.evaluate(b=>{const r=b.getBoundingClientRect(),s=b.querySelector('svg').getBoundingClientRect();return {x:Math.abs(r.x+r.width/2-s.x-s.width/2),y:Math.abs(r.y+r.height/2-s.y-s.height/2),before:getComputedStyle(b,'::before').content,after:getComputedStyle(b,'::after').content};});
+ expect(geometry.x).toBeLessThanOrEqual(1);
+ expect(geometry.y).toBeLessThanOrEqual(1);
+ expect(['none','normal']).toContain(geometry.before);
+ expect(['none','normal']).toContain(geometry.after);
+ await exit.click();
+ await expect(role).toHaveCount(0);
+ expect(effects.errors).toEqual([]);
+ expect(effects.writes).toEqual([]);
+});

@@ -15,8 +15,21 @@ for(const width of [1366])for(const theme of ['light','dark'])test(`accelerator 
 test('nearest-start sequential accelerator advances each existing trial 50 then 100 light',async({page})=>{
  await page.addInitScript(accounts=>{if(!localStorage.getItem('sequential-seeded')){localStorage.setItem('sequential-seeded','1');localStorage.setItem('dqa-shared-demo-accounts-v1',JSON.stringify(accounts));localStorage.setItem('dqa-completed-flow-provisioned-v1',JSON.stringify({created:false}));for(const key of ['dqa-request-demo-v2','dqa-lms-reviews-v1','dqa-schedules-demo-v1','dqa_lab_demo_requests_v1','dqa_lab_demo_audit_v1','dqa-lab-operations-v1'])localStorage.setItem(key,'[]');}sessionStorage.setItem('dqa-lab-account-id','U003');},INITIAL_ACCOUNTS);
  await page.goto('/lab/dashboard');await expectDemoDisabled(page);
- const first=await seedAcceptedTrial(page),second=await seedAcceptedTrial(page);
- await page.evaluate(id=>{const now=Date.now(),time=new Date(now+5*86400000).toISOString(),end=new Date(now+6*86400000).toISOString();const schedules=JSON.parse(localStorage.getItem('dqa-schedules-demo-v1')).map(row=>row.requestId===id?{...row,time,end}:row),lab=JSON.parse(localStorage.getItem('dqa_lab_demo_requests_v1')).map(row=>row.id===id?{...row,scheduledStart:time,scheduledEnd:end}:row);localStorage.setItem('dqa-schedules-demo-v1',JSON.stringify(schedules));localStorage.setItem('dqa_lab_demo_requests_v1',JSON.stringify(lab));},second);await page.reload();
+ // Prepare both final reservations on the same origin before the Lab mounts and reconciles them.
+ await page.goto('/e2e/fixtures/accepted-trials.html');
+ const first=await seedAcceptedTrial(page),second=await seedAcceptedTrial(page,5);
+ await page.goto('/lab/dashboard');
+ const accepted=await page.evaluate(ids=>{
+  const schedules=JSON.parse(localStorage.getItem('dqa-schedules-demo-v1'));
+  const receipts=JSON.parse(localStorage.getItem('dqa_lab_demo_requests_v1'));
+  return ids.map(id=>{
+   const schedule=schedules.find(row=>row.requestId===id),receipt=receipts.find(row=>row.id===id);
+   return Boolean(schedule?.reservationId&&receipt?.acceptedAt&&receipt.status==='已排程'&&
+    receipt.scheduleId===schedule.id&&receipt.reservationId===schedule.reservationId&&
+    receipt.scheduledStart===schedule.time&&receipt.scheduledEnd===schedule.end);
+  });
+ },[first,second]);
+ expect(accepted).toEqual([true,true]);
  const ids=()=>page.evaluate(()=>Object.fromEntries(['dqa-request-demo-v2','dqa-schedules-demo-v1','dqa_lab_demo_requests_v1'].map(k=>[k,JSON.parse(localStorage.getItem(k)).map(x=>x.id).sort()]))),before=await ids();
  for(const [id,percent] of [[first,50],[first,100],[second,50],[second,100]]){
   await advanceDemo(page);

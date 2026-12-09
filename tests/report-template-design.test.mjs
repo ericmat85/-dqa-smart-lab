@@ -3,7 +3,7 @@ import {excelModule,createReportTemplate,inspectReport,stampReport} from '../src
 import {requestWorkbookBytes} from '../src/requestDocumentWorkbook.mjs';
 import {defaultTrialCatalog} from '../src/trialCatalogStore.mjs';
 import {makeTrialTemplateWorkbook} from '../src/trialTemplateWorkbook.mjs';
-import {labTemplateProfile,LAB_SIGNATURE_CELLS,trialProcedure} from '../src/labFormLayout.mjs';
+import {addRequestForm,labTemplateProfile,LAB_SIGNATURE_CELLS,trialProcedure} from '../src/labFormLayout.mjs';
 import {reportToPdf} from '../src/reportPdf.mjs';
 import {buildWorkbookView} from '../src/reportWorkbookView.mjs';
 import {validateUploadedTemplate,inspectTemplateZip,saveUploadedTemplate,listUploadedTemplates,readUploadedTemplate,setWorkspaceBlankTemplateDefault,readWorkspaceBlankTemplate} from '../src/reportTemplateStore.mjs';
@@ -81,4 +81,12 @@ test('workspace default cannot bind custom reports or silently fall back from a 
  const s=storage(),r=repo(),bytes=await requestWorkbookBytes({}),saved=await saveUploadedTemplate(new File([bytes],'自訂.xlsx'),{...access,syntheticConfirmed:true,trialId:'CUSTOM'},s,r);r.setDefault=async()=>assert.fail('not allowed');await assert.rejects(setWorkspaceBlankTemplateDefault(saved.id,0,access,s,r),/只能綁定空白/);
  r.library=async()=>({rows:[],defaultTemplateId:saved.id,revision:1});await assert.rejects(readWorkspaceBlankTemplate(access,{},s,r),/已不存在/);
  await assert.rejects(setWorkspaceBlankTemplateDefault(saved.id,0,{actorId:'DEMO-LEVEL3',system:'lms'},s,r),/權限/);
+});
+
+test('the request signature day follows Taipei time and preserves date-only history',async()=>{
+ const Excel=await excelModule();
+ for(const [value,expected] of [['2026-12-01T18:07:50.255281+00:00','日期\n2026-12-02'],['2026-12-01','日期\n2026-12-01'],['','日期：']]){
+  const sheet=addRequestForm(new Excel.Workbook(),{requesterSignatureAt:value});
+  assert.equal(sheet.getCell('K44').text,expected);
+ }
 });
